@@ -48,3 +48,11 @@ export function getFrame(
     return frame;
   });
 }
+
+/**
+ * Drop the sliced frames cached for this scene (the textures they point at are unaffected).
+ * Called by `Bootstrap.onDestroy`, and by tests to start each case from an empty cache.
+ */
+export function clearFrameCache(): void {
+  frames.clear();
+}

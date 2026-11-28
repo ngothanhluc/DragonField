@@ -84,3 +84,12 @@ export function loadPixelTexture(sheet: string): Promise<Texture2D> {
     return texture;
   });
 }
+
+/**
+ * Drop the sheet promises cached for this scene (the engine's asset cache still owns the
+ * textures). `Bootstrap.onDestroy` calls it so a torn-down scene leaves no sheet map behind;
+ * tests call it too, to start each case from an empty cache.
+ */
+export function clearTextureCache(): void {
+  textures.clear();
+}
