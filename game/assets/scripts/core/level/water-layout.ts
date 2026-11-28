@@ -107,11 +107,6 @@ export function waterAreasFor(
   return layout.rooms[String(chapter)]?.[String(room)] ?? [];
 }
 
-/** Whether a (tile) cell falls inside an area — for tests/debug tools. */
-export function areaContains(area: WaterArea, x: number, y: number): boolean {
-  return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
-}
-
 /** One staggered animated water ripple inside a `river` area (pure, no `cc`). */
 export interface RipplePlacement {
   readonly tileX: number;

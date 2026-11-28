@@ -32,15 +32,6 @@ export function isTelegraphElapsed(startedMs: number, nowMs: number, durationMs:
   return nowMs - startedMs >= durationMs;
 }
 
-/** Like above but looks up the duration by enemy kind. */
-export function isTelegraphComplete(
-  startedMs: number,
-  nowMs: number,
-  kind: TelegraphKind,
-): boolean {
-  return isTelegraphElapsed(startedMs, nowMs, TELEGRAPH_MS[kind]);
-}
-
 /** Progress 0..1 to draw the FX; outside the telegraph window it clamps to 0 or 1. */
 export function telegraphProgress(
   startedMs: number,

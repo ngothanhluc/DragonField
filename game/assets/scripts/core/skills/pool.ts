@@ -24,16 +24,6 @@ export const RARITIES = ['common', 'rare', 'epic', 'legendary'] as const;
 
 export type Rarity = (typeof RARITIES)[number];
 
-/** Six low-excitement passive stat-stick skills pruned from the shared pool in M19 (ADR-027). */
-export const PRUNED_M19_SKILL_IDS = [
-  'long-iframe',
-  'thorns',
-  'iron-skin',
-  'corrosive',
-  'second-wind',
-  'executioner',
-] as const;
-
 /**
  * One mechanical effect of a skill or Evolution. Every tag means "each stack adds this much";
  * tags that stack multiplicatively have their formula documented in `derived-stats.ts`.
@@ -346,11 +336,6 @@ export function getSkill(id: string): BaseSkillDef {
     throw new Error(`Skill does not exist in the pool: "${id}"`);
   }
   return skill;
-}
-
-/** Look up every base skill belonging to a given pillar. */
-export function skillsByPillar(pillar: SkillPillar): BaseSkillDef[] {
-  return SKILLS.filter((skill) => skill.pillar === pillar);
 }
 
 export interface OwnedSkillStacks {

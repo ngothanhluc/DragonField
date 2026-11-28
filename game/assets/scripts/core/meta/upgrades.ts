@@ -192,11 +192,6 @@ export function createDefaultUpgrades(): Record<UpgradeTrack, number> {
   };
 }
 
-/** Category of a track (`'stat'` or `'utility'`). */
-export function categoryFor(track: UpgradeTrack): UpgradeCategory {
-  return UPGRADE_TRACK_META[track].category;
-}
-
 /** Maximum purchasable level of a track. */
 export function maxLevelFor(track: UpgradeTrack): number {
   return UPGRADE_TRACK_META[track].maxLevel;
@@ -219,11 +214,6 @@ export function costFor(track: UpgradeTrack, nextLevel: number): number {
   return cost;
 }
 
-/** Alias for `costFor` — price to buy `nextLevel` (1-based) of `track`. */
-export function upgradePrice(track: UpgradeTrack, nextLevel: number): number {
-  return costFor(track, nextLevel);
-}
-
 /**
  * Current level, normalised: an integer in 0..max. A broken save cannot turn into
  * an infinite bonus.
@@ -240,11 +230,6 @@ export function canBuy(state: UpgradeState, track: UpgradeTrack, gold: number): 
   if (level >= maxLevelFor(track)) return false;
   if (!Number.isFinite(gold)) return false;
   return gold >= costFor(track, level + 1);
-}
-
-/** Alias for `canBuy` — whether `track` can be upgraded with `gold`. */
-export function canBuyUpgrade(state: UpgradeState, track: UpgradeTrack, gold: number): boolean {
-  return canBuy(state, track, gold);
 }
 
 /**
@@ -270,11 +255,6 @@ export function buy(state: UpgradeState, track: UpgradeTrack, gold: number): Buy
     state: { upgrades: withLevel(state.upgrades, track, level + 1) },
     gold: gold - price,
   };
-}
-
-/** Alias for `buy` — purchase one level of `track` using `gold`. */
-export function buyUpgrade(state: UpgradeState, track: UpgradeTrack, gold: number): BuyResult {
-  return buy(state, track, gold);
 }
 
 /** Deliberate copy: keeps the Record type and never mutates the old state. */

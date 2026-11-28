@@ -8,11 +8,11 @@ import { PROP_CATALOGUE, type PropDef } from '../../assets/scripts/core/level/pr
 import {
   WORLD_DRAW_LAYERS,
   actorCoverAlpha,
-  drawOrder,
   easeAlpha,
   overlayAlphaTarget,
   propCoverArea,
   propOverlayArea,
+  sortDepthInPlace,
 } from '../../assets/scripts/core/view/cover';
 import { TUNING } from '../../assets/scripts/core/tuning/tuning';
 
@@ -28,12 +28,15 @@ function firstDef(predicate: (def: PropDef) => boolean): PropDef {
 
 describe('depth', () => {
   it('a larger foot y draws in front; ties keep input order', () => {
-    expect(drawOrder([
+    const items = [
       { id: 'player', footY: 9 },
       { id: 'tree', footY: 7 },
       { id: 'bat', footY: 12 },
       { id: 'rock', footY: 9 },
-    ])).toEqual(['tree', 'player', 'rock', 'bat']);
+    ];
+    const sorted = items.slice();
+    sortDepthInPlace(sorted);
+    expect(sorted.map((item) => item.id)).toEqual(['tree', 'player', 'rock', 'bat']);
   });
 
   it('overlays draw above actors, and bullets/telegraphs/damage numbers above every overlay', () => {

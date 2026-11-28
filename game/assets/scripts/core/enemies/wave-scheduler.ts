@@ -26,8 +26,6 @@ import { insideViewRect } from '../view/view-rect';
 import { maxHealthFor, type EnemyState } from './behaviours';
 import { ENEMY_TUNING, WAVES_TUNING, type ChapterWaveTotal } from '../tuning/tuning';
 
-export { canAttackFrom } from '../view/view-rect';
-
 export interface ScheduledSpawn {
   readonly role: EnemyRole;
   readonly at: Vec2;

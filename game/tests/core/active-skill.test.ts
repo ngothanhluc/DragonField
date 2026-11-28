@@ -16,7 +16,6 @@ import {
   computeShadowBarrageVolley,
   computeTenThousandSwordsVolley,
   createActiveSkillState,
-  getSignatureSpec,
   isActiveSkillReady,
   onActiveHit,
   onActiveKill,
@@ -120,8 +119,7 @@ describe('ActiveSkill recharge — base time + hit CDR + kill CDR', () => {
       'ten-thousand-swords',
     ]);
     for (const id of SIGNATURE_SKILL_IDS) {
-      const spec = getSignatureSpec(id);
-      expect(spec).toBe(SIGNATURE_SPECS[id]);
+      const spec = SIGNATURE_SPECS[id];
       const cfg = activeSkillConfigFor(id);
       expect(cfg.cooldownMs).toBe(spec.cooldownMs);
       expect(cfg.hitCooldownReductionMs).toBe(spec.hitCooldownReductionMs);

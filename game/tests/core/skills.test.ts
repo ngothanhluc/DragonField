@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
 import { SeededRng } from '../../assets/scripts/core/rng';
-import { computeDerivedStats, estimateDps } from '../../assets/scripts/core/skills/derived-stats';
+import { computeDerivedStats } from '../../assets/scripts/core/skills/derived-stats';
+import { estimateDps } from '../helpers/dps-estimate';
+import { PRUNED_M19_SKILL_IDS } from '../helpers/skill-fixtures';
 import {
   BASE_RARITIES,
-  PRUNED_M19_SKILL_IDS,
   RARITIES,
   SKILLS,
   SKILL_PILLARS,
   getSkill,
   resolveOwnedSkills,
-  skillsByPillar,
 } from '../../assets/scripts/core/skills/pool';
 import {
   BASE_RARITY_WEIGHTS,
@@ -36,10 +36,14 @@ describe('Pure-combat shared skill pool (M13 ADR-022, M19 ADR-027)', () => {
   it('contains exactly 21 high-impact shared skills across all 4 pillars and none of the 6 pruned skills', () => {
     expect(SKILLS).toHaveLength(21);
 
-    expect(skillsByPillar('weapon')).toHaveLength(8);
-    expect(skillsByPillar('elemental')).toHaveLength(5);
-    expect(skillsByPillar('defense')).toHaveLength(2);
-    expect(skillsByPillar('mobility')).toHaveLength(6);
+    for (const [pillar, count] of [
+      ['weapon', 8],
+      ['elemental', 5],
+      ['defense', 2],
+      ['mobility', 6],
+    ] as const) {
+      expect(SKILLS.filter((skill) => skill.pillar === pillar)).toHaveLength(count);
+    }
 
     expect(PRUNED_M19_SKILL_IDS).toEqual([
       'long-iframe',

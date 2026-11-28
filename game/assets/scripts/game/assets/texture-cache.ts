@@ -84,8 +84,3 @@ export function loadPixelTexture(sheet: string): Promise<Texture2D> {
     return texture;
   });
 }
-
-/** Clear the cache — test/dev only; textures are not destroyed because live sprites may still use them. */
-export function clearTextureCache(): void {
-  textures.clear();
-}

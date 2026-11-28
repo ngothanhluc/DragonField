@@ -4,7 +4,7 @@
  * Seam: the pure hub core (`core/hub`). The real `village-hub.tmx` + `shop-interior.tmx`, the
  * existing `HubState` fade machine driven by the new `hubTransitionForAction`, and the new
  * Shop Visit session (`createShopVisit` / `talkToShopkeeper` / `advanceShopDialog` /
- * `selectShopChoice` / `closeShopPanel` / `shopPanelInitialFocus`). The Cocos hub adapter only
+ * `selectShopChoice` / `shopPanelInitialFocus`). The Cocos hub adapter only
  * renders what these return and opens the existing Meta Shop screen for the routed panel.
  */
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,6 @@ import {
   NPC_BODY_RADIUS_TILES,
   advanceShopDialog,
   buildHubInteractables,
-  closeShopPanel,
   createHubState,
   createShopVisit,
   dialogBoxView,
@@ -331,7 +330,8 @@ describe('#93 Shopkeeper dialog routes to the right panel', () => {
     // No talking over an open panel.
     expect(talkToShopkeeper(opened, { ...save, lastRunOutcome: null }, 'en')).toBe(opened);
 
-    const back = closeShopPanel(opened);
+    // Back leaves the screen and the adapter rebuilds the hub on arrival: a fresh visit session.
+    const back = createShopVisit();
     expect(back.panel).toBeNull();
     expect(back.dialog).toBeNull();
     expect(isShopVisitBusy(back)).toBe(false);
@@ -350,7 +350,7 @@ describe('#93 Shopkeeper dialog routes to the right panel', () => {
     // Clicking the row routes the same way.
     expect(selectShopChoice(revealed(), 'unlock-heroes').panel).toBe('hero-unlocks');
     expect(selectShopChoice(revealed(), 'meta-shop').panel).toBe('meta-shop');
-    expect(closeShopPanel(opened).panel).toBeNull();
+    expect(createShopVisit().panel).toBeNull();
   });
 
   it('Tạm Biệt closes the dialog and opens no panel', () => {

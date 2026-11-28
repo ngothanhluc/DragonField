@@ -48,8 +48,3 @@ export function getFrame(
     return frame;
   });
 }
-
-/** Clear the cache — test/dev only. */
-export function clearFrameCache(): void {
-  frames.clear();
-}

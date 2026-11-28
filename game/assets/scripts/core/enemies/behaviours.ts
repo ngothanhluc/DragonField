@@ -67,7 +67,7 @@ export type EnemyAction =
     }
   /**
    * Hit by a projectile: stand still until `untilMs`, then decide again. A separate action instead of
-   * using `idle` so a caster does not "finish" an interrupted telegraph (see `attackReleased`).
+   * using `idle` so a caster does not "finish" an interrupted telegraph (see `attackReleasedForRole`).
    */
   | { kind: 'stagger'; untilMs: number }
   | { kind: 'dead' };

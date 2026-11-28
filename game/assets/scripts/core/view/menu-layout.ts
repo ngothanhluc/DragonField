@@ -1335,7 +1335,7 @@ export interface ResultSummaryOutput {
 }
 
 /** mm:ss, seconds rounded down. */
-export function formatDuration(durationMs: number): string {
+function formatDuration(durationMs: number): string {
   const total = Number.isFinite(durationMs) ? Math.max(0, Math.floor(durationMs / 1000)) : 0;
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
@@ -1748,18 +1748,6 @@ export function formatTitleCharacterLabel(
   locale: Locale = getLocale(),
 ): string {
   return t('title.characterLabel', { name: localizeCharacterName(character.id, locale) }, locale);
-}
-
-export function formatTitleCharacterDetail(
-  character: CharacterDef,
-  availableCount: number,
-  locale: Locale = getLocale(),
-): string {
-  const subtitle = localizeCharacterField(character.id, 'subtitle', locale);
-  if (availableCount <= 1) {
-    return t('title.characterDetailSingle', { subtitle }, locale);
-  }
-  return t('title.characterDetailCycle', { subtitle }, locale);
 }
 
 export interface CharacterPrimaryActionSpec {

@@ -12,7 +12,6 @@ import {
   canControlPlayerInHub,
   createHubState,
   findStepTrigger,
-  isHubTransitioning,
   parseHubTmx,
   spawnsFromHubMaps,
   startHubTransition,
@@ -52,7 +51,6 @@ describe('HubState & fade transition state machine', () => {
 
     // Enter West Shop (`200 ms` fade-out + `200 ms` fade-in).
     state = startHubTransition(state, { kind: 'shop-interior' });
-    expect(isHubTransitioning(state)).toBe(true);
     expect(canControlPlayerInHub(state)).toBe(false);
 
     // Duplicate start calls while fading are ignored.

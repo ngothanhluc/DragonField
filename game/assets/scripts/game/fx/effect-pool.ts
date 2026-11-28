@@ -33,7 +33,7 @@ type Sprite = InstanceType<typeof CocosSprite>;
 type UITransform = InstanceType<typeof CocosUITransform>;
 type SpriteFrame = Awaited<ReturnType<typeof getFrame>>;
 
-/** FX keys present in the manifest (see `REQUIRED_ACTOR_ANIMATIONS.fx`). */
+/** FX keys present in the manifest under `fx.*`. */
 export type FxKey =
   | 'fx.impact'
   | 'fx.explosion'

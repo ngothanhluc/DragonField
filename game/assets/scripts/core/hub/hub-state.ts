@@ -195,11 +195,6 @@ export function createHubState(options: CreateHubStateOptions = {}): HubState {
   };
 }
 
-/** True while a scene fade is active or a run launch handoff is pending. */
-export function isHubTransitioning(state: HubState): boolean {
-  return state.transition.phase !== 'idle' || state.pendingRunLaunch !== null;
-}
-
 /** Player movement & `[E]` interaction are enabled only while no fade/run handoff is active. */
 export function canControlPlayerInHub(state: HubState): boolean {
   return state.transition.phase === 'idle' && state.pendingRunLaunch === null;

@@ -16,7 +16,8 @@ import {
   VILLAGE_QUICK_LABEL_KEYS,
   villageQuickRoute,
 } from '../../../assets/scripts/core/hub';
-import { EN, VI } from '../../../assets/scripts/core/i18n';
+import { EN } from '../../../assets/scripts/core/i18n/en';
+import { VI } from '../../../assets/scripts/core/i18n/vi';
 import { createDefaultSave, parseSaveData } from '../../../assets/scripts/core/save/save-data';
 
 function saveWithArcher() {

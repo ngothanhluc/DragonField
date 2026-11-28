@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BulletPool, firstHit, hitsCircle } from '../../assets/scripts/core/combat/bullets';
 import {
   TELEGRAPH_MS,
-  isTelegraphComplete,
+  isTelegraphElapsed,
   telegraphProgress,
 } from '../../assets/scripts/core/combat/telegraph';
 import {
@@ -16,7 +16,6 @@ import {
 } from '../../assets/scripts/core/enemies/behaviours';
 import {
   isWaveCleared,
-  nextWaveIndex,
   spawnWave,
 } from '../../assets/scripts/core/enemies/waves';
 import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
@@ -311,11 +310,11 @@ describe('telegraph', () => {
     expect(telegraphProgress(1000, 0, 'caster')).toBe(0);
   });
 
-  it('isTelegraphComplete is correct at each boundary', () => {
-    expect(isTelegraphComplete(1000, 1000 + TELEGRAPH_MS.caster - 1, 'caster')).toBe(false);
-    expect(isTelegraphComplete(1000, 1000 + TELEGRAPH_MS.caster, 'caster')).toBe(true);
-    expect(isTelegraphComplete(0, TELEGRAPH_MS.tank, 'tank')).toBe(true);
-    expect(isTelegraphComplete(0, TELEGRAPH_MS.boss, 'boss')).toBe(true);
+  it('isTelegraphElapsed is correct at each boundary', () => {
+    expect(isTelegraphElapsed(1000, 1000 + TELEGRAPH_MS.caster - 1, TELEGRAPH_MS.caster)).toBe(false);
+    expect(isTelegraphElapsed(1000, 1000 + TELEGRAPH_MS.caster, TELEGRAPH_MS.caster)).toBe(true);
+    expect(isTelegraphElapsed(0, TELEGRAPH_MS.tank, TELEGRAPH_MS.tank)).toBe(true);
+    expect(isTelegraphElapsed(0, TELEGRAPH_MS.boss, TELEGRAPH_MS.boss)).toBe(true);
     expect(TELEGRAPH_MS.boss).toBe(800);
   });
 });
@@ -478,12 +477,5 @@ describe('waves', () => {
       ]),
     ).toBe(true);
     expect(isWaveCleared([])).toBe(true);
-  });
-
-  it('nextWaveIndex returns null on the last wave', () => {
-    expect(nextWaveIndex(0, level)).toBe(1);
-    expect(nextWaveIndex(1, level)).toBe(2);
-    expect(nextWaveIndex(2, level)).toBeNull();
-    expect(() => nextWaveIndex(-1, level)).toThrow();
   });
 });

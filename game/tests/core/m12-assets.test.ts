@@ -217,15 +217,10 @@ vi.mock('cc', () => {
 });
 
 import { SFX_BANK, VariantPicker } from '../../assets/scripts/core/audio/sfx-bank';
-import {
-  REQUIRED_ACTOR_ANIMATIONS,
-  validateManifest,
-} from '../../assets/scripts/core/art/manifest';
+import { validateManifest } from '../../assets/scripts/core/art/manifest';
+import { REQUIRED_ACTOR_ANIMATIONS } from '../helpers/art-frames';
 import { SeededRng } from '../../assets/scripts/core/rng';
-import { clearFrameCache } from '../../assets/scripts/game/assets/sprite-frame-cache';
-import { clearTextureCache } from '../../assets/scripts/game/assets/texture-cache';
 import { SFX_IDS, playSfx, setSfxSink } from '../../assets/scripts/game/audio/sfx';
-import { createFxPool } from '../../assets/scripts/game/fx/effect-pool';
 import { ACTOR_SCALE } from '../../assets/scripts/game/level-view';
 import {
   XP_ORB_MANIFEST_KEYS,
@@ -233,12 +228,12 @@ import {
   XP_ORB_SHEETS,
   XP_ORB_TIERS,
   XP_ORB_TIER_PIXEL_RATIO,
-  createXpOrbView,
-  spawnLevelUpBurst,
   xpOrbTransform,
   type XpOrbVisual,
 } from '../../assets/scripts/game/xp-orb-view';
 import { readPng } from '../../scripts/lib/png';
+import type * as XpOrbViewModule from '../../assets/scripts/game/xp-orb-view';
+import type * as EffectPoolModule from '../../assets/scripts/game/fx/effect-pool';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ASSETS_DIR = join(HERE, '..', '..', 'assets');
@@ -403,9 +398,14 @@ describe('M12 XP crystal orb art & global .meta UUID integrity', () => {
 });
 
 describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
-  beforeEach(() => {
-    clearTextureCache();
-    clearFrameCache();
+  // The texture/frame caches live at module scope; re-import the graph so each test starts cold.
+  let xpOrbs: typeof XpOrbViewModule;
+  let fxPools: typeof EffectPoolModule;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    xpOrbs = await import('../../assets/scripts/game/xp-orb-view');
+    fxPools = await import('../../assets/scripts/game/fx/effect-pool');
     ccMocks.resetConstructedNodes();
     ccMocks.resetNearestFilterCalls();
   });
@@ -438,7 +438,7 @@ describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
   it('pre-allocates 128 CUSTOM/nearest-filtered nodes and allocates zero nodes during sync/overflow', async () => {
     const root = new ccMocks.MockNode('world-fx');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock Node passed into Cocos adapter
-    const view = await createXpOrbView(root as any);
+    const view = await xpOrbs.createXpOrbView(root as any);
 
     expect(view.capacity).toBe(XP_ORB_POOL_SIZE);
     expect(view.activeCount).toBe(0);
@@ -476,10 +476,10 @@ describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
   it('spawnLevelUpBurst respects Effects: Full vs Reduced and animates expanding shockwaves cleanly', async () => {
     const rootFull = new ccMocks.MockNode('fx-full');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock Node passed into Cocos adapter
-    const poolFull = await createFxPool(rootFull as any);
+    const poolFull = await fxPools.createFxPool(rootFull as any);
     const nodesAfterFullInit = ccMocks.getConstructedNodes();
 
-    spawnLevelUpBurst(poolFull, { x: 16, y: 9 }, 'full', { radiusTiles: 4, durationMs: 360 });
+    xpOrbs.spawnLevelUpBurst(poolFull, { x: 16, y: 9 }, 'full', { radiusTiles: 4, durationMs: 360 });
     expect(ccMocks.getConstructedNodes()).toBe(nodesAfterFullInit); // zero `new` on burst
     expect(poolFull.activeShockwaves).toBe(2); // outer + inner echo ring in Full mode
 
@@ -491,8 +491,8 @@ describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
 
     const rootReduced = new ccMocks.MockNode('fx-reduced');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock Node passed into Cocos adapter
-    const poolReduced = await createFxPool(rootReduced as any);
-    spawnLevelUpBurst(poolReduced, { x: 16, y: 9 }, 'reduced', { radiusTiles: 4, durationMs: 360 });
+    const poolReduced = await fxPools.createFxPool(rootReduced as any);
+    xpOrbs.spawnLevelUpBurst(poolReduced, { x: 16, y: 9 }, 'reduced', { radiusTiles: 4, durationMs: 360 });
     expect(poolReduced.activeShockwaves).toBe(1); // single core knockback ring, no secondary echo
     poolReduced.destroy();
   });

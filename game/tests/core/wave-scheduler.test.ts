@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
 import {
   WaveScheduler,
   aliveCapForSlot,
-  canAttackFrom,
   edgeArrowTargets,
   enemyStateFromSpawn,
   roomEnemyTotal,
 } from '../../assets/scripts/core/enemies/wave-scheduler';
+import { canAttackFrom } from '../../assets/scripts/core/view/view-rect';
 import {
   attackReleasedForRole,
   decideAction,

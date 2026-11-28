@@ -101,12 +101,6 @@ export function selectShopChoice(
   return withChoice(state, 'leave');
 }
 
-/** `Back` from the Meta Shop screen: the panel closes and the player is free in the shop again. */
-export function closeShopPanel(state: ShopVisitState): ShopVisitState {
-  if (state.panel === null) return state;
-  return { ...state, panel: null };
-}
-
 /** Advance the open dialog's typewriter by `dtMs`, returning the soft blip pulses it earned. */
 export function stepShopVisit(
   state: ShopVisitState,

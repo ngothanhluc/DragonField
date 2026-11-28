@@ -116,15 +116,6 @@ export function particleScaleForEntry(entry: {
 }
 
 /** World size in tiles of an atmosphere sprite drawn at 1:1 pixel scale. */
-export function particleDrawSizeTiles(entry: {
-  readonly frameWidth: number;
-  readonly frameHeight: number;
-}): { readonly width: number; readonly height: number } {
-  return {
-    width: entry.frameWidth * PARTICLE_PIXEL_SCALE,
-    height: entry.frameHeight * PARTICLE_PIXEL_SCALE,
-  };
-}
 
 export interface AtmosphereLayer {
   readonly kind: AtmosphereLayerKind;
@@ -185,9 +176,6 @@ export interface VisibleAtmosphere {
 
 /** M18 (ADR-026): muted opacity for background decor props in combat rooms so enemies/bullets pop. */
 export const COMBAT_PROP_ALPHA = 0.65;
-/** M18 (ADR-026): over-actor combat weather opacity bounds (`30–40%`, i.e. alpha `80–102`). */
-export const COMBAT_WEATHER_OPACITY_MIN = 0.3;
-export const COMBAT_WEATHER_OPACITY_MAX = 0.4;
 
 const ATMOSPHERE_VERSION = 1;
 

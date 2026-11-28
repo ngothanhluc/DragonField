@@ -97,11 +97,6 @@ export function classEvolutionFor(characterId: CharacterId): ClassEvolutionDef {
   return CLASS_EVOLUTION_BY_CHARACTER[characterId];
 }
 
-/** Look up a class-exclusive base skill by id; `undefined` when the id is not a class skill. */
-export function findClassSkill(id: string): SkillDef | undefined {
-  return CLASS_SKILLS_BY_ID.get(id);
-}
-
 /** Look up a Class Evolution by id; `undefined` when the id is not a Class Evolution. */
 export function findClassEvolution(id: string): ClassEvolutionDef | undefined {
   return CLASS_EVOLUTIONS_BY_ID.get(id);
@@ -110,11 +105,6 @@ export function findClassEvolution(id: string): ClassEvolutionDef | undefined {
 /** Look up either a class-exclusive skill or a Class Evolution by id. */
 export function findClassSkillOrEvolution(id: string): SkillDef | undefined {
   return CLASS_SKILLS_BY_ID.get(id) ?? CLASS_EVOLUTIONS_BY_ID.get(id);
-}
-
-/** True when `id` is one of the 4 Legendary Class Evolutions. */
-export function isClassEvolutionId(id: string): boolean {
-  return CLASS_EVOLUTIONS_BY_ID.has(id);
 }
 
 /** An owned class skill/Evolution with its clamped stack count. */

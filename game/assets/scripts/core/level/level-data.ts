@@ -696,16 +696,6 @@ export function parseChapterData(raw: unknown): ChapterData {
   return chapter;
 }
 
-/** Closed rectangle: a point on the boundary still counts as inside the room. */
-export function isInsideRoom(level: LevelData, point: Vec2): boolean {
-  return (
-    point.x >= 0 &&
-    point.x <= level.size.cols &&
-    point.y >= 0 &&
-    point.y <= level.size.rows
-  );
-}
-
 /**
  * First obstacle containing the point. Half-open rectangle [x, x+width) × [y, y+height)
  * so two adjacent tiles never both contain a boundary point. O(n) in obstacle count —

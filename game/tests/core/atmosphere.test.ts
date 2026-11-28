@@ -12,12 +12,9 @@ import {
   ATMOSPHERE_LAYER_KINDS,
   ATMOSPHERE_LAYER_STYLES,
   COMBAT_PROP_ALPHA,
-  COMBAT_WEATHER_OPACITY_MAX,
-  COMBAT_WEATHER_OPACITY_MIN,
   PARTICLE_PIXEL_SCALE,
   chapterAtmosphere,
   parseAtmosphereConfig,
-  particleDrawSizeTiles,
   particleScaleForEntry,
   visibleAtmosphere,
   type AnimalTuning,
@@ -41,6 +38,21 @@ import { LEVELS_ROOT, loadTmxLevels } from '../helpers/tmx-levels';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DATA = join(HERE, '..', '..', 'assets', 'resources', 'data');
+
+/** M18 (ADR-026): over-actor combat weather opacity bounds (`30–40%`, i.e. alpha `80–102`). */
+const COMBAT_WEATHER_OPACITY_MIN = 0.3;
+const COMBAT_WEATHER_OPACITY_MAX = 0.4;
+
+/** World size in tiles of an atmosphere sprite drawn at 1:1 pixel scale. */
+function particleDrawSizeTiles(entry: {
+  readonly frameWidth: number;
+  readonly frameHeight: number;
+}): { readonly width: number; readonly height: number } {
+  return {
+    width: entry.frameWidth * PARTICLE_PIXEL_SCALE,
+    height: entry.frameHeight * PARTICLE_PIXEL_SCALE,
+  };
+}
 
 function loadConfig(): AtmosphereConfig {
   return parseAtmosphereConfig(

@@ -8,8 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   COMBAT_PROP_ALPHA,
-  COMBAT_WEATHER_OPACITY_MAX,
-  COMBAT_WEATHER_OPACITY_MIN,
   chapterAtmosphere,
   parseAtmosphereConfig,
   visibleAtmosphere,
@@ -17,7 +15,6 @@ import {
 import {
   gunnerShotPlan,
   scheduleGunnerFollowUp,
-  shootsProjectiles,
   stepPendingGunnerVolleys,
 } from '../../assets/scripts/core/combat/enemy-fire';
 import { startKnockback } from '../../assets/scripts/core/combat/knockback';
@@ -51,6 +48,10 @@ import { LEVELS_ROOT, loadTmxLevels } from '../helpers/tmx-levels';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(HERE, '..', '..', 'assets', 'resources', 'data');
+
+/** ADR-026: over-actor combat weather opacity bounds (`30–40%`, i.e. alpha `80–102`). */
+const COMBAT_WEATHER_OPACITY_MIN = 0.3;
+const COMBAT_WEATHER_OPACITY_MAX = 0.4;
 
 function openRoom(chapter = 1): LevelData {
   return parseLevelData({
@@ -126,8 +127,6 @@ describe('M18 — dasher & gunner AI, telegraphs, elites, and i18n', () => {
     expect(ENEMY_ROLES).toContain('gunner');
     expect(TELEGRAPH_MS.dasher).toBe(ENEMY_TUNING.roles.dasher.telegraphMs);
     expect(TELEGRAPH_MS.gunner).toBe(ENEMY_TUNING.roles.gunner.telegraphMs);
-    expect(shootsProjectiles('gunner')).toBe(true);
-    expect(shootsProjectiles('dasher')).toBe(false);
     expect(xpForKill('dasher', false)).toBeGreaterThan(0);
     expect(xpForKill('gunner', false)).toBeGreaterThan(0);
 

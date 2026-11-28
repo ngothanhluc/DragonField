@@ -4,8 +4,7 @@
  *
  * Pure helpers only — no `cc`, no time, no rendering: the game adapter (`game/cover-view.ts`,
  * `game/depth-view.ts`) applies them to nodes. Everything here is allocation-free on the hot
- * path except `drawOrder`, which is the test/one-shot entry point (the per-frame adapter sorts
- * its own reusable array in place with `sortDepthInPlace`).
+ * path: the adapter sorts its own reusable array in place with `sortDepthInPlace`.
  */
 import type { Vec2 } from '../math/vec2';
 import type { PropDef } from '../level/props';
@@ -49,13 +48,6 @@ export const WORLD_DRAW_LAYERS: readonly string[] = [
  */
 export function sortDepthInPlace<T extends Pick<DepthItem, 'footY'>>(items: T[]): void {
   items.sort((a, b) => a.footY - b.footY);
-}
-
-/** Ids in draw order, back to front: a larger foot y draws later (in front). Stable for ties. */
-export function drawOrder(items: readonly DepthItem[]): string[] {
-  const sorted = items.slice();
-  sortDepthInPlace(sorted);
-  return sorted.map((item) => item.id);
 }
 
 /** The canopy/roof area of a placed prop in tiles, or `null` when the prop has no overlay. */

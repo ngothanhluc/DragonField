@@ -4,13 +4,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  REQUIRED_ACTOR_ANIMATIONS,
-  frameColumns,
-  frameRows,
   validateManifest,
   type AnimationManifest,
   type SpriteEntry,
 } from '../../assets/scripts/core/art/manifest';
+import { REQUIRED_ACTOR_ANIMATIONS, frameColumns, frameRows } from '../helpers/art-frames';
 import { entryAnchorY } from '../../assets/scripts/core/art/runtime';
 import { BOSSES, BOSS_IDS } from '../../assets/scripts/core/boss/boss-defs';
 import {

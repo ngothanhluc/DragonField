@@ -19,7 +19,7 @@ import {
   resolveSelectedCharacter,
 } from '../../assets/scripts/core/characters/roster';
 import { CHARACTERS_TUNING } from '../../assets/scripts/core/tuning/tuning';
-import { SIGNATURE_SKILL_IDS, getSignatureSpec } from '../../assets/scripts/core/input/active-skill';
+import { SIGNATURE_SKILL_IDS, SIGNATURE_SPECS } from '../../assets/scripts/core/input/active-skill';
 import {
   buyCharacter,
   createDefaultSave,
@@ -57,7 +57,7 @@ describe('Character roster — 4-class data integrity & 3-layer identity', () =>
       expect(entry.signatureName.length).toBeGreaterThan(0);
       expect(entry.signatureSummary.length).toBeGreaterThan(0);
       expect(SIGNATURE_SKILL_IDS).toContain(entry.signatureSkillId);
-      expect(getSignatureSpec(entry.signatureSkillId).name).toBe(entry.signatureName);
+      expect(SIGNATURE_SPECS[entry.signatureSkillId].name).toBe(entry.signatureName);
     }
   });
 

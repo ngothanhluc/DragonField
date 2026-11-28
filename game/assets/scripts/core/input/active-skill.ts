@@ -196,11 +196,6 @@ export const SIGNATURE_SPECS: Readonly<Record<SignatureSkillId, SignatureActiveS
   'ten-thousand-swords': TEN_THOUSAND_SWORDS,
 };
 
-/** Look up a Signature Active spec by id. */
-export function getSignatureSpec(id: SignatureSkillId): SignatureActiveSpec {
-  return SIGNATURE_SPECS[id];
-}
-
 /** Extract the recharge config (`cooldownMs`, hit/kill CDR) for a Signature Active id. */
 export function activeSkillConfigFor(id: SignatureSkillId): ActiveSkillConfig {
   const spec = SIGNATURE_SPECS[id];

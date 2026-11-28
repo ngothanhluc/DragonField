@@ -36,13 +36,6 @@ const HUB_MAP_DIMENSIONS: Readonly<Record<HubLocation, RoomSize>> = {
 /** Staged cozy village music resource path (under `assets/resources/`, no extension). */
 export const VILLAGE_MUSIC_PATH = 'audio/music/village';
 
-/** Staged soft RPG dialog voice blip SFX resource paths (under `assets/resources/`, no extension). */
-export const DIALOG_BLIP_SFX_PATHS = [
-  'audio/sfx/dialog-blip',
-  'audio/sfx/dialog-blip-2',
-  'audio/sfx/dialog-blip-3',
-] as const;
-
 /** Localized i18n prompt keys surfaced above nearby hub interactables. */
 export const HUB_PROMPT_KEYS = [
   'hub.prompt.talk',

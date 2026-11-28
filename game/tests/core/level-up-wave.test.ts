@@ -7,7 +7,6 @@ import { stepKnockback } from '../../assets/scripts/core/combat/knockback';
 import { XP_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { parseLevelData } from '../../assets/scripts/core/level/level-data';
 import {
-  LEVEL_UP_RESUME_IFRAME_MS,
   computeLevelUpKnockback,
   levelUpResumeIframeMs,
 } from '../../assets/scripts/core/xp/level-up-wave';
@@ -27,8 +26,8 @@ const openLevel = parseLevelData({
 
 describe('level-up resume i-frame', () => {
   it('matches the 600 ms (0.6 s) tuning value and supports tuning overrides', () => {
-    expect(LEVEL_UP_RESUME_IFRAME_MS).toBe(600);
-    expect(LEVEL_UP_RESUME_IFRAME_MS).toBe(XP_TUNING.levelUpWave.resumeInvulnerabilityMs);
+    expect(XP_TUNING.levelUpWave.resumeInvulnerabilityMs).toBe(600);
+    expect(levelUpResumeIframeMs()).toBe(600);
     expect(
       levelUpResumeIframeMs({ ...XP_TUNING.levelUpWave, resumeInvulnerabilityMs: 750 }),
     ).toBe(750);

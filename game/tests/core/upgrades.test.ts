@@ -16,14 +16,10 @@ import {
   applyUpgrades,
   applyUtilityUpgrades,
   buy,
-  buyUpgrade,
   canBuy,
-  canBuyUpgrade,
-  categoryFor,
   costFor,
   createDefaultUpgrades,
   maxLevelFor,
-  upgradePrice,
   type UpgradeState,
   type UpgradeTrack,
 } from '../../assets/scripts/core/meta/upgrades';
@@ -50,12 +46,12 @@ describe('Meta Shop Upgrades — 6 tracks (3 stat + 3 utility, ZERO Revive)', ()
       expect(UPGRADE_TRACK_META[track].name.toLowerCase()).not.toContain('revive');
     }
 
-    expect(categoryFor('hearts')).toBe('stat');
-    expect(categoryFor('damage')).toBe('stat');
-    expect(categoryFor('fireRate')).toBe('stat');
-    expect(categoryFor('xpMagnet')).toBe('utility');
-    expect(categoryFor('goldBonus')).toBe('utility');
-    expect(categoryFor('freeRerolls')).toBe('utility');
+    // Every track sits in exactly one of the two category lists the shop renders.
+    for (const track of UPGRADE_TRACKS) {
+      const stat = (STAT_UPGRADE_TRACKS as readonly string[]).includes(track);
+      const utility = (UTILITY_UPGRADE_TRACKS as readonly string[]).includes(track);
+      expect(stat !== utility, track).toBe(true);
+    }
   });
 
   it('has exact utility price ladders and max levels while preserving legacy stat prices', () => {
@@ -71,31 +67,29 @@ describe('Meta Shop Upgrades — 6 tracks (3 stat + 3 utility, ZERO Revive)', ()
     expect(UPGRADE_COSTS.freeRerolls).toEqual([60, 140, 260]);
 
     // Existing stat prices unchanged.
-    expect(upgradePrice('hearts', 1)).toBe(50);
-    expect(upgradePrice('hearts', 5)).toBe(140);
-    expect(upgradePrice('damage', 1)).toBe(40);
-    expect(upgradePrice('fireRate', 10)).toBe(400);
+    expect(costFor('hearts', 1)).toBe(50);
+    expect(costFor('hearts', 5)).toBe(140);
+    expect(costFor('damage', 1)).toBe(40);
+    expect(costFor('fireRate', 10)).toBe(400);
 
     // Out-of-range price queries throw cleanly.
-    expect(() => upgradePrice('xpMagnet', 0)).toThrow(/1\.\.5/);
-    expect(() => upgradePrice('xpMagnet', 6)).toThrow(/1\.\.5/);
-    expect(() => upgradePrice('freeRerolls', 4)).toThrow(/1\.\.3/);
+    expect(() => costFor('xpMagnet', 0)).toThrow(/1\.\.5/);
+    expect(() => costFor('xpMagnet', 6)).toThrow(/1\.\.5/);
+    expect(() => costFor('freeRerolls', 4)).toThrow(/1\.\.3/);
   });
 
-  it('buyUpgrade / canBuyUpgrade / upgradePrice work identically to buy / canBuy / costFor across all 6 tracks', () => {
+  it('buy / canBuy / costFor walk every level of all 6 tracks', () => {
     for (const track of UPGRADE_TRACKS) {
       let state = stateWith({});
       let gold = 10_000;
       const max = maxLevelFor(track);
 
       for (let level = 1; level <= max; level += 1) {
-        const price = upgradePrice(track, level);
-        expect(price).toBe(costFor(track, level));
-        expect(canBuyUpgrade(state, track, price - 1)).toBe(false);
-        expect(canBuyUpgrade(state, track, price)).toBe(true);
+        const price = costFor(track, level);
+        expect(canBuy(state, track, price - 1)).toBe(false);
         expect(canBuy(state, track, price)).toBe(true);
 
-        const next = buyUpgrade(state, track, gold);
+        const next = buy(state, track, gold);
         expect(next.state.upgrades[track]).toBe(level);
         expect(next.gold).toBe(gold - price);
         expect(state.upgrades[track]).toBe(level - 1); // immutable
@@ -110,8 +104,7 @@ describe('Meta Shop Upgrades — 6 tracks (3 stat + 3 utility, ZERO Revive)', ()
       }
 
       // Blocked once maxed out.
-      expect(canBuyUpgrade(state, track, 999_999)).toBe(false);
-      expect(() => buyUpgrade(state, track, 999_999)).toThrow(/maximum level/);
+      expect(canBuy(state, track, 999_999)).toBe(false);
       expect(() => buy(state, track, 999_999)).toThrow(/maximum level/);
     }
   });

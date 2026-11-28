@@ -295,16 +295,6 @@ export type BossScripts = Readonly<Record<BossId, Readonly<Record<BossPhase, Bos
  * because the boss body hurts while charging.) Tests use this to enforce
  * that every such step sits behind a telegraph step.
  */
-export function isDamagingStep(step: BossStep): boolean {
-  return step.actions.some(
-    (action) =>
-      action.kind === 'volley' ||
-      action.kind === 'spiral' ||
-      action.kind === 'trail' ||
-      (action.kind === 'move' && action.motion.kind === 'charge'),
-  );
-}
-
 // --- Prebuilt volleys ------------------------------------------------------
 
 const TENGU_FAN: BossAction = {

@@ -1,6 +1,6 @@
 /**
  * M13-T3 unit tests:
- * - Tier-2 enemy AI: predictive lead shots & multi-shot bursts (`computePredictiveAim`, `casterShotPlan`, `casterVolleyAngles`)
+ * - Tier-2 enemy AI: predictive lead shots & multi-shot bursts (`computePredictiveAim`, `casterShotPlan`)
  * - Flanking chasers (`flankSideFor`, `computeFlankTarget`, `decideAction`)
  * - Bomber role: fuse telegraph, radial AoE blast, elite wider + double-pulse shockwave
  * - Buffer role: haste aura onto nearby allies, solo defensive orb (3-orb elite spread), `EnemyBuffTracker`
@@ -36,12 +36,11 @@ import {
   stepPendingBlasts,
 } from '../../assets/scripts/core/enemies/bomber';
 import { EnemyBuffTracker, resolveBufferPulse } from '../../assets/scripts/core/enemies/buffer';
-import { casterVolleyAngles, eliteVolleyAngles } from '../../assets/scripts/core/enemies/elite';
+import { eliteVolleyAngles } from '../../assets/scripts/core/enemies/elite';
 import { computeFlankTarget, flankSideFor } from '../../assets/scripts/core/enemies/navigation';
 import {
   ACTIVE_SKILL_TUNING,
   DASH_TUNING,
-  ENEMY_AI_TUNING,
   ENEMY_TUNING,
   TUNING_SOURCE,
   XP_TUNING,
@@ -176,16 +175,18 @@ describe('predictive lead aim & caster multi-shot bursts (M13 Tier 2)', () => {
   it('activates predictive lead and 2-shot bursts for Ch3–Ch4 casters and 3–4 shot fans for elites', () => {
     expect(predictiveLeadFactorFor('caster', false, 1)).toBe(0);
     expect(predictiveLeadFactorFor('caster', false, 2)).toBe(0);
-    expect(predictiveLeadFactorFor('caster', false, 3)).toBe(ENEMY_AI_TUNING.predictiveLeadFactor);
-    expect(predictiveLeadFactorFor('caster', true, 1)).toBe(ENEMY_AI_TUNING.elitePredictiveLeadFactor);
+    expect(predictiveLeadFactorFor('caster', false, 3)).toBe(ENEMY_TUNING.ai.predictiveLeadFactor);
+    expect(predictiveLeadFactorFor('caster', true, 1)).toBe(ENEMY_TUNING.ai.elitePredictiveLeadFactor);
     expect(predictiveLeadFactorFor('chaser', true, 4)).toBe(0);
 
-    expect(casterVolleyAngles('caster', false, 1)).toEqual([0]);
-    expect(casterVolleyAngles('caster', false, 3)).toHaveLength(ENEMY_AI_TUNING.casterBurstShots);
-    expect(casterVolleyAngles('caster', true, 1)).toHaveLength(ENEMY_TUNING.elite.caster.volleyShots);
-    expect(casterVolleyAngles('caster', true, 4)).toHaveLength(
-      ENEMY_AI_TUNING.eliteCasterLateVolleyShots,
-    );
+    const ch1Plan = casterShotPlan({
+      elite: false,
+      chapter: 1,
+      origin: { x: 4, y: 9 },
+      targetPos: { x: 10, y: 9 },
+      targetVel: { x: 0, y: 0 },
+    });
+    expect(ch1Plan.angles).toEqual([0]);
 
     const ch3Plan = casterShotPlan({
       elite: false,
@@ -194,8 +195,26 @@ describe('predictive lead aim & caster multi-shot bursts (M13 Tier 2)', () => {
       targetPos: { x: 10, y: 9 },
       targetVel: { x: 0, y: 5 },
     });
-    expect(ch3Plan.angles).toHaveLength(2);
+    expect(ch3Plan.angles).toHaveLength(ENEMY_TUNING.ai.casterBurstShots);
     expect(ch3Plan.aimTarget.y).toBeGreaterThan(9);
+
+    const eliteCh1 = casterShotPlan({
+      elite: true,
+      chapter: 1,
+      origin: { x: 4, y: 9 },
+      targetPos: { x: 10, y: 9 },
+      targetVel: { x: 0, y: 0 },
+    });
+    expect(eliteCh1.angles).toHaveLength(ENEMY_TUNING.elite.caster.volleyShots);
+
+    const eliteCh4 = casterShotPlan({
+      elite: true,
+      chapter: 4,
+      origin: { x: 4, y: 9 },
+      targetPos: { x: 10, y: 9 },
+      targetVel: { x: 0, y: 0 },
+    });
+    expect(eliteCh4.angles).toHaveLength(ENEMY_TUNING.ai.eliteCasterLateVolleyShots);
   });
 });
 

@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DIRECTIONS, resolve as resolveAnim, validateManifest } from '../../../assets/scripts/core/art/manifest';
 import {
-  DIALOG_BLIP_SFX_PATHS,
   HUB_VILLAGER_IDS,
   VILLAGE_MUSIC_PATH,
   buildHubInteractables,
@@ -19,6 +18,7 @@ import {
   stepAllVillagers,
   type HubMapData,
 } from '../../../assets/scripts/core/hub';
+import { SFX_BANK } from '../../../assets/scripts/core/audio/sfx-bank';
 import { propCollider, propDef } from '../../../assets/scripts/core/level/props';
 import { splitTmxLayers } from '../../../assets/scripts/core/level/tmx-chunks';
 import { childrenNamed, firstChild, parseXml } from '../../../assets/scripts/core/level/xml';
@@ -150,7 +150,7 @@ describe('M21 staged tilesets, NPCs, animals, and village audio', () => {
   });
 
   it('stages cozy village music and soft dialog voice blip SFX with valid audio-clip metas', () => {
-    for (const audioRel of [VILLAGE_MUSIC_PATH, ...DIALOG_BLIP_SFX_PATHS]) {
+    for (const audioRel of [VILLAGE_MUSIC_PATH, ...SFX_BANK['dialog-blip']]) {
       const mp3 = join(RES, `${audioRel}.mp3`);
       const metaPath = `${mp3}.meta`;
       expect(existsSync(mp3), `${audioRel}.mp3`).toBe(true);

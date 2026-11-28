@@ -27,8 +27,8 @@ import {
   CLASS_SKILLS,
   classEvolutionFor,
   classSkillsFor,
+  findClassEvolution,
   findClassSkillOrEvolution,
-  isClassEvolutionId,
 } from '../../assets/scripts/core/skills/class-skills';
 import { evolutionHintsForSkill } from '../../assets/scripts/core/skills/evolutions';
 import type { SkillDef } from '../../assets/scripts/core/skills/pool';
@@ -458,7 +458,7 @@ function outcomeOf(result: ReturnType<typeof simulateRun>): SimOutcome {
     // `simulateRun` reports shared Evolutions only; the owning helper adds Class Evolutions.
     evolutions: [
       ...result.evolutions,
-      ...classSkills.filter((id) => isClassEvolutionId(id)),
+      ...classSkills.filter((id) => findClassEvolution(id) !== undefined),
     ],
     classSkills,
   };

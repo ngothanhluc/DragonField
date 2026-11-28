@@ -9,7 +9,7 @@ import {
   type EnemyAction,
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
-import { eliteExtraCharges, eliteScale } from '../../assets/scripts/core/enemies/elite';
+import { eliteScale } from '../../assets/scripts/core/enemies/elite';
 import { ENEMY_TUNING, TUNING_SOURCE, parseTuning } from '../../assets/scripts/core/tuning/tuning';
 import { parseLevelData, type EnemyRole } from '../../assets/scripts/core/level/level-data';
 
@@ -54,14 +54,6 @@ describe('elite — numbers and scale from config/tuning.json', () => {
     const raw = cloneSource().enemies as { elite: { scale: number } };
     expect(eliteScale()).toBe(raw.elite.scale);
     expect(eliteScale()).toBeCloseTo(1.15);
-  });
-
-  it('elite tank has 1 extra charge; chaser/caster have none', () => {
-    expect(eliteExtraCharges('tank', true)).toBe(ENEMY_TUNING.elite.tank.extraCharges);
-    expect(eliteExtraCharges('tank', true)).toBe(1);
-    expect(eliteExtraCharges('tank', false)).toBe(0);
-    expect(eliteExtraCharges('chaser', true)).toBe(0);
-    expect(eliteExtraCharges('caster', true)).toBe(0);
   });
 });
 

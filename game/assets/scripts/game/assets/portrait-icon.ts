@@ -53,12 +53,6 @@ export function cachedCharacterPortrait(
   return frames.get(characterPortraitSheet(id, manifest));
 }
 
-/** Clear cached portrait frames — test/dev only. */
-export function clearPortraitCache(): void {
-  frames.clear();
-  inflight.clear();
-}
-
 /**
  * Create a `UI_2D` portrait `Sprite` node with `Type.SIMPLE`, `SizeMode.CUSTOM`, `trim = false`,
  * and mandatory `UITransform.setContentSize(width, height)` (`AGENTS.md` 100×100 trap guard).

@@ -15,14 +15,10 @@ import {
   playerProjectileLook,
   showAura,
   strongestElement,
-  trailElement,
   type VfxElement,
 } from '../../assets/scripts/core/vfx/weapon-vfx';
-import {
-  REQUIRED_ACTOR_ANIMATIONS,
-  validateManifest,
-  type AnimationManifest,
-} from '../../assets/scripts/core/art/manifest';
+import { validateManifest, type AnimationManifest } from '../../assets/scripts/core/art/manifest';
+import { REQUIRED_ACTOR_ANIMATIONS } from '../helpers/art-frames';
 import { DEFAULT_SETTINGS, applySettings } from '../../assets/scripts/core/save/settings';
 import {
   SAVE_VERSION,
@@ -94,15 +90,6 @@ describe('trail colour by element', () => {
     expect(strongestElement(owned({ homing: 1 }))).toBe('homing');
   });
 
-  it('a crit bullet trails yellow whatever the loadout; otherwise the strongest element; none → no trail', () => {
-    expect(trailElement(owned({ explosive: 1 }), true)).toBe('crit');
-    expect(trailElement(owned({}), true)).toBe('crit');
-    expect(trailElement(owned({ explosive: 1 }), false)).toBe('fire');
-    expect(trailElement(owned({ freeze: 2 }), false)).toBe('ice');
-    expect(trailElement(owned({ poison: 1 }), false)).toBe('poison');
-    expect(trailElement(owned({ homing: 1 }), false)).toBe('homing');
-    expect(trailElement(owned({ piercing: 2, sharpen: 3 }), false)).toBeNull();
-  });
 
   it('ELEMENT_TINTS: fire orange, ice cyan, poison green, homing purple, crit yellow (0..255 RGB)', () => {
     const tint = (element: VfxElement) => ELEMENT_TINTS[element];

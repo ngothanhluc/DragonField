@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { HitstopClock } from '../../assets/scripts/core/combat/hitstop';
 import {
-  ACTION_KINDS,
   ActionBuffer,
   DEFAULT_ACTION_BUFFER_MS,
   RIGHT_MOUSE_BUTTON,
@@ -41,7 +40,6 @@ describe('ActionBuffer — 150 ms game-time discrete input buffer', () => {
     const buffer = new ActionBuffer();
     expect(DEFAULT_ACTION_BUFFER_MS).toBe(150);
     expect(buffer.windowMs).toBe(150);
-    expect(ACTION_KINDS).toEqual(['dash', 'active']);
 
     expect(buffer.has('dash')).toBe(false);
     expect(buffer.remainingMs('dash')).toBe(0);

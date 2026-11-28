@@ -60,7 +60,6 @@ import {
   formatContinueRunDetail,
   formatResultScreenSummary,
   formatShopBonusSummary,
-  formatTitleCharacterDetail,
   formatTitleCharacterLabel,
   formatTitleInfoLines,
   nextChapterSelectFocus,
@@ -72,6 +71,7 @@ import {
   upgradeRow,
 } from '../../assets/scripts/core/view/menu-layout';
 import { buildSkillCodex } from '../../assets/scripts/core/view/skill-codex';
+import { formatTitleCharacterDetail } from '../helpers/menu-fixtures';
 import { readPng } from '../../scripts/lib/png';
 import { LEVELS_ROOT, loadTmxLevels } from '../helpers/tmx-levels';
 

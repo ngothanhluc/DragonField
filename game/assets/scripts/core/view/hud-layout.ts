@@ -21,16 +21,12 @@
  */
 import { getLocale, t, type Locale } from '../i18n';
 import type { Vec2 } from '../math/vec2';
-import { letterboxRect, worldToUiScale } from './letterbox';
 
 export const HUD_DESIGN_WIDTH = 512;
 export const HUD_DESIGN_HEIGHT = 288;
 
 /** Outer safe margin inside the 512×288 room frame, design px. */
 export const HUD_EDGE_MARGIN_PX = 6;
-/** Minimum gap required between any two simultaneously active or reserved HUD regions, design px. */
-export const HUD_MIN_SEPARATION_PX = 4;
-
 /** Backing plate inner padding and 9-slice border insets (`nine_path_panel_interior.png`, 16×16). */
 export const HUD_PLATE_PAD_X_PX = 6;
 export const HUD_PLATE_PAD_Y_PX = 5;
@@ -67,9 +63,6 @@ export const HUD_HP_TRAIL_DURATION_MS = 350;
 /** Gold highlight flash duration on XP level-up (ms). */
 export const HUD_XP_LEVEL_UP_FLASH_MS = 350;
 
-/** Legacy heart-size exports retained only for asset/reference compatibility. */
-export const HUD_HEART_SIZE_PX = 16;
-
 /** Icons in the top-left and top-right HUD plates, all rendered at integer texel multiples. */
 export const HUD_GOLD_ICON_SOURCE_PX = 7;
 export const HUD_GOLD_ICON_SIZE_PX = 14; // 7×7 GoldCoin.png × 2
@@ -102,8 +95,6 @@ const HUD_SKILL_SLOT_STEP_PX = 28;
 const HUD_SKILL_ROW_STEP_PX = 28;
 const HUD_SKILL_STRIP_PAD_X_PX = 4;
 const HUD_SKILL_STRIP_PAD_Y_PX = 3;
-export const HUD_SKILL_STRIP_HEIGHT_PX = 32;
-export const HUD_SKILL_STRIP_MAX_HEIGHT_PX = 60;
 
 /** M17 top-left XP bar + `LV X` / `Cấp X` badge directly underneath the HP bar. */
 const HUD_M12_XP_BAR_WIDTH_PX = HUD_HP_BAR_WIDTH_PX;
@@ -951,61 +942,6 @@ function computeSkillStripLayout(
     colCount,
     slotCenters,
   };
-}
-
-/** Scale a HUD local rect by `hudScale` into the UI Canvas's `SHOW_ALL` coordinate space. */
-export function scaleHudRectToUi(rect: HudRect, hudScale: number): HudRect {
-  const s = Number.isFinite(hudScale) && hudScale > 0 ? hudScale : 1;
-  return makeHudRect(rect.left * s, rect.bottom * s, rect.width * s, rect.height * s);
-}
-
-/**
- * Project a HUD design rect onto actual canvas pixels (`0..canvasWidth`, `0..canvasHeight`,
- * bottom-left origin) using the exact `letterboxRect` + `worldToUiScale` chain the runtime uses.
- */
-export function hudRectOnCanvas(
-  rect: HudRect,
-  canvasWidth: number,
-  canvasHeight: number,
-  designWidth = HUD_DESIGN_WIDTH,
-  designHeight = HUD_DESIGN_HEIGHT,
-): HudRect {
-  const hudScale = worldToUiScale(canvasWidth, canvasHeight, designWidth, designHeight);
-  const scaled = scaleHudRectToUi(rect, hudScale);
-  const uiBand = letterboxRect(canvasWidth, canvasHeight, designWidth, designHeight);
-
-  const bandLeftPx = uiBand.x * canvasWidth;
-  const bandBottomPx = uiBand.y * canvasHeight;
-  const pxPerDesignX = (uiBand.width * canvasWidth) / designWidth;
-  const pxPerDesignY = (uiBand.height * canvasHeight) / designHeight;
-
-  return makeHudRect(
-    bandLeftPx + (scaled.left + designWidth / 2) * pxPerDesignX,
-    bandBottomPx + (scaled.bottom + designHeight / 2) * pxPerDesignY,
-    scaled.width * pxPerDesignX,
-    scaled.height * pxPerDesignY,
-  );
-}
-
-/** True when `a` and `b` overlap (or come closer than `minGapPx` when `minGapPx > 0`). */
-export function hudRectsOverlap(a: HudRect, b: HudRect, minGapPx = 0): boolean {
-  const gap = Math.max(0, minGapPx);
-  return (
-    a.left < b.right + gap &&
-    a.right + gap > b.left &&
-    a.bottom < b.top + gap &&
-    a.top + gap > b.bottom
-  );
-}
-
-/** True when `inner` fits completely within `outer` (up to floating-point epsilon). */
-export function hudRectInside(inner: HudRect, outer: HudRect, epsilon = 1e-6): boolean {
-  return (
-    inner.left >= outer.left - epsilon &&
-    inner.right <= outer.right + epsilon &&
-    inner.bottom >= outer.bottom - epsilon &&
-    inner.top <= outer.top + epsilon
-  );
 }
 
 /** Compact XP state carried in `CombatHudSnapshot` (optional until Wave 2 wires live XP). */

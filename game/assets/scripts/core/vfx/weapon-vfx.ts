@@ -123,18 +123,6 @@ export function playerProjectileLook(owned: ReadonlyMap<string, number>): Projec
 }
 
 /**
- * Trail colour of one player bullet: a crit is always yellow, whatever the loadout;
- * otherwise the strongest element; no element → no trail (`null`).
- */
-export function trailElement(
-  owned: ReadonlyMap<string, number>,
-  crit: boolean,
-): VfxElement | null {
-  if (crit) return 'crit';
-  return strongestElement(owned);
-}
-
-/**
  * Aura at the player's feet: any Epic skill or Legendary Evolution held, or
  * `AURA_STACK_THRESHOLD` stacks in total (after clamping — 99 Sharpen stacks are still 5).
  */

@@ -20,7 +20,8 @@ import {
   type HubInteractAction,
   type HubTriggerId,
 } from "../../../assets/scripts/core/hub";
-import { EN, VI } from "../../../assets/scripts/core/i18n";
+import { EN } from "../../../assets/scripts/core/i18n/en";
+import { VI } from "../../../assets/scripts/core/i18n/vi";
 import { moveWithCollision } from "../../../assets/scripts/core/movement/collision";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
