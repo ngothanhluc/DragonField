@@ -641,7 +641,7 @@ function readSignedInteger(
  * Read an array of non-negative finite numbers with an exact length (per-stack tables).
  * Returns `[]` on a shape error so callers keep a safe fallback.
  */
-export function readNumberArray(
+function readNumberArray(
   source: Record<string, unknown>,
   field: string,
   path: string,
@@ -693,7 +693,7 @@ export function readNumberArray(
  * Read a non-empty array of finite, positive numbers (per-stack multipliers). The array's
  * length is the skill's stack count; the hooks clamp a stack past the end to the last entry.
  */
-export function readNumberList(
+function readNumberList(
   source: Record<string, unknown>,
   field: string,
   path: string,
