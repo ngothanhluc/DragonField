@@ -42,10 +42,12 @@ import {
 } from '../assets/scripts/core/characters/roster';
 import { AutoFire } from '../assets/scripts/core/combat/auto-fire';
 import { BulletPool, hitsCircle, type Bullet } from '../assets/scripts/core/combat/bullets';
+import { extendPostDashWindow, fireDeltaMs } from '../assets/scripts/core/combat/fire-interval';
 import { PlayerHitHitstop } from '../assets/scripts/core/combat/hit-hitstop';
 import { HealthState } from '../assets/scripts/core/combat/health';
 import { accumulateDamage } from '../assets/scripts/core/combat/integer-damage';
 import { firePlayerVolley } from '../assets/scripts/core/combat/player-fire';
+import { resolvePlayerHit } from '../assets/scripts/core/combat/player-hit';
 import { ShieldCharger } from '../assets/scripts/core/combat/shield';
 import {
   HOMING_TURN_RATE_RADIANS_PER_SECOND,
@@ -533,22 +535,20 @@ export function simulateBossRun(options: BossRunOptions): BossRunResult {
     source: 'projectile' | 'contact' = 'projectile',
   ): void => {
     if (options.godMode === true || isDashInvulnerable(dashState)) return;
-    if (health.isInvulnerable(nowMs)) return;
-    if (shield.tryBlock(nowMs)) {
+    const outcome = resolvePlayerHit({ nowMs, amount, health, shield, stats, rng });
+    if (outcome.kind === 'shield') {
       events.push({ kind: 'shield-block', nowMs: durationMs });
       return;
     }
-    if (stats.damageReductionChance > 0 && rng.next() < stats.damageReductionChance) {
-      health.grantInvulnerability(nowMs, stats.invulnerabilityMs);
+    if (outcome.kind === 'ward') {
       events.push({ kind: 'ward-block', nowMs: durationMs });
       return;
     }
-    const result = health.tryDamage(amount, nowMs);
-    if (!result.applied) return;
+    if (outcome.kind !== 'hit') return;
     events.push({
       kind: 'player-hit',
       nowMs: durationMs,
-      hearts: result.hearts,
+      hearts: outcome.hp,
       source,
     });
     if (source === 'contact' && stats.thorns !== undefined && boss.health > 0) {
@@ -602,12 +602,7 @@ export function simulateBossRun(options: BossRunOptions): BossRunResult {
         dashState = started.state;
         dashesUsed += 1;
         events.push({ kind: 'dash', nowMs: durationMs, direction: dashState.direction });
-        if (stats.postDashFireRate !== undefined) {
-          postDashFireUntilMs = Math.max(
-            postDashFireUntilMs,
-            nowMs + stats.postDashFireRate.durationMs,
-          );
-        }
+        postDashFireUntilMs = extendPostDashWindow(postDashFireUntilMs, nowMs, stats);
         if (stats.dashNova !== undefined) {
           const novaRadius = stats.dashNova.radiusTiles * stats.aoePowerMult;
           const novaDamage = stats.dashNova.damage * stats.aoePowerMult;
@@ -849,12 +844,14 @@ export function simulateBossRun(options: BossRunOptions): BossRunResult {
       targets.push({ id: enemy.id, position: enemy.position, alive: true });
     }
 
-    const fireDeltaMs =
-      stats.postDashFireRate !== undefined && nowMs < postDashFireUntilMs
-        ? BOSS_RUN_STEP_MS * (1 + stats.postDashFireRate.bonus)
-        : BOSS_RUN_STEP_MS;
+    const steppedDeltaMs = fireDeltaMs({
+      deltaMs: BOSS_RUN_STEP_MS,
+      nowMs,
+      postDashUntilMs: postDashFireUntilMs,
+      stats,
+    });
     const shot = autoFire.update({
-      deltaMs: fireDeltaMs,
+      deltaMs: steppedDeltaMs,
       origin: player,
       targets,
       rangeTiles: stats.targetingRangeTiles,

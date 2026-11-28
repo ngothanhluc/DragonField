@@ -2259,13 +2259,10 @@ export class CombatLoop {
     cause: DeathCause = { kind: 'unknown' },
   ): boolean {
     if (this.god) return false;
-    // *Hộ Tâm Linh Khí*: the Qi shield absorbs exactly the next hit (M20, #87). Respect i-frames
-    // first, exactly like the sim's `damagePlayer`, so a dash never wastes the shield.
-    if (
-      this.cultivator !== null &&
-      !this.player.isInvulnerable(this.nowMs) &&
-      this.cultivator.consumeQiShield()
-    ) {
+    const outcome = this.player.applyDamage(this.nowMs, amount, source, this.cultivator);
+    // *Hộ Tâm Linh Khí*: the Qi shield absorbs exactly the next hit; the rule already respected
+    // i-frames, so a dash never wastes the shield.
+    if (outcome.kind === 'qi-shield') {
       this.fx?.spawnShockwave(this.player.position, {
         startRadiusTiles: 0.4,
         endRadiusTiles: 1.8,
@@ -2275,9 +2272,7 @@ export class CombatLoop {
       playCultivatorBarrierSfx();
       return false;
     }
-    const before = this.player.hearts;
-    this.player.applyDamage(this.nowMs, amount, source);
-    if (this.player.hearts >= before) return false;
+    if (outcome.kind !== 'hit') return false;
 
     if (this.player.isDead) {
       this.lastDeathCause = cause;

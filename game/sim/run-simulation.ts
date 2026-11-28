@@ -38,10 +38,12 @@ import {
 } from '../assets/scripts/core/characters/roster';
 import { AutoFire } from '../assets/scripts/core/combat/auto-fire';
 import { BulletPool, firstHit, hitsCircle, type Bullet } from '../assets/scripts/core/combat/bullets';
+import { extendPostDashWindow, fireDeltaMs } from '../assets/scripts/core/combat/fire-interval';
 import { PlayerHitHitstop } from '../assets/scripts/core/combat/hit-hitstop';
 import { HealthState } from '../assets/scripts/core/combat/health';
 import { stepKnockback, type KnockbackState } from '../assets/scripts/core/combat/knockback';
 import { firePlayerVolley } from '../assets/scripts/core/combat/player-fire';
+import { resolvePlayerHit } from '../assets/scripts/core/combat/player-hit';
 import {
   HOMING_TURN_RATE_RADIANS_PER_SECOND,
   damageAfterExecute,
@@ -862,28 +864,30 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
 
   const damagePlayer = (amount: number, source: 'contact' | 'projectile' = 'projectile'): boolean => {
     if (options.godMode === true || isActionInvulnerable()) return false;
-    if (health.isInvulnerable(durationMs)) return false;
-    // *Hộ Tâm Linh Khí*: the Qi shield absorbs exactly the next hit (M20, #87).
-    if (cultivatorRuntime !== null && cultivatorRuntime.consumeQiShield()) {
+    const outcome = resolvePlayerHit({
+      nowMs: durationMs,
+      amount,
+      health,
+      shield,
+      stats,
+      rng,
+      qiShield: cultivatorRuntime,
+    });
+    // *Hộ Tâm Linh Khí*: the Qi shield absorbs exactly the next hit, and a Shield charge after it.
+    if (outcome.kind === 'qi-shield' || outcome.kind === 'shield') {
       events.push({ kind: 'shield-block', nowMs: durationMs, room: room.room });
       return false;
     }
-    if (shield.tryBlock(durationMs)) {
-      events.push({ kind: 'shield-block', nowMs: durationMs, room: room.room });
-      return false;
-    }
-    if (stats.damageReductionChance > 0 && rng.next() < stats.damageReductionChance) {
-      health.grantInvulnerability(durationMs, stats.invulnerabilityMs);
+    if (outcome.kind === 'ward') {
       events.push({ kind: 'ward-block', nowMs: durationMs, room: room.room });
       return false;
     }
-    const result = health.tryDamage(amount, durationMs);
-    if (!result.applied) return false;
+    if (outcome.kind !== 'hit') return false;
     events.push({
       kind: 'player-hit',
       nowMs: durationMs,
       room: room.room,
-      hearts: result.hearts,
+      hearts: outcome.hp,
       source,
     });
     return true;
@@ -1264,12 +1268,6 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
     for (const hit of hits) applyClassSkillHit(hit);
   };
 
-  /** Active class-skill buff fire-rate multiplier (1 when none/expired). */
-  const classSkillFireRateMult = (): number =>
-    classSkillBuff !== null && durationMs < classSkillBuff.untilMs
-      ? classSkillBuff.fireRateMult
-      : 1;
-
   /** Active class-skill buff projectile-speed multiplier (1 when none/expired). */
   const classSkillProjectileSpeedMult = (): number =>
     classSkillBuff !== null && durationMs < classSkillBuff.untilMs
@@ -1491,12 +1489,7 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
           room: room.room,
           direction: dashState.direction,
         });
-        if (stats.postDashFireRate !== undefined) {
-          postDashFireUntilMs = Math.max(
-            postDashFireUntilMs,
-            durationMs + stats.postDashFireRate.durationMs,
-          );
-        }
+        postDashFireUntilMs = extendPostDashWindow(postDashFireUntilMs, durationMs, stats);
         if (stats.dashNova !== undefined) {
           const novaRadius = stats.dashNova.radiusTiles * stats.aoePowerMult;
           const novaDamage = stats.dashNova.damage * stats.aoePowerMult;
@@ -1804,17 +1797,18 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
       position: enemy.position,
       alive: enemy.health > 0 && enemy.action.kind !== 'dead',
     }));
-    const postDashBonus =
-      stats.postDashFireRate !== undefined && durationMs < postDashFireUntilMs
-        ? 1 + stats.postDashFireRate.bonus
-        : 1;
-    // *Bom Khói Ẩn Thân*: while the player stands in smoke, auto-fire runs faster (M20, #84).
-    // *Phong Tiễn*: Wind momentum multiplies the same delta (M20, #85).
-    const smokeFireBonus = ninjaRuntime?.fireRateBonusAt(player, durationMs) ?? 0;
-    const fireDeltaMs =
-      SIM_STEP_MS * postDashBonus * (1 + smokeFireBonus) * classSkillFireRateMult();
+    // *Bom Khói Ẩn Thân*: while the player stands in smoke, auto-fire runs faster.
+    // *Phong Tiễn*: Wind momentum multiplies the same delta.
+    const steppedDeltaMs = fireDeltaMs({
+      deltaMs: SIM_STEP_MS,
+      nowMs: durationMs,
+      postDashUntilMs: postDashFireUntilMs,
+      stats,
+      fireRateBonus: ninjaRuntime?.fireRateBonusAt(player, durationMs) ?? 0,
+      classBuff: classSkillBuff,
+    });
     const shot = autoFire.update({
-      deltaMs: fireDeltaMs,
+      deltaMs: steppedDeltaMs,
       origin: player,
       targets,
       rangeTiles: stats.targetingRangeTiles,

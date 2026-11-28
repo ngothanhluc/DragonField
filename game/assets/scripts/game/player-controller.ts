@@ -30,8 +30,10 @@ import {
 } from '../core/characters/roster';
 import { AutoFire } from '../core/combat/auto-fire';
 import { BulletPool } from '../core/combat/bullets';
+import { extendPostDashWindow, fireDeltaMs } from '../core/combat/fire-interval';
 import { HealthState } from '../core/combat/health';
 import { firePlayerVolley } from '../core/combat/player-fire';
+import { resolvePlayerHit, type PlayerHitOutcome } from '../core/combat/player-hit';
 import { ShieldCharger } from '../core/combat/shield';
 import { startKnockback, stepKnockback, type KnockbackState } from '../core/combat/knockback';
 import type { Targetable } from '../core/combat/targeting';
@@ -410,17 +412,6 @@ export class PlayerController extends Component {
     };
   }
 
-  /** Active fire-rate multiplier of the class-skill buff (1 when none/expired). */
-  private classBuffFireRate(nowMs: number): number {
-    const buff = this.classSkillBuff;
-    if (buff === null) return 1;
-    if (nowMs >= buff.untilMs) {
-      this.classSkillBuff = null;
-      return 1;
-    }
-    return buff.fireRateMult;
-  }
-
   /** Active projectile-speed multiplier of the class-skill buff (1 when none/expired). */
   private classBuffProjectileSpeed(nowMs: number): number {
     const buff = this.classSkillBuff;
@@ -641,12 +632,11 @@ export class PlayerController extends Component {
     if (dashState.invulnerableRemainingMs > 0) {
       this.health.grantInvulnerability(nowMs, dashState.invulnerableRemainingMs);
     }
-    if (this.stats.postDashFireRate !== undefined && this.stats.postDashFireRate.durationMs > 0) {
-      this.postDashFireUntilMs = Math.max(
-        this.postDashFireUntilMs,
-        nowMs + this.stats.postDashFireRate.durationMs,
-      );
-    }
+    this.postDashFireUntilMs = extendPostDashWindow(
+      this.postDashFireUntilMs,
+      nowMs,
+      this.stats,
+    );
 
     this.facing = directionFromVector(
       { x: dashState.direction.x, y: -dashState.direction.y },
@@ -751,16 +741,17 @@ export class PlayerController extends Component {
     if (!dashing) {
       this.applyKnockback(deltaMs, level);
     }
-    const postDash = this.stats.postDashFireRate;
-    const postDashDeltaMs =
-      postDash !== undefined && nowMs < this.postDashFireUntilMs
-        ? deltaMs * (1 + Math.max(0, postDash.bonus))
-        : deltaMs;
-    // M20 Ninja *Bom Khói Ẩn Thân* (#84): fire faster while standing in a smoke zone.
-    // M20 Archer *Phong Tiễn* (#85): temporary momentum buff multiplies the same delta.
-    const fireDeltaMs =
-      postDashDeltaMs * (1 + Math.max(0, fireRateBonus)) * this.classBuffFireRate(nowMs);
-    this.fireIfReady(nowMs, fireDeltaMs, targets);
+    // Ninja *Bom Khói Ẩn Thân*: fire faster while standing in a smoke zone.
+    // Archer *Phong Tiễn*: temporary momentum buff multiplies the same delta.
+    const steppedDeltaMs = fireDeltaMs({
+      deltaMs,
+      nowMs,
+      postDashUntilMs: this.postDashFireUntilMs,
+      stats: this.stats,
+      fireRateBonus,
+      classBuff: this.classSkillBuff,
+    });
+    this.fireIfReady(nowMs, steppedDeltaMs, targets);
     this.updateAura();
     this.playCurrentAnimation(nowMs, moving, dashing);
     this.syncAttachmentPose();
@@ -769,36 +760,44 @@ export class PlayerController extends Component {
   }
 
   /**
-   * Take damage; `HealthState` decides i-frames and the heart cap. Returns `true` when the
-   * hit really lands (for later logs/FX).
+   * Take damage through the shared player-hit rule and play the effects of the step that answered
+   * it. `qiShield` is the Cultivator's runtime, or `null` for classes without one.
    */
-  applyDamage(nowMs: number, amount: number, source: Vec2 | null = null): boolean {
-    // Respect Dash, hit, and level-up i-frames before consuming a Shield charge or rolling Iron Skin.
-    if (this.health.isDead || this.health.isInvulnerable(nowMs)) {
-      return false;
-    }
+  applyDamage(
+    nowMs: number,
+    amount: number,
+    source: Vec2 | null = null,
+    qiShield: { consumeQiShield(): boolean } | null = null,
+  ): PlayerHitOutcome {
+    const outcome = resolvePlayerHit({
+      nowMs,
+      amount,
+      health: this.health,
+      shield: this.shield,
+      stats: this.stats,
+      rng: this.rng,
+      qiShield,
+    });
 
-    // The shield blocks before heart damage: a blocked hit costs no hit i-frame and no knockback.
-    if (this.shield.tryBlock(nowMs)) {
+    if (outcome.kind === 'ignored' || outcome.kind === 'qi-shield') return outcome;
+
+    // A blocked hit costs no hit i-frame and no knockback.
+    if (outcome.kind === 'shield') {
       this.tintUntilMs = nowMs + PLAYER_TINT_MS;
       this.tint = PLAYER_SHIELD_TINT;
       this.fx?.spawn('fx.shield', this.tilePosition, { lifetimeMs: 450 });
       playSfx('shield');
-      return true;
+      return outcome;
     }
 
-    // Iron Skin: chance to ward off incoming hit damage completely.
-    if (this.stats.damageReductionChance > 0 && this.rng.next() < this.stats.damageReductionChance) {
-      this.health.grantInvulnerability(nowMs, Math.min(350, this.stats.invulnerabilityMs));
+    // Iron Skin: the ward already granted its i-frame inside the rule.
+    if (outcome.kind === 'ward') {
       this.tintUntilMs = nowMs + PLAYER_TINT_MS;
       this.tint = PLAYER_SHIELD_TINT;
       this.fx?.spawn('fx.spark', this.tilePosition, { tint: PLAYER_SHIELD_TINT, drawUnits: 1.2 });
       playSfx('shield');
-      return false;
+      return outcome;
     }
-
-    const result = this.health.tryDamage(amount, nowMs);
-    if (!result.applied) return false;
 
     this.hitUntilMs = nowMs + HIT_ANIM_MS;
     this.tintUntilMs = nowMs + PLAYER_TINT_MS;
@@ -807,7 +806,7 @@ export class PlayerController extends Component {
     this.syncAttachmentPose();
     playSfx('player-hurt');
 
-    if (result.dead) {
+    if (outcome.dead) {
       // On death `step()` stops running: a half-finished squash would freeze, so reset the base scale.
       this.node.setScale(this.baseScale, this.baseScale, 1);
       this.fx?.setAura(null, null);
@@ -816,7 +815,7 @@ export class PlayerController extends Component {
       this.playCharacterAnimation('dead');
       this.syncAttachmentPose(true);
       playSfx('game-over');
-      return true;
+      return outcome;
     }
 
     this.startSquash(
@@ -831,7 +830,7 @@ export class PlayerController extends Component {
         durationMs: DEFAULT_COMBAT.playerKnockbackDurationMs,
       });
     }
-    return true;
+    return outcome;
   }
 
   /** Knockback is applied after input, so holding a key cannot pin you in place when hit. */
