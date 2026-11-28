@@ -323,7 +323,7 @@ export function blockFields<S extends BlockSpec>(
 }
 
 /** Field names the JSON must declare (optional fields are excluded from the error list). */
-export function requiredFields<S extends BlockSpec>(spec: S): string[] {
+function requiredFields<S extends BlockSpec>(spec: S): string[] {
   return blockFields(spec).filter(
     (field) => spec[field]?.kind !== 'optionalNumber',
   );
@@ -389,7 +389,7 @@ export function parseBlock<S extends BlockSpec>(
 }
 
 /** Read one block from a value that is already known to be an object. */
-export function parseObject<S extends BlockSpec>(
+function parseObject<S extends BlockSpec>(
   spec: S,
   source: Record<string, unknown>,
   path: string,
@@ -523,7 +523,7 @@ export function describe(value: unknown): string {
   return typeof value;
 }
 
-export function joinPath(prefix: string, key: string): string {
+function joinPath(prefix: string, key: string): string {
   return prefix === '' ? key : `${prefix}.${key}`;
 }
 
@@ -577,7 +577,7 @@ export function readNumber(
  * A `0..1` opacity/ratio: a value above 1 is reported and clamped (never silently > 1).
  * `positive` also rejects 0, because a zero share restores nothing.
  */
-export function readRatio(
+function readRatio(
   source: Record<string, unknown>,
   field: string,
   path: string,
@@ -597,7 +597,7 @@ export function readRatio(
 }
 
 /** Read a boolean field; missing/wrong type is reported with the expected type. */
-export function readBoolean(
+function readBoolean(
   source: Record<string, unknown>,
   field: string,
   path: string,

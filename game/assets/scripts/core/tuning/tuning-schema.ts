@@ -93,7 +93,7 @@ function checkPounce(
 }
 
 /** Elite chaser extra attack: telegraph, then a short pounce. */
-export const ELITE_CHASER_SPEC = {
+const ELITE_CHASER_SPEC = {
   /** Telegraph duration before the pounce, ms. */
   pounceTelegraphMs: numberField(),
   /** Speed during the pounce, tiles/second. */
@@ -109,7 +109,7 @@ export const ELITE_CHASER_SPEC = {
 export type EliteChaserTuning = InferBlock<typeof ELITE_CHASER_SPEC>;
 
 /** Elite caster extra attack: a fan volley instead of a single projectile. */
-export const ELITE_CASTER_SPEC = {
+const ELITE_CASTER_SPEC = {
   /** Projectiles per volley; odd and >= 1 so there is a centre projectile. */
   volleyShots: numberField({ integer: true, positive: true }),
   /** Angular offset between two adjacent projectiles, radians. */
@@ -119,14 +119,14 @@ export const ELITE_CASTER_SPEC = {
 export type EliteCasterTuning = InferBlock<typeof ELITE_CASTER_SPEC>;
 
 /** Elite tank extra attack: charge `extraCharges` more times, each locking a new direction. */
-export const ELITE_TANK_SPEC = {
+const ELITE_TANK_SPEC = {
   extraCharges: numberField({ integer: true }),
 } as const;
 
 export type EliteTankTuning = InferBlock<typeof ELITE_TANK_SPEC>;
 
 /** Elite bomber extra attack: wider blast radius plus a delayed second shockwave pulse. */
-export const ELITE_BOMBER_SPEC = {
+const ELITE_BOMBER_SPEC = {
   /** Multiplier applied to `roles.bomber.blastRadiusTiles` on the primary blast (>= 1). */
   blastRadiusMultiplier: numberField({ positive: true, min: 1 }),
   /** Delay between primary blast and secondary pulse, ms. */
@@ -138,7 +138,7 @@ export const ELITE_BOMBER_SPEC = {
 export type EliteBomberTuning = InferBlock<typeof ELITE_BOMBER_SPEC>;
 
 /** Elite buffer extra attack: wider, stronger haste aura and a defensive spread when solo. */
-export const ELITE_BUFFER_SPEC = {
+const ELITE_BUFFER_SPEC = {
   /** Multiplier applied to `roles.buffer.buffRadiusTiles` (>= 1). */
   buffRadiusMultiplier: numberField({ positive: true, min: 1 }),
   /** Haste speed multiplier granted by elite buffer (>= 1). */
@@ -152,14 +152,14 @@ export const ELITE_BUFFER_SPEC = {
 export type EliteBufferTuning = InferBlock<typeof ELITE_BUFFER_SPEC>;
 
 /** Elite dasher extra attack: chains `extraCharges` follow-up dashes, re-locking onto the player. */
-export const ELITE_DASHER_SPEC = {
+const ELITE_DASHER_SPEC = {
   extraCharges: numberField({ integer: true }),
 } as const;
 
 export type EliteDasherTuning = InferBlock<typeof ELITE_DASHER_SPEC>;
 
 /** Elite gunner extra attack: fires a second staggered alternating fan volley. */
-export const ELITE_GUNNER_SPEC = {
+const ELITE_GUNNER_SPEC = {
   /** Delay before the second staggered alternating fan volley fires, ms. */
   staggerDelayMs: numberField({ integer: true }),
   /** Fraction of `gunnerSpreadRadians` to shift the second volley so gaps alternate (e.g. `0.5`). */
@@ -169,7 +169,7 @@ export const ELITE_GUNNER_SPEC = {
 export type EliteGunnerTuning = InferBlock<typeof ELITE_GUNNER_SPEC>;
 
 /** Every number specific to the elite version (GDD §4). */
-export const ELITE_SPEC = {
+const ELITE_SPEC = {
   /** Node scale relative to the regular version (GDD §4: 1.15). */
   scale: numberField({ positive: true }),
   chaser: blockField(ELITE_CHASER_SPEC, checkPounce),
@@ -201,7 +201,7 @@ function checkFlankBand(
 }
 
 /** Tier-2 enemy AI escalation parameters (GDD §15.3): predictive aim, bursts, and flanking. */
-export const ENEMY_AI_SPEC = {
+const ENEMY_AI_SPEC = {
   /** First chapter (1-based) where regular casters use predictive lead aim. */
   predictiveMinChapter: numberField({ integer: true, positive: true }),
   /** Lead factor in `0..1` for regular late-chapter casters. */
@@ -270,7 +270,7 @@ function checkRangeBand(
  * The per-role extras are optional because the original chaser/caster/tank blocks predate them
  * and must not change: a role that does not use a number simply omits it.
  */
-export const ROLE_SPEC = {
+const ROLE_SPEC = {
   /** Base health before elite scaling. */
   health: numberField({ positive: true }),
   /** Walk speed, tiles/second. Elites keep the same speed. */
@@ -361,7 +361,7 @@ export const NAVIGATION_SPEC = {
 
 export type NavigationTuning = InferBlock<typeof NAVIGATION_SPEC>;
 
-export const CAMERA_DEADZONE_SPEC = {
+const CAMERA_DEADZONE_SPEC = {
   x: numberField(),
   y: numberField(),
 } as const;
@@ -383,7 +383,7 @@ export const CAMERA_SPEC = {
 export type CameraTuning = InferBlock<typeof CAMERA_SPEC>;
 
 /** Enemy total range of one chapter's normal rooms (index 0 = chapter 1). */
-export const CHAPTER_WAVE_TOTAL_SPEC = {
+const CHAPTER_WAVE_TOTAL_SPEC = {
   /** Fewest enemies a normal room of this chapter spawns. */
   min: numberField({ integer: true, positive: true }),
   /** Most enemies a normal room of this chapter spawns. */
@@ -465,7 +465,7 @@ export type WavesTuning = InferBlock<typeof WAVES_SPEC>;
  * Trauma is a 0..1 ratio: above 1 the offset exceeds the declared amplitude, which is hard to
  * reason about while tuning, so it is reported and clamped.
  */
-export const SHAKE_SPEC = {
+const SHAKE_SPEC = {
   /** Maximum amplitude at trauma = 1, tiles. */
   maxOffsetTiles: numberField(),
   /** Trauma lost per second (linear). */
@@ -481,7 +481,7 @@ export const SHAKE_SPEC = {
 export type ShakeTuning = InferBlock<typeof SHAKE_SPEC>;
 
 /** Squash/stretch preserving area; each event is a duration + amplitude pair. */
-export const SQUASH_SPEC = {
+const SQUASH_SPEC = {
   playerTurnMs: numberField(),
   playerTurnAmount: numberField(),
   playerHurtMs: numberField(),
@@ -495,7 +495,7 @@ export const SQUASH_SPEC = {
 export type SquashTuning = InferBlock<typeof SQUASH_SPEC>;
 
 /** Damage numbers floating up. */
-export const DAMAGE_NUMBER_SPEC = {
+const DAMAGE_NUMBER_SPEC = {
   /** How long it lives before fully fading, ms. */
   lifetimeMs: numberField({ positive: true }),
   /** How many tiles it rises over its whole life. */
@@ -507,7 +507,7 @@ export const DAMAGE_NUMBER_SPEC = {
 export type DamageNumberTuning = InferBlock<typeof DAMAGE_NUMBER_SPEC>;
 
 /** Coins flying to the HUD gold slot when gold is collected. */
-export const COIN_SPEC = {
+const COIN_SPEC = {
   /** Coins per gold pickup (the amount is split evenly, the last coin takes the remainder). */
   coinsPerPickup: numberField({ integer: true, positive: true }),
   /** Flight time of one coin, ms. */
@@ -523,7 +523,7 @@ export const COIN_SPEC = {
 export type CoinTuning = InferBlock<typeof COIN_SPEC>;
 
 /** Muzzle flash per shot. */
-export const MUZZLE_SPEC = {
+const MUZZLE_SPEC = {
   /** FX width, world units. */
   drawUnits: numberField({ positive: true }),
   lifetimeMs: numberField({ positive: true }),
@@ -534,7 +534,7 @@ export const MUZZLE_SPEC = {
 export type MuzzleTuning = InferBlock<typeof MUZZLE_SPEC>;
 
 /** Weapon VFX: bullet trail, crit hitstop, impact sizes, aura. */
-export const VFX_SPEC = {
+const VFX_SPEC = {
   /** Milliseconds between two ghosts of the same bullet. */
   trailSpawnMs: numberField({ positive: true }),
   /** Ghost lifetime, ms (ghosts × spawnMs ≈ lifetime keeps the count steady). */
@@ -567,7 +567,7 @@ export const FEEL_SPEC = {
 
 export type FeelTuning = InferBlock<typeof FEEL_SPEC>;
 
-export const DOOR_WEIGHTS_SPEC = {
+const DOOR_WEIGHTS_SPEC = {
   xp: numberField(),
   gold: numberField(),
   heal: numberField(),
@@ -614,7 +614,7 @@ export const DOORS_SPEC = {
 
 export type DoorsTuning = InferBlock<typeof DOORS_SPEC>;
 
-export const SHOP_PRICES_SPEC = {
+const SHOP_PRICES_SPEC = {
   common: numberField({ integer: true, positive: true }),
   rare: numberField({ integer: true, positive: true }),
   epic: numberField({ integer: true, positive: true }),
@@ -623,7 +623,7 @@ export const SHOP_PRICES_SPEC = {
 export type ShopPricesTuning = InferBlock<typeof SHOP_PRICES_SPEC>;
 
 /** The mid-run shop: a flat heart refill plus one price per skill rarity, in **meta gold**. */
-export const SHOP_SPEC = {
+const SHOP_SPEC = {
   /** Price of the `heart-refill` offer (restores every heart). */
   heartRefill: numberField({ integer: true, positive: true }),
   skillPrices: blockField(SHOP_PRICES_SPEC),
@@ -646,7 +646,7 @@ export const SPECIAL_ROOMS_SPEC = {
 export type SpecialRoomsTuning = InferBlock<typeof SPECIAL_ROOMS_SPEC>;
 
 /** Health Potion drop & healing parameters (ADR-025). */
-export const HEALTH_POTION_SPEC = {
+const HEALTH_POTION_SPEC = {
   /** Hard pre-allocated pool capacity (zero `new` per drop). */
   poolCapacity: numberField({ integer: true, positive: true }),
   /** Drop chance per normal enemy kill in `0..1`. */
@@ -716,7 +716,7 @@ export const BOSS_SPEC = {
 export type BossTuning = InferBlock<typeof BOSS_SPEC>;
 
 /** XP level-up threshold curve: `round((base + linear·i + quadratic·i²) · chapterMultiplier)`. */
-export const XP_CURVE_SPEC = {
+const XP_CURVE_SPEC = {
   /** Base XP required for level 1 → 2 before chapter scaling. */
   baseThreshold: numberField({ integer: true, positive: true }),
   /** Linear XP increase added per subsequent level. */
@@ -748,7 +748,7 @@ function checkOrbRadii(
 }
 
 /** Pooled XP orb scatter, magnet acceleration, pickup, and room-clear vacuum physics. */
-export const XP_ORBS_SPEC = {
+const XP_ORBS_SPEC = {
   /** Hard pre-allocated pool capacity (zero `new` per drop). */
   poolCapacity: numberField({ integer: true, positive: true }),
   /** Outward scatter speed on drop, tiles/second. */
@@ -772,7 +772,7 @@ export const XP_ORBS_SPEC = {
 export type XpOrbsTuning = InferBlock<typeof XP_ORBS_SPEC>;
 
 /** Escalating gold cost to reroll a 1-of-3 level-up skill offer. */
-export const XP_REROLL_SPEC = {
+const XP_REROLL_SPEC = {
   /** Gold cost of the first reroll (`rerollsUsed = 0`). */
   baseCost: numberField({ integer: true }),
   /** Additional gold added for each subsequent reroll. */
@@ -782,7 +782,7 @@ export const XP_REROLL_SPEC = {
 export type XpRerollTuning = InferBlock<typeof XP_REROLL_SPEC>;
 
 /** Safety wave emitted when closing the mid-combat level-up modal (ADR-021). */
-export const LEVEL_UP_WAVE_SPEC = {
+const LEVEL_UP_WAVE_SPEC = {
   /** Radial reach around the player within which enemies are pushed back, tiles. */
   knockbackRadiusTiles: numberField({ positive: true }),
   /** Knockback distance applied to pushed enemies, tiles. */
@@ -820,7 +820,7 @@ export const HUB_SPEC = {
 export type HubTuning = InferBlock<typeof HUB_SPEC>;
 
 /** Meteor (`mage-meteor`): periodic heavy AoE on the densest cluster. */
-export const MAGE_METEOR_SPEC = {
+const MAGE_METEOR_SPEC = {
   /** Interval at 1 stack, ms. */
   intervalMs: numberField({ positive: true }),
   /** Shorter interval per extra stack, ms (subtracted from `intervalMs`). */
@@ -838,7 +838,7 @@ export const MAGE_METEOR_SPEC = {
 export type MageMeteorTuning = InferBlock<typeof MAGE_METEOR_SPEC>;
 
 /** Frost Orbs (`mage-frost-orbs`): orbiting contact spheres. */
-export const MAGE_FROST_ORBS_SPEC = {
+const MAGE_FROST_ORBS_SPEC = {
   /** Orbs at 1 stack. */
   baseCount: numberField({ integer: true }),
   /** Extra orbs per additional stack. */
@@ -862,7 +862,7 @@ export const MAGE_FROST_ORBS_SPEC = {
 export type MageFrostOrbsTuning = InferBlock<typeof MAGE_FROST_ORBS_SPEC>;
 
 /** Storm Strike (`mage-storm-strike`): on-hit lightning proc. */
-export const MAGE_STORM_STRIKE_SPEC = {
+const MAGE_STORM_STRIKE_SPEC = {
   /** Proc chance at 1 stack. */
   procChance: ratioField(),
   /** Extra proc chance per additional stack. */
@@ -874,7 +874,7 @@ export const MAGE_STORM_STRIKE_SPEC = {
 export type MageStormStrikeTuning = InferBlock<typeof MAGE_STORM_STRIKE_SPEC>;
 
 /** Arcane Pulse (`mage-arcane-pulse`): every-Nth-shot ring. */
-export const MAGE_ARCANE_PULSE_SPEC = {
+const MAGE_ARCANE_PULSE_SPEC = {
   /** Ring fires on every Nth auto-fire shot. */
   shotEvery: numberField({ integer: true, positive: true }),
   /** Ring radius, tiles. */
@@ -888,7 +888,7 @@ export const MAGE_ARCANE_PULSE_SPEC = {
 export type MageArcanePulseTuning = InferBlock<typeof MAGE_ARCANE_PULSE_SPEC>;
 
 /** Elemental Cataclysm (`mage-elemental-cataclysm`): Evolution extras. */
-export const MAGE_EVOLUTION_SPEC = {
+const MAGE_EVOLUTION_SPEC = {
   /** Ice-shard launch interval, ms. */
   shardIntervalMs: numberField({ integer: true, positive: true }),
   /** Shard damage as a multiple of the player's per-shot damage. */
@@ -900,7 +900,7 @@ export const MAGE_EVOLUTION_SPEC = {
 export type MageEvolutionTuning = InferBlock<typeof MAGE_EVOLUTION_SPEC>;
 
 /** One class's exclusive-skill tuning block. */
-export const MAGE_SPEC = {
+const MAGE_SPEC = {
   meteor: blockField(MAGE_METEOR_SPEC),
   frostOrbs: blockField(MAGE_FROST_ORBS_SPEC),
   stormStrike: blockField(MAGE_STORM_STRIKE_SPEC),
@@ -916,7 +916,7 @@ export const TUNING_CHARACTER_IDS = ['ninja', 'archer', 'mage', 'cultivator'] as
 export type TuningCharacterId = (typeof TUNING_CHARACTER_IDS)[number];
 
 /** Layer 1 per-class base stat deltas & multipliers relative to the `combat` baseline. */
-export const CHARACTER_BASE_STATS_SPEC = {
+const CHARACTER_BASE_STATS_SPEC = {
   /** Signed integer HP delta added to `combat.playerBaseMaxHp`. */
   maxHpDelta: signedIntegerField({ min: -80, max: 200 }),
   damageMult: numberField({ positive: true }),
@@ -931,7 +931,7 @@ export type CharacterBaseStatsTuning = InferBlock<
 >;
 
 /** Layer 2 per-class starting passive parameters. */
-export const CHARACTER_PASSIVE_SPEC = {
+const CHARACTER_PASSIVE_SPEC = {
   /** Additive move-speed bonus ratio (`0.1` = +10% move speed). */
   moveSpeedBonus: numberField(),
   /** Multiplicative Dash cooldown factor (`0.85` = -15% cooldown). */
@@ -961,7 +961,7 @@ export type CharacterPassiveTuning = InferBlock<
 >;
 
 /** Layer 3 per-class Signature Active parameters. */
-export const CHARACTER_SIGNATURE_SPEC = {
+const CHARACTER_SIGNATURE_SPEC = {
   cooldownMs: numberField({ integer: true, positive: true }),
   hitCooldownReductionMs: numberField({ integer: true }),
   killCooldownReductionMs: numberField({ integer: true }),
@@ -1028,7 +1028,7 @@ export type CharacterTuning = InferBlock<typeof CHARACTER_SPEC>;
 export type CharactersTuning = Readonly<Record<TuningCharacterId, CharacterTuning>>;
 
 /** Mưa Tên (`archer-arrow-rain`): every-Nth-shot volley. */
-export const ARROW_RAIN_SPEC = {
+const ARROW_RAIN_SPEC = {
   /** Auto-fire shots between two volleys (1-based counter; 5 = shots 5, 10, …). */
   everyShots: numberField({ integer: true, positive: true }),
   /** Volley AoE radius, tiles. */
@@ -1040,7 +1040,7 @@ export const ARROW_RAIN_SPEC = {
 export type ArrowRainTuning = InferBlock<typeof ARROW_RAIN_SPEC>;
 
 /** Tên Tách Chùm (`archer-split-arrow`): first-hit split. */
-export const SPLIT_ARROW_SPEC = {
+const SPLIT_ARROW_SPEC = {
   /** Projectiles spawned per split. */
   arrows: numberField({ integer: true, positive: true }),
   /** Half-angle of each split projectile off the flight direction, degrees. */
@@ -1052,7 +1052,7 @@ export const SPLIT_ARROW_SPEC = {
 export type SplitArrowTuning = InferBlock<typeof SPLIT_ARROW_SPEC>;
 
 /** Ấn Ký Săn Mồi (`archer-hunters-mark`): mark, then detonate on crit. */
-export const HUNTERS_MARK_SPEC = {
+const HUNTERS_MARK_SPEC = {
   /** How long a mark stays armed, ms. */
   durationMs: numberField({ positive: true }),
   /** Detonation AoE radius, tiles. */
@@ -1064,7 +1064,7 @@ export const HUNTERS_MARK_SPEC = {
 export type HuntersMarkTuning = InferBlock<typeof HUNTERS_MARK_SPEC>;
 
 /** Phong Tiễn (`archer-wind-arrow`): hit-momentum buff. */
-export const WIND_ARROW_SPEC = {
+const WIND_ARROW_SPEC = {
   /** Momentum cap (each hit adds 1). */
   momentumCap: numberField({ integer: true, positive: true }),
   /** Gap between hits that resets momentum, ms. */
@@ -1080,7 +1080,7 @@ export const WIND_ARROW_SPEC = {
 export type WindArrowTuning = InferBlock<typeof WIND_ARROW_SPEC>;
 
 /** Thiên Tiễn Lôi Đình (`archer-sky-tempest`): radial piercing volley on each rain. */
-export const SKY_TEMPEST_SPEC = {
+const SKY_TEMPEST_SPEC = {
   /** Projectiles per radial volley. */
   arrows: numberField({ integer: true, positive: true }),
   /** Enemies every volley projectile passes through. */
@@ -1092,7 +1092,7 @@ export const SKY_TEMPEST_SPEC = {
 export type SkyTempestTuning = InferBlock<typeof SKY_TEMPEST_SPEC>;
 
 /** Archer class-skill numbers. */
-export const ARCHER_CLASS_SKILLS_SPEC = {
+const ARCHER_CLASS_SKILLS_SPEC = {
   arrowRain: blockField(ARROW_RAIN_SPEC),
   splitArrow: blockField(SPLIT_ARROW_SPEC),
   huntersMark: blockField(HUNTERS_MARK_SPEC),
@@ -1129,7 +1129,7 @@ export const ACTIVE_SKILL_SPEC = {
 export type ActiveSkillTuning = InferBlock<typeof ACTIVE_SKILL_SPEC>;
 
 /** Ninja exclusive skill *Phân Thân Ám Ảnh* (shadow clone) tuning. */
-export const NINJA_SHADOW_CLONE_SPEC = {
+const NINJA_SHADOW_CLONE_SPEC = {
   /** Clone shuriken damage as a fraction of the player's shot damage, indexed per stack. */
   damageRatioByStack: numberTableField({
     length: 3,
@@ -1150,7 +1150,7 @@ export type NinjaShadowCloneTuning = InferBlock<
 >;
 
 /** Ninja exclusive skill *Phi Tiêu Độc Vụ* (venom shuriken) tuning. */
-export const NINJA_VENOM_SHURIKEN_SPEC = {
+const NINJA_VENOM_SHURIKEN_SPEC = {
   /** Throw the giant venom shuriken every N auto-fire shots. */
   everyNShots: numberField({ integer: true, positive: true }),
   /** Cloud damage per tick (not per second), indexed per stack. */
@@ -1170,7 +1170,7 @@ export type NinjaVenomShurikenTuning = InferBlock<
 >;
 
 /** Ninja exclusive skill *Liên Hoàn Kunai* (kunai burst) tuning. */
-export const NINJA_KUNAI_BURST_SPEC = {
+const NINJA_KUNAI_BURST_SPEC = {
   /** Kunai per kill at stack 1. */
   baseKunai: numberField({ integer: true, positive: true }),
   /** Extra kunai per additional stack. */
@@ -1185,7 +1185,7 @@ export const NINJA_KUNAI_BURST_SPEC = {
 export type NinjaKunaiBurstTuning = InferBlock<typeof NINJA_KUNAI_BURST_SPEC>;
 
 /** Ninja exclusive skill *Bom Khói Ẩn Thân* (smoke bomb) tuning. */
-export const NINJA_SMOKE_BOMB_SPEC = {
+const NINJA_SMOKE_BOMB_SPEC = {
   /** Enemy speed reduction fraction inside the smoke, indexed per stack. */
   slowByStack: numberTableField({ length: 2, positive: true }),
   /** Player fire-rate bonus fraction inside the smoke, indexed per stack. */
@@ -1199,7 +1199,7 @@ export const NINJA_SMOKE_BOMB_SPEC = {
 export type NinjaSmokeBombTuning = InferBlock<typeof NINJA_SMOKE_BOMB_SPEC>;
 
 /** Complete Ninja class-exclusive skill tuning block. */
-export const NINJA_CLASS_SKILLS_SPEC = {
+const NINJA_CLASS_SKILLS_SPEC = {
   shadowClone: blockField(NINJA_SHADOW_CLONE_SPEC),
   venomShuriken: blockField(NINJA_VENOM_SHURIKEN_SPEC),
   kunaiBurst: blockField(NINJA_KUNAI_BURST_SPEC),
@@ -1211,7 +1211,7 @@ export type NinjaClassSkillsTuning = InferBlock<
 >;
 
 /** Cultivator exclusive skill *Ngự Kiếm Hộ Thể* (orbit swords) tuning. */
-export const CULTIVATOR_ORBIT_SWORDS_SPEC = {
+const CULTIVATOR_ORBIT_SWORDS_SPEC = {
   /** Sword count per stack. */
   swordsByStack: numberTableField({ length: 3, integer: true, positive: true }),
   /** Time between two slash cadences, ms. */
@@ -1234,7 +1234,7 @@ export type CultivatorOrbitSwordsTuning = InferBlock<
 >;
 
 /** Cultivator exclusive skill *Kiếm Trận* (sword array) tuning. */
-export const CULTIVATOR_SWORD_ARRAY_SPEC = {
+const CULTIVATOR_SWORD_ARRAY_SPEC = {
   /** Array radius, tiles, indexed per stack. */
   radiusTilesByStack: numberTableField({ length: 2, positive: true }),
   /** Array lifetime, ms, indexed per stack. */
@@ -1250,7 +1250,7 @@ export type CultivatorSwordArrayTuning = InferBlock<
 >;
 
 /** Cultivator exclusive skill *Kiếm Khí Bán Nguyệt* (sword qi) tuning. */
-export const CULTIVATOR_SWORD_QI_SPEC = {
+const CULTIVATOR_SWORD_QI_SPEC = {
   /** Unleash a crescent every N auto-fire shots. */
   everyNShots: numberField({ integer: true, positive: true }),
   /** Wave damage as a fraction of the player's shot damage, indexed per stack. */
@@ -1267,7 +1267,7 @@ export type CultivatorSwordQiTuning = InferBlock<
 >;
 
 /** Cultivator exclusive skill *Hộ Tâm Linh Khí* (qi barrier) tuning. */
-export const CULTIVATOR_QI_BARRIER_SPEC = {
+const CULTIVATOR_QI_BARRIER_SPEC = {
   /** Gauge charge per damaging hit in `0..1`, indexed per stack. */
   chargeByStack: numberTableField({ length: 3, positive: true, max: 1 }),
   /** Radial sword-qi waves released when the shield is raised, indexed per stack. */
@@ -1286,7 +1286,7 @@ export type CultivatorQiBarrierTuning = InferBlock<
 >;
 
 /** Cultivator Class Evolution *Vạn Kiếm Quy Tông* tuning. */
-export const CULTIVATOR_MYRIAD_SWORDS_SPEC = {
+const CULTIVATOR_MYRIAD_SWORDS_SPEC = {
   /** Period between automatic Sword Arrays, ms. */
   arrayIntervalMs: numberField({ integer: true, positive: true }),
   /** Mini wave damage as a fraction of the player's shot damage. */
@@ -1303,7 +1303,7 @@ export type CultivatorMyriadSwordsTuning = InferBlock<
 >;
 
 /** Complete Cultivator class-exclusive skill tuning block. */
-export const CULTIVATOR_CLASS_SKILLS_SPEC = {
+const CULTIVATOR_CLASS_SKILLS_SPEC = {
   orbitSwords: blockField(CULTIVATOR_ORBIT_SWORDS_SPEC),
   swordArray: blockField(CULTIVATOR_SWORD_ARRAY_SPEC),
   swordQi: blockField(CULTIVATOR_SWORD_QI_SPEC),
@@ -1326,7 +1326,7 @@ export const CLASS_SKILLS_SPEC = {
 export type ClassSkillsTuning = InferBlock<typeof CLASS_SKILLS_SPEC>;
 
 /** Data source, used in error messages so whoever fixes it knows which file to open. */
-export const TUNING_SOURCE_PATH = 'config/tuning.json';
+const TUNING_SOURCE_PATH = 'config/tuning.json';
 
 /** Collect every problem then throw a single `Error` (same shape as `level-data.ts`). */
 class ProblemList implements ProblemSink {

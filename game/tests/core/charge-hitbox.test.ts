@@ -7,7 +7,7 @@ import {
   decideAction,
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
-import { ENEMY_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { parseLevelData } from '../../assets/scripts/core/level/level-data';
 
 const level = parseLevelData({
