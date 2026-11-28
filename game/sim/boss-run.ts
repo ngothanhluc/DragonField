@@ -51,11 +51,11 @@ import { resolvePlayerHit } from '../assets/scripts/core/combat/player-hit';
 import { ShieldCharger } from '../assets/scripts/core/combat/shield';
 import {
   HOMING_TURN_RATE_RADIANS_PER_SECOND,
-  damageAfterExecute,
   lifestealHeal,
   ricochetTarget,
   steerVelocity,
 } from '../assets/scripts/core/combat/shot-effects';
+import { dealPlayerDamage } from '../assets/scripts/core/combat/damage-pipeline';
 import { StatusEffects } from '../assets/scripts/core/combat/status-effects';
 import type { Targetable } from '../assets/scripts/core/combat/targeting';
 import { DEFAULT_COMBAT } from '../assets/scripts/core/config';
@@ -673,45 +673,55 @@ export function simulateBossRun(options: BossRunOptions): BossRunResult {
           let novaHits = 0;
           if (boss.health > 0 && distance(nova.origin, boss.position) <= nova.radiusTiles + hitboxRadius) {
             const before = boss.health;
-            let novaDmg = damageAfterExecute(
+            const hit = dealPlayerDamage(
+              {
+                get health() {
+                  return boss.health;
+                },
+                maxHealth: BOSSES[options.bossId].maxHealth,
+                // The game's nova strips poison/burn (`novaStatusStats`), so only the slow lands.
+                applyStatus: (atMs) =>
+                  bossStatus.applySlow(
+                    { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
+                    atMs,
+                  ),
+                hasAnyStatus: (atMs) => isBossAfflicted(atMs),
+                takeDamage: (amount) => damageBoss(amount),
+              },
               stats,
               nova.damage,
-              before / BOSSES[options.bossId].maxHealth,
-            );
-            if (stats.statusDamageBonus > 0 && isBossAfflicted(nowMs)) {
-              novaDmg *= 1 + stats.statusDamageBonus;
-            }
-            damageBoss(novaDmg);
-            bossStatus.apply(stats, nowMs);
-            bossStatus.applySlow(
-              { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
               nowMs,
+              () => undefined,
             );
-            applyBossBurn(nowMs);
-            healPlayer(lifestealHeal(stats, Math.min(novaDmg, before)));
+            healPlayer(lifestealHeal(stats, Math.min(hit.damage, before)));
             novaHits += 1;
           }
           for (const enemy of summoned) {
             if (enemy.health <= 0) continue;
             if (distance(nova.origin, enemy.position) <= nova.radiusTiles + SUMMONED_RADIUS_TILES) {
-              let novaDmg = damageAfterExecute(
+              let dealt = 0;
+              dealPlayerDamage(
+                {
+                  get health() {
+                    return enemy.health;
+                  },
+                  maxHealth: enemy.maxHealth,
+                  // The game's nova strips poison/burn (`novaStatusStats`), so only the slow lands.
+                  applyStatus: (atMs) =>
+                    summonStatusOf(enemy.id).applySlow(
+                      { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
+                      atMs,
+                    ),
+                  hasAnyStatus: (atMs) => isSummonAfflicted(enemy.id, atMs),
+                  takeDamage: (amount) => {
+                    dealt = damageSummon(enemy, amount);
+                  },
+                },
                 stats,
                 nova.damage,
-                enemy.health / enemy.maxHealth,
+                nowMs,
+                () => undefined,
               );
-              if (stats.statusDamageBonus > 0 && isSummonAfflicted(enemy.id, nowMs)) {
-                novaDmg *= 1 + stats.statusDamageBonus;
-              }
-              const dealt = damageSummon(enemy, novaDmg);
-              if (enemy.health > 0) {
-                const status = summonStatusOf(enemy.id);
-                status.apply(stats, nowMs);
-                status.applySlow(
-                  { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
-                  nowMs,
-                );
-                applySummonBurn(enemy.id, nowMs);
-              }
               healPlayer(lifestealHeal(stats, dealt));
               novaHits += 1;
             }
@@ -1006,17 +1016,25 @@ export function simulateBossRun(options: BossRunOptions): BossRunResult {
         hitsCircle(area, { position: boss.position, radiusTiles: hitboxRadius })
       ) {
         const healthBefore = boss.health;
-        let damage = damageAfterExecute(
+        const hit = dealPlayerDamage(
+          {
+            get health() {
+              return boss.health;
+            },
+            maxHealth: BOSSES[options.bossId].maxHealth,
+            applyStatus: (atMs) => {
+              bossStatus.apply(stats, atMs);
+              applyBossBurn(atMs);
+            },
+            hasAnyStatus: (atMs) => isBossAfflicted(atMs),
+            takeDamage: (amount) => damageBoss(amount),
+          },
           stats,
           bullet.damage,
-          healthBefore / BOSSES[options.bossId].maxHealth,
+          nowMs,
+          () => undefined,
         );
-        if (stats.statusDamageBonus > 0 && isBossAfflicted(nowMs)) {
-          damage *= 1 + stats.statusDamageBonus;
-        }
-        damageBoss(damage);
-        bossStatus.apply(stats, nowMs);
-        applyBossBurn(nowMs);
+        const damage = hit.damage;
         healPlayer(lifestealHeal(stats, Math.min(damage, healthBefore)));
         if (!activeBulletIds.has(bullet.id)) {
           activeState = onActiveHit(activeState, activeConfig, 1);
@@ -1041,13 +1059,28 @@ export function simulateBossRun(options: BossRunOptions): BossRunResult {
           continue;
         }
 
-        let damage = damageAfterExecute(stats, bullet.damage, victim.health / victim.maxHealth);
-        if (stats.statusDamageBonus > 0 && isSummonAfflicted(victim.id, nowMs)) {
-          damage *= 1 + stats.statusDamageBonus;
-        }
-        const dealt = damageSummon(victim, damage);
-        summonStatusOf(victim.id).apply(stats, nowMs);
-        applySummonBurn(victim.id, nowMs);
+        let dealt = 0;
+        const hit = dealPlayerDamage(
+          {
+            get health() {
+              return victim.health;
+            },
+            maxHealth: victim.maxHealth,
+            applyStatus: (atMs) => {
+              summonStatusOf(victim.id).apply(stats, atMs);
+              applySummonBurn(victim.id, atMs);
+            },
+            hasAnyStatus: (atMs) => isSummonAfflicted(victim.id, atMs),
+            takeDamage: (amount) => {
+              dealt = damageSummon(victim, amount);
+            },
+          },
+          stats,
+          bullet.damage,
+          nowMs,
+          () => undefined,
+        );
+        const damage = hit.damage;
         healPlayer(lifestealHeal(stats, dealt));
         if (!activeBulletIds.has(bullet.id)) {
           activeState = onActiveHit(activeState, activeConfig, 1);
