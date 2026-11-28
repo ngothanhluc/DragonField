@@ -32,7 +32,7 @@ import {
   summonedEnemies,
 } from '../../assets/scripts/core/boss/summon';
 import { TELEGRAPH_MS } from '../../assets/scripts/core/combat/telegraph';
-import { BOSS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { BOSS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { ROOM_COLS, ROOM_ROWS } from '../../assets/scripts/core/level/level-data';
 import { distance, type Vec2 } from '../../assets/scripts/core/math/vec2';
 import { SeededRng } from '../../assets/scripts/core/rng';

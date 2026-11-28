@@ -21,7 +21,7 @@ import {
   type CharacterSelectionSource,
 } from '../characters/roster';
 import { DEFAULT_COMBAT } from '../config';
-import { CHARACTERS_TUNING, type CharactersTuning } from '../enemies/tuning';
+import { CHARACTERS_TUNING, type CharactersTuning } from '../tuning/tuning';
 import {
   computeDerivedStats,
   type DerivedStats,

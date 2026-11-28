@@ -203,7 +203,7 @@ import {
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
 import { bomberBlastSpec } from '../../assets/scripts/core/enemies/bomber';
-import { ENEMY_TUNING, XP_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING, XP_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { TILE_SIZE_PX, type LevelData } from '../../assets/scripts/core/level/level-data';
 import { utilityStatsFromSave } from '../../assets/scripts/core/meta/run-stats';
 import { SeededRng } from '../../assets/scripts/core/rng';

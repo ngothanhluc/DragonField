@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FEEL_TUNING, TUNING, TUNING_SOURCE, parseTuning } from '../../assets/scripts/core/enemies/tuning';
+import { FEEL_TUNING, TUNING, TUNING_SOURCE, parseTuning } from '../../assets/scripts/core/tuning/tuning';
 
 /**
  * Juice numbers (ticket #2) must also go through `config/tuning.json` like every other

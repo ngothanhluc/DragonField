@@ -10,7 +10,7 @@ import {
   TUNING_SOURCE,
   XP_TUNING,
   parseTuning,
-} from '../../assets/scripts/core/enemies/tuning';
+} from '../../assets/scripts/core/tuning/tuning';
 import { roomEnemyTotal } from '../../assets/scripts/core/enemies/wave-scheduler';
 import { chapterFromLevels } from '../../assets/scripts/core/level/chapter';
 import { drawRunRooms } from '../../assets/scripts/core/run/room-draw';

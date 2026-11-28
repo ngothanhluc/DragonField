@@ -11,7 +11,7 @@
  * Per-stack scaling follows the GDD: stack 1 is exactly the GDD number, and every extra stack is no
  * weaker in any field and strictly stronger in at least one (the acceptance test pins this).
  */
-import { CLASS_SKILLS_TUNING } from '../../enemies/tuning';
+import { CLASS_SKILLS_TUNING } from '../../tuning/tuning';
 import type {
   ClassCrest,
   ClassEvolutionDef,

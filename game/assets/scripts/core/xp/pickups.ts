@@ -15,7 +15,7 @@ import {
   type HealthPotionTuning,
   type PickupsTuning,
   type XpOrbsTuning,
-} from '../enemies/tuning';
+} from '../tuning/tuning';
 import type { Vec2 } from '../math/vec2';
 
 export type WorldPickupKind = 'gold' | 'health-potion';

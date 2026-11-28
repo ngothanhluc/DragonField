@@ -12,7 +12,7 @@
  * `context.rng`, every number from `config/tuning.json` (`CLASS_SKILLS_TUNING.mage`).
  */
 import type { SfxId } from '../../audio/sfx-bank';
-import { CLASS_SKILLS_TUNING } from '../../enemies/tuning';
+import { CLASS_SKILLS_TUNING } from '../../tuning/tuning';
 import { distance, type Vec2 } from '../../math/vec2';
 import type {
   ClassCrest,

@@ -21,7 +21,7 @@ import {
   view,
 } from 'cc';
 import { FollowCamera, type ViewRect } from '../core/camera/follow-camera';
-import { CAMERA_TUNING, FEEL_TUNING } from '../core/enemies/tuning';
+import { CAMERA_TUNING, FEEL_TUNING } from '../core/tuning/tuning';
 import { ScreenShake } from '../core/feel/screen-shake';
 import type { LevelData, RoomSize } from '../core/level/level-data';
 import { ROOM_COLS, ROOM_ROWS } from '../core/level/level-data';

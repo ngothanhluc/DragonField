@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TUNING_DATA } from '../../assets/scripts/core/enemies/tuning.generated';
+import { TUNING_DATA } from '../../assets/scripts/core/tuning/tuning.generated';
 
 /**
  * Stale gate: `tuning.generated.ts` must be a faithful print of
@@ -12,7 +12,7 @@ import { TUNING_DATA } from '../../assets/scripts/core/enemies/tuning.generated'
  */
 const CONFIG_PATH = new URL('../../config/tuning.json', import.meta.url);
 const GENERATED_PATH = new URL(
-  '../../assets/scripts/core/enemies/tuning.generated.ts',
+  '../../assets/scripts/core/tuning/tuning.generated.ts',
   import.meta.url,
 );
 

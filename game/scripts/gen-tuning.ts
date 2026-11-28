@@ -1,5 +1,5 @@
 /**
- * Emit `assets/scripts/core/enemies/tuning.generated.ts` from `config/tuning.json`.
+ * Emit `assets/scripts/core/tuning/tuning.generated.ts` from `config/tuning.json`.
  *
  * Run with bun:
  *
@@ -23,11 +23,11 @@ import { fileURLToPath } from 'node:url';
 import {
   parseTuning,
   type TuningConfig,
-} from '../assets/scripts/core/enemies/tuning-schema';
+} from '../assets/scripts/core/tuning/tuning-schema';
 
 /** Repo path of the source and target, used for readable error messages. */
 const CONFIG_RELATIVE_PATH = 'config/tuning.json';
-const OUTPUT_RELATIVE_PATH = 'assets/scripts/core/enemies/tuning.generated.ts';
+const OUTPUT_RELATIVE_PATH = 'assets/scripts/core/tuning/tuning.generated.ts';
 
 const PROJECT_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CONFIG_PATH = join(PROJECT_ROOT, CONFIG_RELATIVE_PATH);

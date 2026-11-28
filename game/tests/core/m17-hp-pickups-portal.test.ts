@@ -12,7 +12,7 @@ import { SeededRng } from '../../assets/scripts/core/rng';
 import { HealthState } from '../../assets/scripts/core/combat/health';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
 import { contactDamageFor } from '../../assets/scripts/core/enemies/behaviours';
-import { PICKUPS_TUNING, SPECIAL_ROOMS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { PICKUPS_TUNING, SPECIAL_ROOMS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { t } from '../../assets/scripts/core/i18n';
 import { parseLevelData } from '../../assets/scripts/core/level/level-data';
 import { derivedStatsForRun } from '../../assets/scripts/core/meta/run-stats';

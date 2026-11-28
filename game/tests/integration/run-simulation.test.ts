@@ -15,7 +15,7 @@ import {
   DASH_TUNING,
   DOORS_TUNING,
   ENEMY_TUNING,
-} from '../../assets/scripts/core/enemies/tuning';
+} from '../../assets/scripts/core/tuning/tuning';
 import {
   CHARACTERS,
   CHARACTER_IDS,

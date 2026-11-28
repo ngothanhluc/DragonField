@@ -15,7 +15,7 @@
  *
  * Pure TypeScript — zero `cc` imports.
  */
-import { CHARACTERS_TUNING } from '../enemies/tuning';
+import { CHARACTERS_TUNING } from '../tuning/tuning';
 import type { Vec2 } from '../math/vec2';
 
 /** All 4 Signature Active Skill identifiers (M14). */

@@ -4,7 +4,7 @@
  * edge rules the browser proof cannot measure.
  */
 import { describe, expect, it } from 'vitest';
-import { TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { simulateRun } from '../../sim/run-simulation';
 import { createDefaultSave } from '../../assets/scripts/core/save/save-data';
 import {

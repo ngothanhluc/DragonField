@@ -11,7 +11,7 @@
  * - After Room 8 (last normal room): North Portal ignites as the crimson **Boss Portal** (`'boss'`)
  *   leading into Room 9 (Chapter Boss).
  */
-import { TUNING } from '../enemies/tuning';
+import { TUNING } from '../tuning/tuning';
 import type { LevelData } from '../level/level-data';
 import type { Vec2 } from '../math/vec2';
 import { SeededRng } from '../rng';

@@ -19,7 +19,7 @@ import type { Label as CocosLabel } from 'cc';
 import { loadAnimationManifest } from './anim/sprite-animator';
 import { getFrame } from './assets/sprite-frame-cache';
 import { resolve } from '../core/art/manifest';
-import { FEEL_TUNING } from '../core/enemies/tuning';
+import { FEEL_TUNING } from '../core/tuning/tuning';
 import { coinFlyPosition } from '../core/feel/coin-fly';
 import { damagePopupState, formatDamage } from '../core/feel/damage-number';
 import { ROOM_COLS, ROOM_ROWS, TILE_SIZE_PX } from '../core/level/level-data';

@@ -3,8 +3,8 @@ import {
   contactDamageFor,
   maxHealthFor,
 } from '../../assets/scripts/core/enemies/behaviours';
-import { parseTuning } from '../../assets/scripts/core/enemies/tuning-schema';
-import { CHAPTER_TUNING, TUNING_SOURCE } from '../../assets/scripts/core/enemies/tuning';
+import { parseTuning } from '../../assets/scripts/core/tuning/tuning-schema';
+import { CHAPTER_TUNING, TUNING_SOURCE } from '../../assets/scripts/core/tuning/tuning';
 import { spawnWave } from '../../assets/scripts/core/enemies/waves';
 import { parseLevelData } from '../../assets/scripts/core/level/level-data';
 

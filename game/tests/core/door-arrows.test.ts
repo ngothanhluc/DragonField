@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOORS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { DOORS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   doorArrowTargets,
   doorHintVisible,

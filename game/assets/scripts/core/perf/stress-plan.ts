@@ -4,7 +4,7 @@
  */
 import type { CharacterId } from "../characters/roster";
 import { maxHealthFor } from "../enemies/behaviours";
-import { ENEMY_TUNING, WAVES_TUNING } from "../enemies/tuning";
+import { ENEMY_TUNING, WAVES_TUNING } from "../tuning/tuning";
 import { ENEMY_ROLES, type EnemyRole } from "../level/level-data";
 import type { Vec2 } from "../math/vec2";
 import { classSkillsFor } from "../skills/class-skills";

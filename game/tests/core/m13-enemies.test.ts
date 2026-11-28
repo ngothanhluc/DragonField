@@ -46,7 +46,7 @@ import {
   TUNING_SOURCE,
   XP_TUNING,
   parseTuning,
-} from '../../assets/scripts/core/enemies/tuning';
+} from '../../assets/scripts/core/tuning/tuning';
 import {
   WaveScheduler,
   roomEnemyTotal,

@@ -5,7 +5,7 @@
  * save's gold) and the chest reward. The engine adapters (`game/special-room-view.ts`,
  * `game/shop-panel.ts`, bootstrap) draw these rooms and call `buyFromShop` once per purchase.
  */
-import { SPECIAL_ROOMS_TUNING } from '../enemies/tuning';
+import { SPECIAL_ROOMS_TUNING } from '../tuning/tuning';
 import type { DoorReward } from './doors';
 import type { LevelData } from '../level/level-data';
 import { ROOM_COLS, ROOM_ROWS, TILE_SIZE_PX } from '../level/level-data';

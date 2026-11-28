@@ -16,7 +16,7 @@
  * `behaviours.ts` (they are actions, not volleys).
  */
 import type { EnemyRole } from '../level/level-data';
-import { ENEMY_TUNING, type EnemiesTuning } from './tuning';
+import { ENEMY_TUNING, type EnemiesTuning } from '../tuning/tuning';
 
 /** Default angular offset between two adjacent elite caster projectiles, radians. */
 export function eliteVolleyAngles(

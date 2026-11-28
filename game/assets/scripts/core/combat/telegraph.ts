@@ -11,7 +11,7 @@
  * Bosses keep 800 ms here because boss patterns are owned by `core/boss/` and are not yet
  * in the regular enemy tuning table.
  */
-import { ENEMY_TUNING } from '../enemies/tuning';
+import { ENEMY_TUNING } from '../tuning/tuning';
 
 export const TELEGRAPH_MS = {
   chaser: ENEMY_TUNING.elite.chaser.pounceTelegraphMs,

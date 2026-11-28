@@ -18,7 +18,7 @@
  */
 import { Color as CocosColor, Sprite as CocosSprite } from 'cc';
 import type { Node as CocosNode } from 'cc';
-import { COVER_TUNING } from '../core/enemies/tuning';
+import { COVER_TUNING } from '../core/tuning/tuning';
 import {
   actorCoverAlpha,
   easeAlpha,

@@ -9,7 +9,7 @@ import { maxHealthFor } from "../../assets/scripts/core/enemies/behaviours";
 import {
   ENEMY_TUNING,
   WAVES_TUNING,
-} from "../../assets/scripts/core/enemies/tuning";
+} from "../../assets/scripts/core/tuning/tuning";
 import {
   FRAME_SAMPLE_CAPACITY,
   FrameStats,

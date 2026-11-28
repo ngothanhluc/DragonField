@@ -38,7 +38,7 @@ import { ShieldCharger } from '../core/combat/shield';
 import { startKnockback, stepKnockback, type KnockbackState } from '../core/combat/knockback';
 import type { Targetable } from '../core/combat/targeting';
 import { DEFAULT_COMBAT } from '../core/config';
-import { FEEL_TUNING } from '../core/enemies/tuning';
+import { FEEL_TUNING } from '../core/tuning/tuning';
 import { ROOM_EDGE_MARGIN_TILES } from '../core/enemies/behaviours';
 import { squashScale } from '../core/feel/squash';
 import type { LevelData } from '../core/level/level-data';

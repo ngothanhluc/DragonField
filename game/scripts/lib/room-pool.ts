@@ -26,7 +26,7 @@
  */
 import { ROOM_EDGE_MARGIN_TILES } from '../../assets/scripts/core/enemies/behaviours';
 import { buildFlowField, buildNavGrid } from '../../assets/scripts/core/enemies/navigation';
-import { TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   GROUND_TERRAINS,
   normalizePatchMask,

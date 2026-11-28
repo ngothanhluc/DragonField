@@ -3,7 +3,7 @@
  * walk-in grass that shows actors faded. Visual only — readability layers stay on top.
  */
 import { describe, expect, it } from 'vitest';
-import { ENEMY_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { PROP_CATALOGUE, type PropDef } from '../../assets/scripts/core/level/props';
 import {
   WORLD_DRAW_LAYERS,
@@ -14,7 +14,7 @@ import {
   propCoverArea,
   propOverlayArea,
 } from '../../assets/scripts/core/view/cover';
-import { TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { TUNING } from '../../assets/scripts/core/tuning/tuning';
 
 const cover = (TUNING as unknown as { cover?: { overlayAlpha: number; actorInCoverAlpha: number; fadeRate: number } }).cover;
 

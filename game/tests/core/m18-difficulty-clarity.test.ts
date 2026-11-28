@@ -31,7 +31,7 @@ import {
   type EnemyAction,
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
-import { ENEMY_TUNING, WAVES_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING, WAVES_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   WaveScheduler,
   aliveCapForSlot,

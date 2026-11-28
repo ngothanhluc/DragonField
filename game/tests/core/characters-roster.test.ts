@@ -18,7 +18,7 @@ import {
   resolveCharacterAnimKey,
   resolveSelectedCharacter,
 } from '../../assets/scripts/core/characters/roster';
-import { CHARACTERS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { CHARACTERS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { SIGNATURE_SKILL_IDS, getSignatureSpec } from '../../assets/scripts/core/input/active-skill';
 import {
   buyCharacter,

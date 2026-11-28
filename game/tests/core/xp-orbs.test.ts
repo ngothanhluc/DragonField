@@ -3,7 +3,7 @@
  * acceleration & pickup, and full-room auto-vacuum on room clear.
  */
 import { describe, expect, it } from 'vitest';
-import { XP_TUNING, type XpOrbsTuning } from '../../assets/scripts/core/enemies/tuning';
+import { XP_TUNING, type XpOrbsTuning } from '../../assets/scripts/core/tuning/tuning';
 import { XpOrbPool } from '../../assets/scripts/core/xp/xp-orbs';
 
 describe('XpOrbPool — pooling and zero-leak invariant', () => {

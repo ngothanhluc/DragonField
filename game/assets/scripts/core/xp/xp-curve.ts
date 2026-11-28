@@ -18,7 +18,7 @@ import {
   XP_TUNING,
   type DoorsTuning,
   type XpTuning,
-} from '../enemies/tuning';
+} from '../tuning/tuning';
 import type { EnemyRole } from '../level/level-data';
 
 export interface XpState {

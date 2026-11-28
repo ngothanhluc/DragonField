@@ -12,7 +12,7 @@
  * Unlock milestones and early-buy gold prices are read from `CHARACTERS_TUNING` (`config/tuning.json`).
  */
 import { resolve, type AnimationManifest, type Direction, type SpriteEntry } from '../art/manifest';
-import { CHARACTERS_TUNING } from '../enemies/tuning';
+import { CHARACTERS_TUNING } from '../tuning/tuning';
 import { getLocale, t, type Locale } from '../i18n';
 import type { SignatureSkillId } from '../input/active-skill';
 

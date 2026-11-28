@@ -11,7 +11,7 @@
  * game loop.
  */
 import type { Vec2 } from '../math/vec2';
-import { ENEMY_TUNING, type EnemiesTuning } from '../enemies/tuning';
+import { ENEMY_TUNING, type EnemiesTuning } from '../tuning/tuning';
 import type { EnemyRole } from '../level/level-data';
 import type { DeathCause } from '../run/run-summary';
 import type { BulletPool } from './bullets';

@@ -23,13 +23,13 @@ import {
   TUNING_SOURCE,
   parseTuning,
   type EnemiesTuning,
-} from '../../assets/scripts/core/enemies/tuning';
+} from '../../assets/scripts/core/tuning/tuning';
 import { isTelegraphElapsed } from '../../assets/scripts/core/combat/telegraph';
 import { parseLevelData, type EnemyRole } from '../../assets/scripts/core/level/level-data';
 
 /**
  * `game/config/tuning.json` is the single source of balance numbers (AGENTS rule 3).
- * The generated module `enemies/tuning.generated.ts` is a print of it; `tuning-sync.test.ts`
+ * The generated module `tuning/tuning.generated.ts` is a print of it; `tuning-sync.test.ts`
  * locks the two together, while this suite locks both directions:
  *
  * 1. JSON → code: every `behaviours` function returns the number from the JSON.

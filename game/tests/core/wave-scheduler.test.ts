@@ -18,7 +18,7 @@ import {
   decideAction,
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
-import { ENEMY_TUNING, WAVES_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING, WAVES_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { obstacleAt, type LevelData } from '../../assets/scripts/core/level/level-data';
 import { chapterFromLevels } from '../../assets/scripts/core/level/chapter';
 import { distance, type Vec2 } from '../../assets/scripts/core/math/vec2';

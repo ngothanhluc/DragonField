@@ -9,7 +9,7 @@
  * Only a `splitter` splits; everything else (a `splitling` included) returns `[]`, which is what
  * stops the recursion: the dead splitling asks, gets nothing.
  */
-import { ENEMY_TUNING, type EnemiesTuning } from './tuning';
+import { ENEMY_TUNING, type EnemiesTuning } from '../tuning/tuning';
 import type { LevelData } from '../level/level-data';
 import { distance, type Vec2 } from '../math/vec2';
 import { maxHealthFor, visualScaleFor, type EnemyState } from './behaviours';

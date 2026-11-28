@@ -23,7 +23,7 @@ import {
 } from 'cc';
 import { resolve } from '../core/art/manifest';
 import type { Bullet, BulletPool } from '../core/combat/bullets';
-import { FEEL_TUNING } from '../core/enemies/tuning';
+import { FEEL_TUNING } from '../core/tuning/tuning';
 import type { SignatureSkillId } from '../core/input/active-skill';
 import type { Vec2 } from '../core/math/vec2';
 import {

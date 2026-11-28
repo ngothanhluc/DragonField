@@ -24,7 +24,7 @@ import { distance, type Vec2 } from '../math/vec2';
 import { SeededRng } from '../rng';
 import { insideViewRect } from '../view/view-rect';
 import { maxHealthFor, type EnemyState } from './behaviours';
-import { ENEMY_TUNING, WAVES_TUNING, type ChapterWaveTotal } from './tuning';
+import { ENEMY_TUNING, WAVES_TUNING, type ChapterWaveTotal } from '../tuning/tuning';
 
 export { canAttackFrom } from '../view/view-rect';
 

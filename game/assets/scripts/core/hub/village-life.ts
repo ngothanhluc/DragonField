@@ -14,7 +14,7 @@ import {
   stepAnimal,
   type AnimalState,
 } from '../atmosphere/living-decor';
-import { HUB_TUNING } from '../enemies/tuning';
+import { HUB_TUNING } from '../tuning/tuning';
 import { t, type Locale, type TranslationKey } from '../i18n';
 import type { Vec2 } from '../math/vec2';
 import { SeededRng } from '../rng';

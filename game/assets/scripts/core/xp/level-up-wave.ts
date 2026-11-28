@@ -9,7 +9,7 @@
  * plug directly into `core/combat/knockback.ts` (`stepKnockback`).
  */
 import { startKnockback, type KnockbackState } from '../combat/knockback';
-import { XP_TUNING, type LevelUpWaveTuning } from '../enemies/tuning';
+import { XP_TUNING, type LevelUpWaveTuning } from '../tuning/tuning';
 import type { Vec2 } from '../math/vec2';
 
 export interface KnockbackTarget {

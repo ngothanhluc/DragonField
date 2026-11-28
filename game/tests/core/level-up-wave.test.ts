@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { BulletPool } from '../../assets/scripts/core/combat/bullets';
 import { stepKnockback } from '../../assets/scripts/core/combat/knockback';
-import { XP_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { XP_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { parseLevelData } from '../../assets/scripts/core/level/level-data';
 import {
   LEVEL_UP_RESUME_IFRAME_MS,

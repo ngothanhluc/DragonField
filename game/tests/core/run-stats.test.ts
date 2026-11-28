@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
-import { CHARACTERS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { CHARACTERS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   applyCharacterBaseStats,
   applyCharacterPassive,

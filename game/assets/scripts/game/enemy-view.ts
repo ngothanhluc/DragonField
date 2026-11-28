@@ -66,7 +66,7 @@ import {
 } from '../core/enemies/navigation';
 import type { BurnOnHit, DerivedStats, SlowOnHit } from '../core/skills/derived-stats';
 import { squashScale } from '../core/feel/squash';
-import { FEEL_TUNING, NAVIGATION_TUNING } from '../core/enemies/tuning';
+import { FEEL_TUNING, NAVIGATION_TUNING } from '../core/tuning/tuning';
 import { SpriteAnimator } from './anim/sprite-animator';
 import { loadTexture } from './assets/texture-cache';
 import type { FxPool } from './fx/effect-pool';

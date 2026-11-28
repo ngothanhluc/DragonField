@@ -14,7 +14,7 @@ import type {
 } from '../class-skill-hooks';
 import { NO_CLASS_SKILL_EFFECTS } from '../class-skill-hooks';
 import type { Vec2 } from '../../math/vec2';
-import { CLASS_SKILLS_TUNING } from '../../enemies/tuning';
+import { CLASS_SKILLS_TUNING } from '../../tuning/tuning';
 import type { SkillDef } from '../pool';
 
 export const ARCHER_SKILLS: readonly SkillDef[] = [
