@@ -607,6 +607,7 @@ export class Bootstrap extends Component {
   private lastGoldPickupSfxMs = Number.NEGATIVE_INFINITY;
   private xpTracker: XpTracker | null = null;
   private readonly xpVisuals: Array<{
+    id: number;
     x: number;
     y: number;
     tier: XpOrbTier;
@@ -3189,6 +3190,7 @@ export class Bootstrap extends Component {
       let visual = this.xpVisuals[index];
       if (visual === undefined) {
         visual = {
+          id: orb.id,
           x: orb.position.x,
           y: orb.position.y,
           tier: xpOrbTierForValue(orb.value),
@@ -3196,6 +3198,7 @@ export class Bootstrap extends Component {
         };
         this.xpVisuals[index] = visual;
       } else {
+        visual.id = orb.id;
         visual.x = orb.position.x;
         visual.y = orb.position.y;
         visual.tier = xpOrbTierForValue(orb.value);

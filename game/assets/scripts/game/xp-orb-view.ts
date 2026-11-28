@@ -1,7 +1,8 @@
 /**
  * Standalone pooled world renderer for M12 XP crystal orbs (`small` / `medium` / `large`).
  *
- * - Pre-allocates `XP_ORB_POOL_SIZE` (128) sprite nodes up front — **zero `new` per drop or frame**.
+ * - Pre-allocates `XP_ORB_POOL_SIZE` (128) halo + crystal sprite nodes up front — **zero `new` per
+ *   drop or frame**.
  * - Loads each tier sheet through `loadPixelTexture` (`NEAREST` min/mag filtering) and sets
  *   `Sprite.SizeMode.CUSTOM` + exact `UITransform.setContentSize(width, height)` so sprites never
  *   default to Cocos's 100×100 box.
@@ -9,21 +10,32 @@
  *   distinct from both round enemy bullets (ADR-016) and warm-gold coins, scaled cleanly off
  *   `ACTOR_SCALE` (`10/16`, `13/16`, and exact `1:1` `16/16` texels) with subtle idle bob and
  *   area-preserving magnetic vacuum stretch.
+ * - Halos are tinted sprites over one shared white disc (#139), grouped in their own container so
+ *   all halos batch and draw behind every crystal instead of one draw call per orb.
+ * - Each orb keeps a **stable slot** keyed by `XpOrb.id`, so collecting one orb never rewrites the
+ *   frame/tint of the survivors that the pool compacted forward.
  * - Re-exports `spawnLevelUpBurst` from `./fx/effect-pool` so Wave 2 (`xp-flow`) has one cohesive
  *   import surface for XP orbs + level-up / resume-knockback radial burst FX.
  */
 import {
   Color as CocosColor,
-  Graphics as CocosGraphics,
   Node as CocosNode,
   Sprite as CocosSprite,
   UITransform as CocosUITransform,
 } from 'cc';
 import { frameRect, resolve } from '../core/art/manifest';
 import type { EffectsMode } from '../core/vfx/weapon-vfx';
+import { StableSlots } from '../core/view/stable-slots';
 import { loadAnimationManifest } from './anim/sprite-animator';
 import { loadPixelTexture } from './assets/texture-cache';
 import { ACTOR_SCALE, sliceFrame, tileToWorld } from './level-view';
+import {
+  createShapeSprite,
+  shapeScaleX,
+  shapeScaleY,
+  tintedShapes,
+  type ShapeSprite,
+} from './tinted-shapes';
 
 export {
   spawnLevelUpBurst,
@@ -32,7 +44,6 @@ export {
 } from './fx/effect-pool';
 
 type Color = InstanceType<typeof CocosColor>;
-type Graphics = InstanceType<typeof CocosGraphics>;
 type Node = InstanceType<typeof CocosNode>;
 type Sprite = InstanceType<typeof CocosSprite>;
 type UITransform = InstanceType<typeof CocosUITransform>;
@@ -42,6 +53,8 @@ export type XpOrbTier = 'small' | 'medium' | 'large';
 
 /** Plain visual snapshot consumed by `XpOrbView.sync` (room tile coordinates, top-left y-down). */
 export interface XpOrbVisual {
+  /** Core `XpOrb.id` — the stable identity the view keys its pool slot on. */
+  readonly id: number;
   readonly x: number;
   readonly y: number;
   readonly tier: XpOrbTier;
@@ -81,6 +94,7 @@ const HALO_COLORS: Readonly<Record<XpOrbTier, Color>> = {
   medium: new CocosColor(196, 128, 255, 120),
   large: new CocosColor(255, 218, 96, 130),
 };
+/** Orb-local radius of the halo, in the crystal's texture pixels. */
 const HALO_RADIUS_PX = 10.5;
 const HALO_PULSE_SPEED = 4.6;
 
@@ -147,9 +161,8 @@ interface TierFrameData {
 }
 
 interface OrbSlot {
-  readonly node: Node;
-  readonly haloNode: Node;
-  readonly haloGraphics: Graphics;
+  readonly halo: ShapeSprite;
+  readonly crystalNode: Node;
   readonly sprite: Sprite;
   readonly transform: UITransform | null;
   lastTier: XpOrbTier | null;
@@ -159,6 +172,8 @@ interface OrbSlot {
 export class XpOrbView {
   private readonly maxSlots: number;
   private readonly slots: OrbSlot[] = [];
+  private readonly stable: StableSlots;
+  private readonly syncIds: number[] = [];
   private readonly tierFrames = new Map<XpOrbTier, TierFrameData>();
   private container: Node | null = null;
   private activeSlots = 0;
@@ -168,6 +183,7 @@ export class XpOrbView {
 
   constructor(capacity = XP_ORB_POOL_SIZE) {
     this.maxSlots = Math.max(1, Math.floor(capacity));
+    this.stable = new StableSlots(this.maxSlots);
   }
 
   get capacity(): number {
@@ -202,135 +218,154 @@ export class XpOrbView {
     container.parent = parent;
     this.container = container;
 
+    // Halos first: children draw in creation order, so every halo batches behind every crystal.
+    const haloLayer = new CocosNode('halos');
+    haloLayer.parent = container;
+    const crystalLayer = new CocosNode('crystals');
+    crystalLayer.parent = container;
+
     const defaultFrame = this.tierFrames.get('small');
     const fallbackWidth = defaultFrame?.width ?? 16;
     const fallbackHeight = defaultFrame?.height ?? 16;
 
     for (let index = 0; index < this.maxSlots; index += 1) {
-      this.slots.push(this.createSlot(container, index, fallbackWidth, fallbackHeight));
+      this.slots.push(this.createSlot(haloLayer, crystalLayer, index, fallbackWidth, fallbackHeight));
     }
     this.activeSlots = 0;
   }
 
   /**
    * Synchronise pooled sprite nodes with active XP orbs.
-   * Zero `new` allocations: extra orbs past `capacity` are silently skipped rather than growing nodes.
+   * Zero `new` allocations: orbs past `capacity` are silently skipped (they get no slot).
    */
   sync(orbs: readonly XpOrbVisual[], elapsedSec: number): void {
     if (this.slots.length === 0) return;
 
-    const drawn = Math.min(orbs.length, this.slots.length);
-    for (let index = 0; index < drawn; index += 1) {
-      const orb = orbs[index];
-      const slot = this.slots[index];
-      if (orb === undefined || slot === undefined || !slot.node.isValid) continue;
+    const ids = this.syncIds;
+    ids.length = 0;
+    for (const orb of orbs) ids.push(orb.id);
+    this.stable.sync(ids);
+
+    const shapes = tintedShapes();
+    const reduced = this.effectsMode === 'reduced';
+    let drawn = 0;
+
+    for (const orb of orbs) {
+      const slotIndex = this.stable.slotOf(orb.id);
+      if (slotIndex === undefined) continue;
+      const slot = this.slots[slotIndex];
+      if (slot === undefined || !slot.crystalNode.isValid) continue;
 
       const data = this.tierFrames.get(orb.tier);
       if (data === undefined) continue;
 
-      if (slot.lastTier !== orb.tier || slot.lastVacuuming !== orb.vacuuming) {
-        if (slot.lastTier !== orb.tier) {
-          slot.sprite.spriteFrame = data.frame;
-          if (slot.transform !== null) {
-            slot.transform.setContentSize(data.width, data.height);
-          }
-          drawOrbHalo(slot.haloGraphics, HALO_COLORS[orb.tier]);
-          slot.lastTier = orb.tier;
+      if (slot.lastTier !== orb.tier) {
+        slot.sprite.spriteFrame = data.frame;
+        if (slot.transform !== null) {
+          slot.transform.setContentSize(data.width, data.height);
         }
+        slot.halo.sprite.color = HALO_COLORS[orb.tier];
+        slot.lastTier = orb.tier;
+      }
+      if (slot.lastVacuuming !== orb.vacuuming) {
         slot.sprite.color = orb.vacuuming ? VACUUM_TINTS[orb.tier] : IDLE_TINTS[orb.tier];
         slot.lastVacuuming = orb.vacuuming;
       }
 
-      const reduced = this.effectsMode === 'reduced';
-      const motion = xpOrbTransform(orb, index, reduced ? 0 : elapsedSec);
+      const motion = xpOrbTransform(orb, slotIndex, reduced ? 0 : elapsedSec);
       this.scratchTile.x = orb.x;
       this.scratchTile.y = orb.y;
       const world = tileToWorld(this.scratchTile);
+      const y = world.y + (reduced ? 0 : motion.bobOffsetTiles);
 
-      slot.node.setPosition(world.x, world.y + (reduced ? 0 : motion.bobOffsetTiles), 0);
-      slot.node.setScale(motion.scaleX, motion.scaleY, 1);
+      slot.crystalNode.setPosition(world.x, y, 0);
+      slot.crystalNode.setScale(motion.scaleX, motion.scaleY, 1);
+      if (!slot.crystalNode.active) slot.crystalNode.active = true;
+
       const haloScale = reduced
         ? 0.92
-        : 0.85 + 0.28 * (0.5 + 0.5 * Math.sin(elapsedSec * HALO_PULSE_SPEED + index * 1.1));
-      slot.haloNode.setScale(haloScale, haloScale, 1);
-      if (!slot.node.active) slot.node.active = true;
+        : 0.85 + 0.28 * (0.5 + 0.5 * Math.sin(elapsedSec * HALO_PULSE_SPEED + slotIndex * 1.1));
+      slot.halo.node.setPosition(world.x, y, 0);
+      slot.halo.node.setScale(
+        shapeScaleX(shapes.disc, HALO_RADIUS_PX * motion.scaleX * haloScale),
+        shapeScaleY(shapes.disc, HALO_RADIUS_PX * motion.scaleY * haloScale),
+        1,
+      );
+      if (!slot.halo.node.active) slot.halo.node.active = true;
+      drawn += 1;
     }
 
-    for (let index = drawn; index < this.activeSlots; index += 1) {
-      const slot = this.slots[index];
-      if (slot !== undefined && slot.node.isValid) {
-        slot.node.active = false;
-      }
+    for (const released of this.stable.releasedSlots) {
+      const slot = this.slots[released];
+      if (slot === undefined) continue;
+      if (slot.crystalNode.isValid && slot.crystalNode.active) slot.crystalNode.active = false;
+      if (slot.halo.node.isValid && slot.halo.node.active) slot.halo.node.active = false;
     }
+
     this.activeSlots = drawn;
   }
 
   /** Hide every active orb node immediately (e.g. on room transition). */
   clear(): void {
-    for (let index = 0; index < this.activeSlots; index += 1) {
-      const slot = this.slots[index];
-      if (slot !== undefined && slot.node.isValid) {
-        slot.node.active = false;
-      }
+    for (const slotIndex of this.stable.activeSlots) {
+      const slot = this.slots[slotIndex];
+      if (slot === undefined) continue;
+      if (slot.crystalNode.isValid) slot.crystalNode.active = false;
+      if (slot.halo.node.isValid) slot.halo.node.active = false;
     }
+    this.stable.clear();
     this.activeSlots = 0;
   }
 
   /** Destroy all pooled nodes and release cached tier frames. */
   destroy(): void {
-    for (const slot of this.slots) {
-      if (slot.node.isValid) slot.node.destroy();
-    }
     if (this.container !== null && this.container.isValid) {
       this.container.destroy();
     }
     this.container = null;
     this.slots.length = 0;
     this.tierFrames.clear();
+    this.stable.clear();
     this.activeSlots = 0;
   }
 
-  private createSlot(parent: Node, index: number, width: number, height: number): OrbSlot {
-    const node = new CocosNode(`xp-orb-${index}`);
-    node.parent = parent;
+  private createSlot(
+    haloLayer: Node,
+    crystalLayer: Node,
+    index: number,
+    width: number,
+    height: number,
+  ): OrbSlot {
+    const halo = createShapeSprite(
+      `xp-orb-halo-${index}`,
+      tintedShapes().disc,
+      HALO_COLORS.small,
+    );
+    halo.node.parent = haloLayer;
 
-    // Halo child sits before sprite child so the soft pixel glow renders cleanly behind the crystal.
-    const haloNode = new CocosNode('halo');
-    haloNode.parent = node;
-    const haloGraphics: Graphics = haloNode.addComponent(CocosGraphics);
-    drawOrbHalo(haloGraphics, HALO_COLORS.small);
-
-    const spriteNode = new CocosNode('sprite');
-    spriteNode.parent = node;
-    const sprite: Sprite = spriteNode.addComponent(CocosSprite);
+    const crystalNode = new CocosNode(`xp-orb-${index}`);
+    crystalNode.parent = crystalLayer;
+    const sprite: Sprite = crystalNode.addComponent(CocosSprite);
     sprite.type = CocosSprite.Type.SIMPLE;
     sprite.sizeMode = CocosSprite.SizeMode.CUSTOM;
     sprite.trim = false;
 
-    const transform: UITransform | null = spriteNode.getComponent(CocosUITransform);
+    const transform: UITransform | null = crystalNode.getComponent(CocosUITransform);
     if (transform !== null) {
       transform.setContentSize(width, height);
     }
 
-    node.setScale(ACTOR_SCALE, ACTOR_SCALE, 1);
-    node.active = false;
+    crystalNode.setScale(ACTOR_SCALE, ACTOR_SCALE, 1);
+    crystalNode.active = false;
     return {
-      node,
-      haloNode,
-      haloGraphics,
+      halo,
+      crystalNode,
       sprite,
       transform,
       lastTier: null,
       lastVacuuming: null,
     };
   }
-}
-
-function drawOrbHalo(graphics: Graphics, color: Color): void {
-  graphics.clear();
-  graphics.fillColor = color;
-  graphics.circle(0, 0, HALO_RADIUS_PX);
-  graphics.fill();
 }
 
 /** Convenience factory matching `createFxPool(parent)`. */

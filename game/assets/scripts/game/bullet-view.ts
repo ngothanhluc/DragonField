@@ -16,7 +16,6 @@ import {
   _decorator,
   Color as CocosColor,
   Component,
-  Graphics as CocosGraphics,
   Node as CocosNode,
   Sprite as CocosSprite,
   UITransform as CocosUITransform,
@@ -39,12 +38,18 @@ import {
 import { loadAnimationManifest } from './anim/sprite-animator';
 import { getFrame } from './assets/sprite-frame-cache';
 import { tileToWorld } from './level-view';
+import {
+  createShapeSprite,
+  shapeScaleX,
+  shapeScaleY,
+  tintedShapes,
+  type ShapeSprite,
+} from './tinted-shapes';
 
 const { ccclass } = _decorator;
 
 /** `cc` is an any module in this repo: types must be derived from the import value (see `texture-cache.ts`). */
 type Color = InstanceType<typeof CocosColor>;
-type Graphics = InstanceType<typeof CocosGraphics>;
 type Node = InstanceType<typeof CocosNode>;
 type Sprite = InstanceType<typeof CocosSprite>;
 type SpriteFrame = Awaited<ReturnType<typeof getFrame>>;
@@ -172,16 +177,16 @@ interface BulletNode {
   readonly node: Node;
   readonly spriteNode: Node;
   readonly sprite: Sprite;
-  readonly enemyHalo: Node;
-  readonly enemyRim: Node;
-  readonly enemyCore: Node;
+  /** Contrast layers live in shared containers (not under the bullet) so they batch (#139). */
+  readonly enemyHalo: ShapeSprite;
+  readonly enemyRim: ShapeSprite;
+  readonly enemyCore: ShapeSprite;
   lastFrame: number;
   lastKey: string;
   lastPlayer: boolean | null;
   lastSignature: SignatureSkillId | null;
   lastRadiusScale: number;
   lastAngle: number;
-  lastHaloEnabled: boolean | null;
 }
 
 interface GhostNode {
@@ -216,6 +221,10 @@ export class BulletView extends Component {
   private enemyTint: Color = BULLET_NO_TINT;
   private chapter = 0;
   private ghostCursor = 0;
+  /** One container per contrast layer: all halos draw together, then all rims, then all cores. */
+  private haloLayer: Node | null = null;
+  private rimLayer: Node | null = null;
+  private coreLayer: Node | null = null;
 
   /** Preload every projectile sheet and **pre-build every node** — no allocation during play. */
   async init(pool: BulletPool, options: BulletViewOptions): Promise<void> {
@@ -242,10 +251,15 @@ export class BulletView extends Component {
     for (let index = 0; index < FEEL_TUNING.vfx.trailPoolSize; index += 1) {
       this.ghosts.push(this.createGhost(index));
     }
+    this.haloLayer = this.createLayer('enemy-halos');
+    this.rimLayer = this.createLayer('enemy-rims');
+    this.coreLayer = this.createLayer('enemy-cores');
     // The node pool is built once here: 8 enemies + 40 bullets spawn no nodes mid-run.
     for (let index = 0; index < this.limit; index += 1) {
       this.ensureNode(index);
     }
+    // Bullet nodes were created after the layer containers; cores must still draw over the ball.
+    this.coreLayer.setSiblingIndex(this.node.childrenCount - 1);
     this.setLoadout(new Map());
     this.setEffectsMode('full');
   }
@@ -368,15 +382,13 @@ export class BulletView extends Component {
         entry.lastKey !== key ||
         entry.lastPlayer !== player ||
         entry.lastSignature !== sigSkill ||
-        entry.lastRadiusScale !== radiusScale ||
-        entry.lastHaloEnabled !== showEnemyHalo
+        entry.lastRadiusScale !== radiusScale
       ) {
         entry.lastFrame = frameIndex;
         entry.lastKey = key;
         entry.lastPlayer = player;
         entry.lastSignature = sigSkill;
         entry.lastRadiusScale = radiusScale;
-        entry.lastHaloEnabled = showEnemyHalo;
         entry.sprite.spriteFrame = frame;
 
         const transform = entry.spriteNode.getComponent(CocosUITransform);
@@ -384,6 +396,18 @@ export class BulletView extends Component {
         if (transform !== null) transform.setContentSize(data.width, data.height);
         entry.node.setScale(radiusScale, radiusScale, 1);
         entry.spriteNode.setScale(drawScale, drawScale, 1);
+        const disc = tintedShapes().disc;
+        for (const [layer, radius] of [
+          [entry.enemyHalo, ENEMY_HALO_RADIUS_TILES],
+          [entry.enemyRim, ENEMY_RIM_RADIUS_TILES],
+          [entry.enemyCore, ENEMY_CORE_RADIUS_TILES],
+        ] as const) {
+          layer.node.setScale(
+            shapeScaleX(disc, radius * radiusScale),
+            shapeScaleY(disc, radius * radiusScale),
+            1,
+          );
+        }
         entry.sprite.color =
           sigSkill === 'shadow-barrage'
             ? SHADOW_BULLET_TINT
@@ -392,16 +416,19 @@ export class BulletView extends Component {
               : player
                 ? playerTint
                 : enemyTint;
-
-        entry.enemyHalo.active = showEnemyHalo;
-        entry.enemyRim.active = showEnemyContrast;
-        entry.enemyCore.active = showEnemyContrast;
       }
 
-      this.applyPosition(entry.node, bullet.position);
+      const world = tileToWorld(bullet.position);
+      entry.node.setPosition(world.x, world.y, 0);
+      entry.enemyHalo.node.setPosition(world.x, world.y, 0);
+      entry.enemyRim.node.setPosition(world.x, world.y, 0);
+      entry.enemyCore.node.setPosition(world.x, world.y, 0);
       // Nodes are pre-built inactive; the pool only ever deactivates them, so a drawn bullet
       // must switch itself back on every frame.
       entry.node.active = true;
+      entry.enemyHalo.node.active = showEnemyHalo;
+      entry.enemyRim.node.active = showEnemyContrast;
+      entry.enemyCore.node.active = showEnemyContrast;
       // Tile space has y down, Cocos rotation counter-clockwise: negate the angle.
       const angle =
         player && ROTATING_KEYS.has(key)
@@ -431,7 +458,11 @@ export class BulletView extends Component {
 
     for (let index = drawn; index < this.nodes.length; index += 1) {
       const entry: BulletNode | undefined = this.nodes[index];
-      if (entry !== undefined && entry.node.isValid) entry.node.active = false;
+      if (entry === undefined || !entry.node.isValid) continue;
+      entry.node.active = false;
+      entry.enemyHalo.node.active = false;
+      entry.enemyRim.node.active = false;
+      entry.enemyCore.node.active = false;
     }
   }
 
@@ -525,16 +556,19 @@ export class BulletView extends Component {
     node.parent = this.node;
     node.active = false;
 
-    // Pre-built high-contrast layers for enemy bullets (one Graphics per colour, drawn once).
-    const enemyHalo = this.createCircleNode('enemy-halo', node, ENEMY_HALO_RADIUS_TILES, ENEMY_HALO_COLOR);
-    const enemyRim = this.createCircleNode('enemy-rim', node, ENEMY_RIM_RADIUS_TILES, ENEMY_RIM_COLOR);
+    // Pre-built high-contrast layers for enemy bullets (tinted sprites, one shared white disc).
+    const disc = tintedShapes().disc;
+    const enemyHalo = createShapeSprite(`enemy-halo-${index}`, disc, ENEMY_HALO_COLOR);
+    enemyHalo.node.parent = this.haloLayer;
+    const enemyRim = createShapeSprite(`enemy-rim-${index}`, disc, ENEMY_RIM_COLOR);
+    enemyRim.node.parent = this.rimLayer;
+    const enemyCore = createShapeSprite(`enemy-core-${index}`, disc, ENEMY_CORE_COLOR);
+    enemyCore.node.parent = this.coreLayer;
 
     const spriteNode = new CocosNode('sprite');
     spriteNode.parent = node;
     const sprite: Sprite = spriteNode.addComponent(CocosSprite);
     sprite.sizeMode = CocosSprite.SizeMode.CUSTOM;
-
-    const enemyCore = this.createCircleNode('enemy-core', node, ENEMY_CORE_RADIUS_TILES, ENEMY_CORE_COLOR);
 
     const entry: BulletNode = {
       node,
@@ -549,20 +583,14 @@ export class BulletView extends Component {
       lastSignature: null,
       lastRadiusScale: 1,
       lastAngle: Number.NaN,
-      lastHaloEnabled: null,
     };
     this.nodes.push(entry);
     return entry;
   }
 
-  private createCircleNode(name: string, parent: Node, radius: number, color: Color): Node {
+  private createLayer(name: string): Node {
     const node = new CocosNode(name);
-    node.parent = parent;
-    const graphics: Graphics = node.addComponent(CocosGraphics);
-    graphics.fillColor = color;
-    graphics.circle(0, 0, radius);
-    graphics.fill();
-    node.active = false;
+    node.parent = this.node;
     return node;
   }
 
