@@ -1,9 +1,9 @@
 /**
  * One node per `EnemyState`.
  *
- * The split follows `core/enemies/behaviours.ts`: core is a **pure function**
- * (`decideAction` does not mutate state), this file is the **adapter** — it writes the action
- * back into state, applies movement, picks the animation, changes tint and draws the telegraph.
+ * Presentation only: the per-frame rules (decision, attack cycle, charge bookkeeping, DoT,
+ * knockback, movement) live in `core/enemies/enemy-step.ts`, which `step()` calls. This file
+ * keeps the node, the sprite animation, tint, telegraph ring/line, shadow and FX/SFX.
  *
  * Pack monsters have only **one 4-direction walk sheet** and no attack/hurt/death
  * (GDD §4), so an attack is expressed through **silhouette (art/scale) + telegraph ring
@@ -36,34 +36,30 @@ import {
 import type { Direction } from '../core/art/manifest';
 import type { ViewRect } from '../core/camera/follow-camera';
 import { directionFromVector } from '../core/art/runtime';
-import { startKnockback, stepKnockback, type KnockbackState } from '../core/combat/knockback';
+import type { KnockbackState } from '../core/combat/knockback';
 import { StatusEffects } from '../core/combat/status-effects';
 import { telegraphProgress, type TelegraphKind } from '../core/combat/telegraph';
 import { DEFAULT_COMBAT } from '../core/config';
 import {
   CHASER_CONTACT_RANGE_TILES,
-  ROOM_EDGE_MARGIN_TILES,
-  attackReleasedForRole,
   contactDamageFor,
-  decideAction,
-  speedFor,
-  staggerAfterHit,
   visualScaleFor,
 } from '../core/enemies/behaviours';
 import type { EnemyAction, EnemyState } from '../core/enemies/behaviours';
 import { bomberBlastSpec } from '../core/enemies/bomber';
-import { nextActionStartedMs } from '../core/enemies/attack-cycle';
 import { eliteScale, spriteActorForRole } from '../core/enemies/elite';
+import {
+  applyEnemyHit,
+  createEnemyStepMemory,
+  isMeleeRole,
+  stepEnemy,
+  type EnemyHitRules,
+  type EnemyStepMemory,
+} from '../core/enemies/enemy-step';
 import { telegraphLine } from '../core/enemies/telegraph-line';
 import type { EnemyRole, LevelData } from '../core/level/level-data';
 import type { Vec2 } from '../core/math/vec2';
-import { moveWithCollision } from '../core/movement/collision';
-import {
-  StuckGuard,
-  walkTowards,
-  type FlowField,
-  type RoomNavigation,
-} from '../core/enemies/navigation';
+import { StuckGuard, type RoomNavigation } from '../core/enemies/navigation';
 import type { BurnOnHit, DerivedStats, SlowOnHit } from '../core/skills/derived-stats';
 import { squashScale } from '../core/feel/squash';
 import { FEEL_TUNING, NAVIGATION_TUNING } from '../core/tuning/tuning';
@@ -195,6 +191,12 @@ const RING_MIN_OPACITY = 90;
 const HIT_FLASH_MS = 80;
 /** Small scale bump on hit so the blow reads even on bright sprites. */
 const HIT_FLASH_SCALE = 1.06;
+/** Stagger + push of a bullet hit (`config/tuning.json`; 0 today, so the reaction is a no-op). */
+const ENEMY_HIT_RULES: EnemyHitRules = {
+  staggerMs: DEFAULT_COMBAT.enemyStaggerMs,
+  knockbackDistanceTiles: DEFAULT_COMBAT.enemyKnockbackDistanceTiles,
+  knockbackDurationMs: DEFAULT_COMBAT.enemyKnockbackDurationMs,
+};
 
 export interface EnemyViewInitArgs {
   readonly state: EnemyState;
@@ -251,8 +253,8 @@ export class EnemyView extends Component {
   private fx: FxPool | null = null;
   private hitRadius = DEFAULT_ENEMY_RADIUS_TILES;
   private contactRange = CHASER_CONTACT_RANGE_TILES;
-  /** Small knockback after a bullet hit; `null` = not being pushed. */
-  private knockback: KnockbackState | null = null;
+  /** AI bookkeeping the core step owns: charge identity, its hit flag, the running push. */
+  private readonly memory: EnemyStepMemory = createEnemyStepMemory();
   /** When the hit flash ends (run ms). */
   private hitFlashUntilMs = 0;
   /** Squash start time on a bullet hit; after `feel.squash.enemyHitMs` it returns to base scale. */
@@ -282,10 +284,6 @@ export class EnemyView extends Component {
   /** M18 (ADR-026): crisp dark ground shadow ellipse drawn strictly under the enemy's feet. */
   private shadowNode: Node | null = null;
   private culled = false;
-  /** Whether the current dash has dealt damage (once per dash). */
-  private chargeHitDone = false;
-  /** `untilMs` of the running dash — a new value means a new dash (elites dash repeatedly). */
-  private chargeUntilMs = -1;
   /** Freeze/Poison from player skills; core decides timing, the view only holds state. */
   private readonly statuses = new StatusEffects();
   /** Hunter's Mark (M20): the enemy stays tinted until this run-clock timestamp. */
@@ -345,15 +343,7 @@ export class EnemyView extends Component {
 
   /** Chaser/tank/splitter/dasher deal contact damage; caster/sniper/gunner shoot instead. */
   get melee(): boolean {
-    const state = this.state;
-    return (
-      state !== null &&
-      (state.role === 'chaser' ||
-        state.role === 'tank' ||
-        state.role === 'splitter' ||
-        state.role === 'splitling' ||
-        state.role === 'dasher')
-    );
+    return this.state !== null && isMeleeRole(this.state.role);
   }
 
   get contactDamage(): number {
@@ -434,12 +424,13 @@ export class EnemyView extends Component {
   }
 
   /**
-   * One frame: ask core for the next action, write it back, then apply movement + visuals.
+   * One frame: hand the decision, movement and bookkeeping to `stepEnemy`, then apply the
+   * presentation (sprite motion, tint, ring, line, shadow).
    *
-   * `navigation` is the room's shared flow field (one per radius class, owned by `CombatLoop`),
-   * used exactly like the balance sim: straight while the target is in sight, around the wall
-   * otherwise, with the stuck guard as the last resort. `view` is what the player can see (#41):
-   * core refuses to start an attack from outside it.
+   * `navigation` is the room's shared flow field (one per radius class, owned by `CombatLoop`).
+   * `view` is what the player can see (#41): core refuses to start an attack from outside it.
+   * `hasteMultiplier` is buff aura × ninja smoke; the game clamps it to `> 1` on purpose, so a
+   * smoke zone does not slow enemies here (a known game/sim drift, kept as-is).
    */
   step(
     nowMs: number,
@@ -454,77 +445,40 @@ export class EnemyView extends Component {
     const result: EnemyStepResult = { released: null, chargeSweep: null };
     if (state === null || level === null || this.dead) return result;
 
-    const previous = state.action;
-    const next =
-      view === undefined
-        ? decideAction({ state, player, nowMs, level, fireRateMult: this.fireRateMult })
-        : decideAction({ state, player, nowMs, level, view, fireRateMult: this.fireRateMult });
+    this.hasteScale = Number.isFinite(hasteMultiplier) && hasteMultiplier > 1 ? hasteMultiplier : 1;
+    this.hasted = this.hasteScale > 1;
 
-    // Poison and Burn tick before the action is decided: the enemy may die this frame.
-    const dot =
-      this.statuses.poisonDamage(nowMs, deltaMs) + this.statuses.burnDamage(nowMs, deltaMs);
-    if (dot > 0) {
-      state.health = Math.max(0, state.health - dot);
-      if (state.health <= 0) {
-        this.die();
-        return result;
-      }
-    }
-
-    const released = attackReleasedForRole(state.role, previous, next);
-
-    // `actionStartedMs` is the **attack cycle** anchor — see `core/enemies/attack-cycle.ts`.
-    // Stagger (from constant fire) must not restart the cooldown, or the enemy would
-    // never attack.
-    state.actionStartedMs = nextActionStartedMs(
-      previous,
-      next,
+    const stepped = stepEnemy({
+      state,
+      memory: this.memory,
       nowMs,
-      state.actionStartedMs,
-    );
-    if (next.kind === 'charge' && next.untilMs !== this.chargeUntilMs) {
-      // New dash (including the elite tank's second one, whose kind is still 'charge').
-      this.chargeUntilMs = next.untilMs;
-      this.chargeHitDone = false;
-    }
-    state.action = next;
+      deltaMs,
+      player,
+      level,
+      ...(view !== undefined ? { view } : {}),
+      fireRateMult: this.fireRateMult,
+      navigation,
+      stuckGuard: this.stuckGuard,
+      random: this.random,
+      radiusTiles: this.hitRadius,
+      speedMultiplier: this.statuses.speedMultiplier(nowMs) * this.hasteScale * this.speedMult,
+      dots: this.statuses,
+      dealDot: (amount) => {
+        state.health = Math.max(0, state.health - amount);
+      },
+      // The game fires the released attack after the step, from the post-move position.
+      knockbackMode: 'after-move',
+    });
 
-    if (next.kind === 'dead') {
+    if (stepped.died) {
       this.die();
       return result;
     }
 
-    this.hasteScale = Number.isFinite(hasteMultiplier) && hasteMultiplier > 1 ? hasteMultiplier : 1;
-    this.hasted = this.hasteScale > 1;
-
-    const before: Vec2 = { x: state.position.x, y: state.position.y };
-    const field = navigation.field(this.hitRadius, player, nowMs);
-    const detour = this.stuckGuard.update(
-      state.id,
-      state.position,
-      next.kind === 'walk',
-      nowMs,
-      field,
-      this.random,
-    );
-    this.advance(
-      next,
-      deltaMs,
-      this.statuses.speedMultiplier(nowMs) * this.hasteScale * this.speedMult,
-      field,
-      detour,
-    );
-    this.applyKnockback(deltaMs);
     this.syncNodePosition();
+    this.applyVisual(state.action, nowMs, player);
 
-    const chargeSweep =
-      next.kind === 'charge'
-        ? { from: before, to: { x: state.position.x, y: state.position.y } }
-        : null;
-
-    this.applyVisual(next, nowMs, player);
-
-    return { released, chargeSweep };
+    return { released: stepped.released, chargeSweep: stepped.chargeSweep };
   }
 
   /**
@@ -536,11 +490,10 @@ export class EnemyView extends Component {
   }
 
   /**
-   * Subtract HP; at zero the enemy disappears (TODO(fx): explosion + fade, see GDD §4).
+   * Subtract HP; at zero the enemy disappears.
    *
-   * A hit always sets the `stagger` action (`nowMs + enemyStaggerMs`) — core decides
-   * the stun duration, the adapter only applies it. A caster hit mid-telegraph has its
-   * attack interrupted, which is exactly what "stagger" means.
+   * The hit reaction (stagger + push) comes from `applyEnemyHit` so both callers share it.
+   * `actionStartedMs` is deliberately untouched: the cooldown must keep running through a stun.
    */
   takeDamage(amount: number, source: Vec2 | null = null, nowMs = 0): void {
     const state = this.state;
@@ -555,21 +508,13 @@ export class EnemyView extends Component {
       return;
     }
 
-    if (DEFAULT_COMBAT.enemyStaggerMs > 0) {
-      state.action = staggerAfterHit(state.action, nowMs, DEFAULT_COMBAT.enemyStaggerMs);
-    }
-    // Do not reset `actionStartedMs`: the cooldown must keep running through any stun.
-
-    if (
-      source !== null &&
-      DEFAULT_COMBAT.enemyKnockbackDistanceTiles > 0 &&
-      DEFAULT_COMBAT.enemyKnockbackDurationMs > 0
-    ) {
-      this.knockback = startKnockback(state.position, source, {
-        distanceTiles: DEFAULT_COMBAT.enemyKnockbackDistanceTiles,
-        durationMs: DEFAULT_COMBAT.enemyKnockbackDurationMs,
-      });
-    }
+    applyEnemyHit({
+      state,
+      memory: this.memory,
+      source,
+      nowMs,
+      rules: ENEMY_HIT_RULES,
+    });
   }
 
   /** Freeze/Poison/Burn when a player bullet lands. Core decides the effect; the view holds state + reports FX. */
@@ -629,11 +574,11 @@ export class EnemyView extends Component {
 
   /** Whether the current dash already dealt damage — the battle loop asks to avoid double-hitting. */
   get chargeHitApplied(): boolean {
-    return this.chargeHitDone;
+    return this.memory.chargeHitDone;
   }
 
   markChargeHit(): void {
-    this.chargeHitDone = true;
+    this.memory.chargeHitDone = true;
   }
 
   /**
@@ -648,13 +593,12 @@ export class EnemyView extends Component {
   }
 
   /**
-   * Apply a pre-computed radial knockback (e.g. M12 mid-combat level-up resume wave).
-   * Clones the `KnockbackState` so `stepKnockback` never mutates caller state, and preserves
-   * obstacle/wall safety through `applyKnockback`.
+   * Apply a pre-computed radial knockback (e.g. mid-combat level-up resume wave).
+   * Clones the `KnockbackState` so `stepKnockback` never mutates caller state.
    */
   applyKnockbackState(knockback: KnockbackState): void {
     if (this.dead || this.state === null) return;
-    this.knockback = {
+    this.memory.knockback = {
       direction: { x: knockback.direction.x, y: knockback.direction.y },
       speedTilesPerSecond: knockback.speedTilesPerSecond,
       remainingMs: knockback.remainingMs,
@@ -684,65 +628,6 @@ export class EnemyView extends Component {
     });
     playSfx('enemy-death');
     this.node.active = false;
-  }
-
-  private advance(
-    action: EnemyAction,
-    deltaMs: number,
-    speedMultiplier: number,
-    field: FlowField,
-    detour: Vec2 | null,
-  ): void {
-    const state = this.state;
-    const level = this.level;
-    if (state === null || level === null) return;
-
-    const seconds = (deltaMs / 1000) * Math.max(0, speedMultiplier);
-
-    // Obstacles are solid (all kinds, pits included): same rule as the player and the sim.
-    if (action.kind === 'charge') {
-      const step = action.speedTilesPerSecond * seconds;
-      state.position = moveWithCollision(
-        state.position,
-        { x: action.direction.x * step, y: action.direction.y * step },
-        this.hitRadius,
-        level,
-        ROOM_EDGE_MARGIN_TILES,
-      );
-      return;
-    }
-    if (action.kind !== 'walk') return;
-
-    // Straight while the target is in sight, the shared flow field around a wall, a short
-    // detour when the stuck guard fires — the same rule as `run-simulation.ts`.
-    state.position = walkTowards({
-      position: state.position,
-      target: action.target,
-      field,
-      maxDistanceTiles: speedFor(state.role, state.elite) * seconds,
-      radiusTiles: this.hitRadius,
-      level,
-      marginTiles: ROOM_EDGE_MARGIN_TILES,
-      detour,
-    });
-  }
-
-  /** Small knockback after a bullet hit; same rig as the player but a shorter distance. */
-  private applyKnockback(deltaMs: number): void {
-    const state = this.state;
-    const level = this.level;
-    if (state === null || level === null || this.knockback === null) return;
-
-    const result = stepKnockback(
-      state.position,
-      this.knockback,
-      deltaMs,
-      level,
-      ROOM_EDGE_MARGIN_TILES,
-      this.hitRadius,
-    );
-    state.position = result.position;
-    this.knockback = result.state;
   }
 
   private applyVisual(action: EnemyAction, nowMs: number, player: Vec2): void {

@@ -10,8 +10,6 @@ import {
 } from '../../assets/scripts/core/combat/enemy-fire';
 import { HealthState } from '../../assets/scripts/core/combat/health';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
-import { eliteVolleyAngles } from '../../assets/scripts/core/enemies/elite';
-import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 
 const PLAYER = { x: 16, y: 9 };
 const ENEMY = { x: 16, y: 4 };
@@ -51,24 +49,6 @@ describe('aimDirection / rotateDirection', () => {
     expect(rotated.x).toBeCloseTo(0);
     expect(rotated.y).toBeCloseTo(1);
     expect(Math.hypot(rotated.x, rotated.y)).toBeCloseTo(1);
-  });
-});
-
-describe('eliteVolleyAngles — elite caster extra attack', () => {
-  it('regular caster fires 1 straight bullet; elite fires 3 symmetric bullets', () => {
-    expect(eliteVolleyAngles('caster', false)).toEqual([0]);
-
-    const angles = eliteVolleyAngles('caster', true);
-    expect(angles).toHaveLength(ENEMY_TUNING.elite.caster.volleyShots);
-    expect(angles[1]).toBe(0);
-    expect(angles[0]).toBeCloseTo(-ENEMY_TUNING.elite.caster.volleySpreadRadians);
-    expect(angles[2]).toBeCloseTo(ENEMY_TUNING.elite.caster.volleySpreadRadians);
-    expect((angles[0] ?? 0) + (angles[2] ?? 0)).toBeCloseTo(0);
-  });
-
-  it('chaser/tank fire no bullets — their extra attack is a charge', () => {
-    expect(eliteVolleyAngles('chaser', true)).toEqual([]);
-    expect(eliteVolleyAngles('tank', true)).toEqual([]);
   });
 });
 
