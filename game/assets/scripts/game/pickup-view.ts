@@ -63,8 +63,9 @@ const POTION_SPARKLE_COLOR = new CocosColor(255, 118, 138, 220);
 /** Pickup-local halo radius and sparkle arm half-length, in the item's texture pixels. */
 const GOLD_HALO_RADIUS_PX = 6.5;
 const POTION_HALO_RADIUS_PX = 11.5;
-const GOLD_SPARKLE_ARM_PX = 4;
-const POTION_SPARKLE_ARM_PX = 6;
+/** Half the plus sign's full length: 4 px (gold) / 6 px (potion) across, 1.5 px thick. */
+const GOLD_SPARKLE_ARM_PX = 2;
+const POTION_SPARKLE_ARM_PX = 3;
 /** Sparkle offset from the item centre, in the item's texture pixels. */
 const SPARKLE_OFFSET_PX = 3.5;
 

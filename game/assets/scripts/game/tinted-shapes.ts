@@ -35,9 +35,14 @@ const DISC_RADIUS_PX = 31;
 const RING_RX_PX = 31;
 const RING_RY_PX = 15.5;
 const RING_STROKE_PX = 3.8;
-/** Sparkle arms: 4 px at 1.5 px thick (gold) and 6 px at 1.5 px thick (potion). */
+/**
+ * Sparkle plus frames: the shape is 4 px long × 1.5 px thick (gold) and 6 × 1.5 (potion), so the
+ * thickness/half-arm ratios below keep 1.5 px thick at both sizes.
+ */
 const PLUS_SMALL_ARM_PX = 28;
 const PLUS_LARGE_ARM_PX = 30;
+const PLUS_SMALL_HALF_THICKNESS_RATIO = 0.375;
+const PLUS_LARGE_HALF_THICKNESS_RATIO = 0.25;
 
 export interface TintedShape {
   readonly frame: SpriteFrame;
@@ -129,7 +134,7 @@ function createShapes(): TintedShapes {
         width: FRAME_PX,
         height: FRAME_PX,
         halfArmPx: PLUS_SMALL_ARM_PX,
-        halfThicknessPx: PLUS_SMALL_ARM_PX * 0.1875,
+        halfThicknessPx: PLUS_SMALL_ARM_PX * PLUS_SMALL_HALF_THICKNESS_RATIO,
       }),
       PLUS_SMALL_ARM_PX,
       PLUS_SMALL_ARM_PX,
@@ -140,7 +145,7 @@ function createShapes(): TintedShapes {
         width: FRAME_PX,
         height: FRAME_PX,
         halfArmPx: PLUS_LARGE_ARM_PX,
-        halfThicknessPx: PLUS_LARGE_ARM_PX * 0.125,
+        halfThicknessPx: PLUS_LARGE_ARM_PX * PLUS_LARGE_HALF_THICKNESS_RATIO,
       }),
       PLUS_LARGE_ARM_PX,
       PLUS_LARGE_ARM_PX,
