@@ -46,11 +46,11 @@ import { firePlayerVolley } from '../assets/scripts/core/combat/player-fire';
 import { resolvePlayerHit } from '../assets/scripts/core/combat/player-hit';
 import {
   HOMING_TURN_RATE_RADIANS_PER_SECOND,
-  damageAfterExecute,
   lifestealHeal,
   ricochetTarget,
   steerVelocity,
 } from '../assets/scripts/core/combat/shot-effects';
+import { dealPlayerDamage } from '../assets/scripts/core/combat/damage-pipeline';
 import { ShieldCharger } from '../assets/scripts/core/combat/shield';
 import { StatusEffects } from '../assets/scripts/core/combat/status-effects';
 import { DEFAULT_COMBAT } from '../assets/scripts/core/config';
@@ -1573,26 +1573,31 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
             if (enemy.health <= 0 || enemy.action.kind === 'dead') continue;
             const enemyRadius = DEFAULT_ENEMY_RADIUS_TILES * visualScaleFor(enemy.role);
             if (distance(nova.origin, enemy.position) > nova.radiusTiles + enemyRadius) continue;
-            let novaDmg = damageAfterExecute(
+            let dealt = 0;
+            dealPlayerDamage(
+              {
+                get health() {
+                  return enemy.health;
+                },
+                maxHealth: enemy.maxHealth,
+                // The game's nova strips poison/burn (`novaStatusStats`), so only the slow lands.
+                applyStatus: (atMs) =>
+                  statusOf(enemy).applySlow(
+                    { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
+                    atMs,
+                  ),
+                hasAnyStatus: (atMs) => isAfflicted(enemy, atMs),
+                takeDamage: (amount) => {
+                  dealt = damageEnemy(enemy, amount);
+                },
+              },
               stats,
               nova.damage,
-              enemy.health / enemy.maxHealth,
+              durationMs,
+              () => undefined,
             );
-            if (stats.statusDamageBonus > 0 && isAfflicted(enemy, durationMs)) {
-              novaDmg *= 1 + stats.statusDamageBonus;
-            }
-            const dealt = damageEnemy(enemy, novaDmg);
             if (dealt > 0) {
               healPlayer(lifestealHeal(stats, dealt));
-              if (enemy.health > 0) {
-                const status = statusOf(enemy);
-                status.apply(stats, durationMs);
-                status.applySlow(
-                  { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
-                  durationMs,
-                );
-                applyBurn(enemy.id, durationMs);
-              }
               novaHits += 1;
             }
           }
@@ -1991,14 +1996,29 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
 
         const firstEnemyHit = bullet.hitIds.length === 0;
         bullet.hitIds.push(enemy.id);
-        let damage = damageAfterExecute(stats, bullet.damage, enemy.health / enemy.maxHealth);
-        if (stats.statusDamageBonus > 0 && isAfflicted(enemy, durationMs)) {
-          damage *= 1 + stats.statusDamageBonus;
-        }
-        const dealt = damageEnemy(enemy, damage);
+        let dealt = 0;
+        const hit = dealPlayerDamage(
+          {
+            get health() {
+              return enemy.health;
+            },
+            maxHealth: enemy.maxHealth,
+            applyStatus: (atMs) => {
+              statusOf(enemy).apply(stats, atMs);
+              applyBurn(enemy.id, atMs);
+            },
+            hasAnyStatus: (atMs) => isAfflicted(enemy, atMs),
+            takeDamage: (amount) => {
+              dealt = damageEnemy(enemy, amount);
+            },
+          },
+          stats,
+          bullet.damage,
+          durationMs,
+          () => undefined,
+        );
+        const damage = hit.damage;
         healPlayer(lifestealHeal(stats, dealt));
-        statusOf(enemy).apply(stats, durationMs);
-        applyBurn(enemy.id, durationMs);
         if (dealt > 0 && hasAnyClassSkill(characterId, classSkillSource)) {
           const direction = unitDirection(bullet.velocity);
           classHitEffects.push(

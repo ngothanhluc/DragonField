@@ -57,8 +57,6 @@ import { PlayerHitHitstop, isRealCrit } from '../core/combat/hit-hitstop';
 import type { KnockbackState } from '../core/combat/knockback';
 import {
   HOMING_TURN_RATE_RADIANS_PER_SECOND,
-  damageAfterExecute,
-  damageWithStatusBonus,
   lifestealHeal,
   ricochetTarget,
   shockArcTargets,
@@ -66,6 +64,7 @@ import {
   type RicochetCandidate,
   type RicochetTarget,
 } from '../core/combat/shot-effects';
+import { dealPlayerDamage } from '../core/combat/damage-pipeline';
 import { StatusEffects } from '../core/combat/status-effects';
 import type { Targetable } from '../core/combat/targeting';
 import { DEFAULT_COMBAT } from '../core/config';
@@ -1892,17 +1891,23 @@ export class CombatLoop {
         !bullet.hitIds.includes(BOSS_TARGET_ID) &&
         hitsCircle(area, { position: boss.position, radiusTiles: boss.hitboxRadiusTiles })
       ) {
-        this.bossStatus.apply(stats, this.nowMs);
-        const afflicted = this.bossStatus.hasAnyStatus(this.nowMs);
-        const executed = damageAfterExecute(
+        const crit = isRealCrit(bullet.damage, baseDamage);
+        const hit = dealPlayerDamage(
+          {
+            get health() {
+              return boss.health;
+            },
+            maxHealth: boss.maxHealth,
+            applyStatus: (atMs) => this.bossStatus.apply(stats, atMs),
+            hasAnyStatus: (atMs) => this.bossStatus.hasAnyStatus(atMs),
+            takeDamage: (amount, atMs) => boss.takeDamage(amount, atMs),
+          },
           stats,
           bullet.damage,
-          boss.health / boss.maxHealth,
+          this.nowMs,
+          (damage) => this.reportDamage(damage, boss.position, crit),
         );
-        const damage = damageWithStatusBonus(stats, executed, afflicted);
-        const crit = isRealCrit(bullet.damage, baseDamage);
-        boss.takeDamage(damage, this.nowMs);
-        this.reportDamage(damage, boss.position, crit);
+        const damage = hit.damage;
         if (this.hasClassSkills()) {
           const direction = unitDirection(bullet.velocity);
           classSkillEffects.push(
@@ -1929,7 +1934,7 @@ export class CombatLoop {
         this.spawnHitEffects({
           position: boss.position,
           crit,
-          executeApplied: executed > bullet.damage + 1e-9,
+          executeApplied: hit.executeApplied,
           healed,
           // Bosses ignore Freeze/Poison/Burn FX procs so status visuals stay readable on mobs.
           poisonStarted: false,
@@ -1951,13 +1956,29 @@ export class CombatLoop {
           continue;
         }
 
-        const status = victim.applyStatus(stats, this.nowMs);
-        const afflicted = victim.hasAnyStatus(this.nowMs);
-        const executed = damageAfterExecute(stats, bullet.damage, victim.health / victim.maxHealth);
-        const damage = damageWithStatusBonus(stats, executed, afflicted);
         const crit = isRealCrit(bullet.damage, baseDamage);
-        victim.takeDamage(damage, bullet.position, this.nowMs);
-        this.reportDamage(damage, victim.position, crit);
+        let fxStatus: { readonly poisonStarted: boolean; readonly burnStarted: boolean } = {
+          poisonStarted: false,
+          burnStarted: false,
+        };
+        const hit = dealPlayerDamage(
+          {
+            get health() {
+              return victim.health;
+            },
+            maxHealth: victim.maxHealth,
+            applyStatus: (atMs) => {
+              fxStatus = victim.applyStatus(stats, atMs);
+            },
+            hasAnyStatus: (atMs) => victim.hasAnyStatus(atMs),
+            takeDamage: (amount) => victim.takeDamage(amount, bullet.position, this.nowMs),
+          },
+          stats,
+          bullet.damage,
+          this.nowMs,
+          (damage) => this.reportDamage(damage, victim.position, crit),
+        );
+        const damage = hit.damage;
         if (this.hasClassSkills()) {
           const direction = unitDirection(bullet.velocity);
           classSkillEffects.push(
@@ -1984,10 +2005,10 @@ export class CombatLoop {
         this.spawnHitEffects({
           position: victim.position,
           crit,
-          executeApplied: executed > bullet.damage + 1e-9,
+          executeApplied: hit.executeApplied,
           healed,
-          poisonStarted: status.poisonStarted,
-          burnStarted: status.burnStarted,
+          poisonStarted: fxStatus.poisonStarted,
+          burnStarted: fxStatus.burnStarted,
         });
         this.applyShockArcs(victim.id, victim.position, bullet.damage, stats);
         this.explode(bullet, victim.position, victim);
@@ -2639,12 +2660,21 @@ export class CombatLoop {
     for (const enemy of this.enemies) {
       if (enemy.isDead) continue;
       if (distance(origin, enemy.position) > nova.radiusTiles + enemy.radiusTiles) continue;
-      enemy.applyStatus(novaStatusStats, this.nowMs);
-      const afflicted = enemy.hasAnyStatus(this.nowMs);
-      const executed = damageAfterExecute(stats, nova.damage, enemy.health / enemy.maxHealth);
-      const damage = damageWithStatusBonus(stats, executed, afflicted);
-      enemy.takeDamage(damage, origin, this.nowMs);
-      this.reportDamage(damage, enemy.position, false);
+      dealPlayerDamage(
+        {
+          get health() {
+            return enemy.health;
+          },
+          maxHealth: enemy.maxHealth,
+          applyStatus: (atMs) => enemy.applyStatus(novaStatusStats, atMs),
+          hasAnyStatus: (atMs) => enemy.hasAnyStatus(atMs),
+          takeDamage: (amount) => enemy.takeDamage(amount, origin, this.nowMs),
+        },
+        stats,
+        nova.damage,
+        this.nowMs,
+        (damage) => this.reportDamage(damage, enemy.position, false),
+      );
       this.activeSkillState = onActiveHit(this.activeSkillState, this.activeConfig, 1);
       this.fx?.spawn('fx.impact', enemy.position, {
         tint: ARCANE_NOVA_CYAN_TINT,
@@ -2659,15 +2689,25 @@ export class CombatLoop {
       !boss.isDefeated &&
       distance(origin, boss.position) <= nova.radiusTiles + boss.hitboxRadiusTiles
     ) {
-      this.bossStatus.applySlow(
-        { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
+      dealPlayerDamage(
+        {
+          get health() {
+            return boss.health;
+          },
+          maxHealth: boss.maxHealth,
+          applyStatus: (atMs) =>
+            this.bossStatus.applySlow(
+              { factor: nova.slowFactor, durationMs: nova.slowDurationMs },
+              atMs,
+            ),
+          hasAnyStatus: (atMs) => this.bossStatus.hasAnyStatus(atMs),
+          takeDamage: (amount, atMs) => boss.takeDamage(amount, atMs),
+        },
+        stats,
+        nova.damage,
         this.nowMs,
+        (damage) => this.reportDamage(damage, boss.position, false),
       );
-      const afflicted = this.bossStatus.hasAnyStatus(this.nowMs);
-      const executed = damageAfterExecute(stats, nova.damage, boss.health / boss.maxHealth);
-      const damage = damageWithStatusBonus(stats, executed, afflicted);
-      boss.takeDamage(damage, this.nowMs);
-      this.reportDamage(damage, boss.position, false);
       this.activeSkillState = onActiveHit(this.activeSkillState, this.activeConfig, 1);
       this.fx?.spawn('fx.impact', boss.position, {
         tint: ARCANE_NOVA_CYAN_TINT,
