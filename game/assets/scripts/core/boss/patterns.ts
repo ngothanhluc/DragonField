@@ -163,13 +163,13 @@ export function isBossDefeated(state: BossState): boolean {
 // ---------------------------------------------------------------------------
 
 /** Keep 1 tile off the wall: the boss never enters a wall or stands half outside the room. */
-export const BOSS_EDGE_MARGIN_TILES = 1;
+const BOSS_EDGE_MARGIN_TILES = 1;
 
 /** The "instant teleport" speed used in the `move` event — the adapter treats it as a snap. */
 export const TELEPORT_SNAP_SPEED_TILES_PER_SECOND = 64;
 
 /** A teleport must land at least this far from the player, otherwise it is pointless. */
-export const TELEPORT_MIN_DISTANCE_FROM_PLAYER_TILES = 6;
+const TELEPORT_MIN_DISTANCE_FROM_PLAYER_TILES = 6;
 
 /** Attempts to pick a teleport point before taking the farthest attempt from the player. */
 const TELEPORT_ATTEMPTS = 8;

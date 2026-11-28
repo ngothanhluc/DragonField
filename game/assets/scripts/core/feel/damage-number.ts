@@ -19,7 +19,7 @@ export interface DamagePopupState {
 }
 
 /** Crits are bigger than normal numbers so they read at a glance in a crowd. */
-export const CRIT_POPUP_SCALE = 1.4;
+const CRIT_POPUP_SCALE = 1.4;
 
 /**
  * Popup state after `elapsedMs`: rises steadily over time, fades linearly,

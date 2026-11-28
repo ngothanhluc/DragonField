@@ -189,10 +189,10 @@ export const COMBAT_PROP_ALPHA = 0.65;
 export const COMBAT_WEATHER_OPACITY_MIN = 0.3;
 export const COMBAT_WEATHER_OPACITY_MAX = 0.4;
 
-export const ATMOSPHERE_VERSION = 1;
+const ATMOSPHERE_VERSION = 1;
 
-export const ANIMAL_SPRITE_PREFIX = 'animal.';
-export const PROP_SPRITE_PREFIX = 'decor.';
+const ANIMAL_SPRITE_PREFIX = 'animal.';
+const PROP_SPRITE_PREFIX = 'decor.';
 
 const DEPTHS: readonly AtmosphereDepth[] = ['under-actors', 'over-actors'];
 

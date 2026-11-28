@@ -47,7 +47,7 @@ export interface GroundTerrain {
 }
 
 /** Columns of `TilesetFloor.png` (22 × 16 px = 352 px wide, 26 rows tall). */
-export const TILEFLOOR_COLUMNS = 22;
+const TILEFLOOR_COLUMNS = 22;
 
 function inside(mask: PatchMask, x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= mask.cols || y >= mask.rows) return false;

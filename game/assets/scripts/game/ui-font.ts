@@ -60,8 +60,3 @@ function setFont(label: Label, font: Font): void {
   // A font change changes metrics: wrapping/RESIZE_HEIGHT labels must relayout.
   label.updateRenderData?.(true);
 }
-
-/** Test/dev only: whether the font has loaded. */
-export function pixelFontReady(): boolean {
-  return loaded !== null;
-}

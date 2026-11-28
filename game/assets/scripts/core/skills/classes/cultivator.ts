@@ -103,7 +103,7 @@ function atStack(table: readonly number[], stack: number): number {
 }
 
 /** True when *Vạn Kiếm Quy Tông* is owned together with both of its prerequisites. */
-export function hasMyriadSwords(owned: ClassSkillStackSource): boolean {
+function hasMyriadSwords(owned: ClassSkillStackSource): boolean {
   return (
     owned(CULTIVATOR_EVOLUTION_ID) > 0 &&
     owned(CULTIVATOR_ORBIT_ID) > 0 &&
@@ -115,7 +115,7 @@ export function hasMyriadSwords(owned: ClassSkillStackSource): boolean {
  * Stateless periodic crossing: true on the tick where `nowMs` crosses a multiple of `periodMs`.
  * With `nowMs`/`dtMs` missing (older call sites) nothing periodic fires.
  */
-export function crossesPeriod(
+function crossesPeriod(
   nowMs: number | undefined,
   dtMs: number | undefined,
   periodMs: number,

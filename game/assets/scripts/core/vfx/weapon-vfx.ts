@@ -66,10 +66,10 @@ export const ELEMENT_TINTS: Readonly<Record<VfxElement, Rgb>> = {
 };
 
 /** Sharpen at this many stacks upgrades the plain shuriken/kunai to its Big variant. */
-export const SHARPEN_BIG_STACKS = 3;
+const SHARPEN_BIG_STACKS = 3;
 
 /** Total stacks at which the aura appears even without an Epic skill. */
-export const AURA_STACK_THRESHOLD = 8;
+const AURA_STACK_THRESHOLD = 8;
 
 /** The top rarity: one Epic skill is enough to show the aura. */
 const AURA_RARITY: Rarity = 'epic';

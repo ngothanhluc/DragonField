@@ -46,7 +46,7 @@ export interface KnockbackStepResult {
 }
 
 /** Sampling step when sweeping the push path, tiles. Less than 1 tile so it cannot pass a pillar. */
-export const KNOCKBACK_SAMPLE_STEP_TILES = 0.05;
+const KNOCKBACK_SAMPLE_STEP_TILES = 0.05;
 
 /** Below this threshold the two points count as coincident (no direction). */
 const MIN_SOURCE_DISTANCE_TILES = 1e-9;

@@ -29,7 +29,7 @@ export const DEFAULT_CHARACTER_ID: CharacterId = 'ninja';
 export const PORTRAIT_SOURCE_SIZE_PX = 64;
 
 /** Default fallback portrait manifest key (`icon.portrait-ninja`). */
-export const DEFAULT_PORTRAIT_KEY = 'icon.portrait-ninja';
+const DEFAULT_PORTRAIT_KEY = 'icon.portrait-ninja';
 
 /**
  * Visual weapon form (GDD §14).

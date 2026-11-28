@@ -133,9 +133,9 @@ export const UPGRADE_TRACK_META: Readonly<Record<UpgradeTrack, UpgradeTrackMeta>
 /** +20 max HP per `hearts` meta level (M17 RPG 100 HP scale; max 5 levels → +100 HP). */
 export const HP_PER_HEART_LEVEL = 20;
 /** +5% damage per level. */
-export const DAMAGE_PER_LEVEL = 0.05;
+const DAMAGE_PER_LEVEL = 0.05;
 /** +3% fire rate per level. */
-export const FIRE_RATE_PER_LEVEL = 0.03;
+const FIRE_RATE_PER_LEVEL = 0.03;
 /** +15% XP orb magnet pickup radius per level (max +75% at lv 5). */
 export const XP_MAGNET_PER_LEVEL = 0.15;
 /** +12% gold earned per level (max +60% at lv 5; replaces legacy Greed skill). */

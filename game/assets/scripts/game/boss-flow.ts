@@ -26,7 +26,7 @@ export interface DestroyableNode {
 }
 
 /** Where the boss stands when the TMX has no `bossStart` object (tile units, y down). */
-export const BOSS_START_FALLBACK: Vec2 = { x: 16, y: 5 };
+const BOSS_START_FALLBACK: Vec2 = { x: 16, y: 5 };
 
 /**
  * Spawn the room's real boss. `bossId` is the run's pick from `boss-pool.ts` (#43); without it

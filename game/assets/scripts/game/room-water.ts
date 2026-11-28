@@ -53,7 +53,7 @@ interface AnimatedTile {
 }
 
 @ccclass('WaterView')
-export class WaterView extends Component {
+class WaterView extends Component {
   private readonly tiles: AnimatedTile[] = [];
   private elapsedMs = 0;
   /** Room height (tiles): tile y (down) → world y (up) flip. */

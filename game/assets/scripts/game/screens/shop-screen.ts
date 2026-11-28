@@ -47,8 +47,6 @@ export {
   SHOP_CHARACTER_START_INDEX,
   SHOP_CHAR_SELECT_BUTTON_INDEX,
   SHOP_UNLOCK_CHARACTER_IDS,
-  characterShopRow,
-  upgradeRow,
   type ShopRowText,
 };
 

@@ -88,7 +88,7 @@ type Node = InstanceType<typeof CocosNode>;
 type RoleTelegraphKind = Exclude<TelegraphKind, 'boss'>;
 
 /** Default hitbox radius, in tiles — same convention as `run-simulation.ts`. */
-export const DEFAULT_ENEMY_RADIUS_TILES = 0.4;
+const DEFAULT_ENEMY_RADIUS_TILES = 0.4;
 
 /**
  * Telegraph ring: 128×32 px sheet = 4 frames of 32×32 (import-checklist §6.2).

@@ -15,7 +15,7 @@ import { ROOM_COLS, ROOM_ROWS, type RoomSize } from '../level/level-data';
 import type { Vec2 } from '../math/vec2';
 
 /** Default inset: a whole tile inside the edge, so a shot from "the border" cannot happen. */
-export const VIEW_INSET_TILES = 1;
+const VIEW_INSET_TILES = 1;
 
 /** Closed rectangle test: a point on the edge still counts as visible. */
 export function insideViewRect(point: Vec2, view: ViewRect): boolean {

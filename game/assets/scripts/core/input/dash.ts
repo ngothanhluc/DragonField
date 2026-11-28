@@ -76,8 +76,6 @@ export function createDashState(initialDirection: Vec2 = DEFAULT_DIRECTION): Das
   };
 }
 
-export const initialDashState = createDashState;
-
 /**
  * Resolve the unit direction for a dash: uses `moveDir` when the player is holding a movement key,
  * falling back to `fallbackDir` (e.g. current facing vector) when dashing from a standstill.

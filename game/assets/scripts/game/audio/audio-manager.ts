@@ -153,7 +153,7 @@ export interface AudioSnapshot {
  * automatically every rendered frame, even while combat simulation is paused in Pause / Level-up.
  */
 @ccclass("AudioDuckDriver")
-export class AudioDuckDriver extends Component {
+class AudioDuckDriver extends Component {
   private manager: AudioManager | null = null;
 
   bind(manager: AudioManager | null): void {

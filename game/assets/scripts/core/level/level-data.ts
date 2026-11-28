@@ -61,7 +61,7 @@ export interface RoomSize {
 }
 
 /** One screen; still exported for the code that builds a 32×18 room by hand (menus, tests). */
-export const ROOM_SIZE: RoomSize = { cols: ROOM_COLS, rows: ROOM_ROWS };
+const ROOM_SIZE: RoomSize = { cols: ROOM_COLS, rows: ROOM_ROWS };
 
 export interface EnemySpawn {
   readonly role: EnemyRole;

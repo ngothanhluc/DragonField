@@ -65,13 +65,13 @@ export interface AnimationManifest {
 }
 
 /** Schema version this module understands. */
-export const MANIFEST_VERSION = 1;
+const MANIFEST_VERSION = 1;
 
 /**
  * Valid key format: `[a-z0-9-]` segments joined by dots, at least 2 segments.
  * No uppercase, whitespace, underscores or `/`, so a key can never drift into a file path.
  */
-export const ANIMATION_KEY_PATTERN =
+const ANIMATION_KEY_PATTERN =
   /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 
 /**

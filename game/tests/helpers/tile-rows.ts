@@ -12,7 +12,7 @@
  * legend is an error, so a typo cannot silently become floor.
  */
 
-export const TILE_LEGEND = {
+const TILE_LEGEND = {
   '#': { name: 'wall', solid: true },
   '.': { name: 'floor', solid: false },
   o: { name: 'pillar', solid: true },

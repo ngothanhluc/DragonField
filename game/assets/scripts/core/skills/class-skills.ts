@@ -46,7 +46,7 @@ export const CLASS_EVOLUTIONS: readonly ClassEvolutionDef[] = [
 ];
 
 /** Exactly one class-exclusive skill list per playable character. */
-export const CLASS_SKILLS_BY_CHARACTER: Readonly<Record<CharacterId, readonly SkillDef[]>> = {
+const CLASS_SKILLS_BY_CHARACTER: Readonly<Record<CharacterId, readonly SkillDef[]>> = {
   ninja: NINJA_SKILLS,
   archer: ARCHER_SKILLS,
   mage: MAGE_SKILLS,
@@ -54,7 +54,7 @@ export const CLASS_SKILLS_BY_CHARACTER: Readonly<Record<CharacterId, readonly Sk
 };
 
 /** Exactly one Class Evolution per playable character. */
-export const CLASS_EVOLUTION_BY_CHARACTER: Readonly<
+const CLASS_EVOLUTION_BY_CHARACTER: Readonly<
   Record<CharacterId, ClassEvolutionDef>
 > = {
   ninja: NINJA_EVOLUTION,

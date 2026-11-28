@@ -127,7 +127,7 @@ export interface PhaseThresholds {
 }
 
 /** 2/3 and 1/3 — shared by all three bosses, the GDD does not differentiate. */
-export const PHASE_THRESHOLDS: PhaseThresholds = {
+const PHASE_THRESHOLDS: PhaseThresholds = {
   phase2: 2 / 3,
   phase3: 1 / 3,
 };

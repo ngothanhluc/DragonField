@@ -132,7 +132,7 @@ export interface MenuBackdropHost {
  * `TILE_SIZE_PX * worldScale` UI px (the world camera is scaled to whole texels while the UI band
  * keeps design size), so the narrow column covers slightly more tiles when `worldScale < 1`.
  */
-export function menuBackdropKeepOut(
+function menuBackdropKeepOut(
   worldScale: number,
   panelWidthPx: number = MENU_COLUMN_WIDTH,
 ): TileRect {
@@ -146,7 +146,7 @@ export function menuBackdropKeepOut(
 }
 
 /** Fixed per chapter, so the menu room always looks the same (a run uses its own run seed). */
-export function menuBackdropSeed(chapter: number): number {
+function menuBackdropSeed(chapter: number): number {
   return (0x9e3779b1 ^ (chapter * 0x85ebca6b)) >>> 0;
 }
 

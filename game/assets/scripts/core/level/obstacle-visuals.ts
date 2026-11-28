@@ -34,7 +34,7 @@ const HOLE = 'resources/art/tilesets/TilesetHole.png';
 const DESERT = 'resources/art/tilesets/TilesetDesert.png';
 
 /** Pixel cell of a gid (1-based) in a sheet with `columns` columns. */
-export function tileRectFromGid(columns: number, gid: number): TileRect {
+function tileRectFromGid(columns: number, gid: number): TileRect {
   const index = Math.max(0, gid - 1);
   return {
     x: (index % columns) * 16,
@@ -44,7 +44,7 @@ export function tileRectFromGid(columns: number, gid: number): TileRect {
   };
 }
 
-export const BOUNDS = {
+const BOUNDS = {
   boulder: { x: 240, y: 224, width: 32, height: 32 },
   sandstoneBoulder: { x: 240, y: 160, width: 32, height: 32 },
   smallRock: { x: 256, y: 192, width: 16, height: 16 },
@@ -65,7 +65,7 @@ export const BOUNDS = {
   oasisPond: { x: 272, y: 112, width: 48, height: 48 },
 } as const satisfies Record<string, TileRect>;
 
-export const OBSTACLE_VISUALS: Readonly<
+const OBSTACLE_VISUALS: Readonly<
   Record<number, Readonly<Record<ObstacleVisualKey, ObstacleVisual>>>
 > = {
   1: {

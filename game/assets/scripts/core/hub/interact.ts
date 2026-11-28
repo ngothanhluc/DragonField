@@ -65,7 +65,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** Euclidean distance from `point` to a trigger rectangle (`0` when inside) or point anchor. */
-export function distanceToInteractable(point: Vec2, item: HubInteractable): number {
+function distanceToInteractable(point: Vec2, item: HubInteractable): number {
   if (item.rect !== null) {
     const nx = clamp(point.x, item.rect.x, item.rect.x + item.rect.width);
     const ny = clamp(point.y, item.rect.y, item.rect.y + item.rect.height);

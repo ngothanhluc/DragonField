@@ -26,8 +26,7 @@ import type { HubLocation } from './hub-tmx';
 import type { HubInteractAction } from './interact';
 
 /** The two Meta Shop columns the Shopkeeper can route the player to (GDD M21 §3). */
-export const SHOP_PANEL_IDS = ['meta-shop', 'hero-unlocks'] as const;
-export type ShopPanelId = (typeof SHOP_PANEL_IDS)[number];
+export type ShopPanelId = 'meta-shop' | 'hero-unlocks';
 
 /** One visit to the Shop Interior: the open `DialogBox` and/or the panel it opened. */
 export interface ShopVisitState {

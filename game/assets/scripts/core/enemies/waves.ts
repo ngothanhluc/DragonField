@@ -9,7 +9,7 @@ import type { LevelData } from '../level/level-data';
 import { maxHealthFor, type EnemyState } from './behaviours';
 
 /** Deterministic id of one enemy inside a wave. */
-export function enemyId(room: number, waveIndex: number, enemyIndex: number): string {
+function enemyId(room: number, waveIndex: number, enemyIndex: number): string {
   return `r${room}-w${waveIndex}-e${enemyIndex}`;
 }
 

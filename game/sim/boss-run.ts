@@ -98,7 +98,7 @@ import { computeDerivedStats, type DerivedStats } from '../assets/scripts/core/s
 export const BOSS_RUN_STEP_MS = 16;
 
 /** 3 minutes — far longer than a real boss fight, only to catch hangs. */
-export const BOSS_RUN_DEFAULT_MAX_DURATION_MS = 180_000;
+const BOSS_RUN_DEFAULT_MAX_DURATION_MS = 180_000;
 
 /** Id of the boss as auto-aim sees it; summoned enemies use their own ids from `summon.ts`. */
 export const BOSS_TARGET_ID = 'boss';
@@ -125,11 +125,11 @@ const PLAYER_EDGE_MARGIN_TILES = 0.5;
  * Distance the player tries to keep from the boss in the default policy, tiles: inside the 2-tile
  * auto-aim range so the boss does not fall out of range while retreating and firing.
  */
-export const BOSS_COMFORT_RANGE_TILES = Math.max(1, DEFAULT_COMBAT.targetingRangeTiles - 2);
+const BOSS_COMFORT_RANGE_TILES = Math.max(1, DEFAULT_COMBAT.targetingRangeTiles - 2);
 
 /** Player stands at bottom centre; the boss at top centre (11 tiles apart). */
-export const DEFAULT_PLAYER_START: Vec2 = { x: ROOM_COLS / 2, y: ROOM_ROWS - 2 };
-export const DEFAULT_BOSS_START: Vec2 = { x: ROOM_COLS / 2, y: 5 };
+const DEFAULT_PLAYER_START: Vec2 = { x: ROOM_COLS / 2, y: ROOM_ROWS - 2 };
+const DEFAULT_BOSS_START: Vec2 = { x: ROOM_COLS / 2, y: 5 };
 
 /**
  * Boss **hitbox** radius from `BossDef.hitboxRadiusTiles` (single source,
@@ -296,7 +296,7 @@ export const holdPosition: BossRunPolicy = () => NO_INPUT;
  * stay still when close enough. That keeps the boss inside auto-aim range even after a
  * teleport, without needing to know how to dodge — dodging is for a policy passed by the test.
  */
-export const approachBoss: BossRunPolicy = (world) => {
+const approachBoss: BossRunPolicy = (world) => {
   if (distance(world.player, world.boss) <= BOSS_COMFORT_RANGE_TILES) return NO_INPUT;
 
   const dx = world.boss.x - world.player.x;

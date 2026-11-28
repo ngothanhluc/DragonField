@@ -50,11 +50,6 @@ export function animationProblemSnapshot(): readonly string[] {
   return Array.from(animationProblems);
 }
 
-/** Clear the problem log — debug/test use only. */
-export function clearAnimationProblems(): void {
-  animationProblems.length = 0;
-}
-
 
 let manifestPromise: Promise<AnimationManifest> | null = null;
 

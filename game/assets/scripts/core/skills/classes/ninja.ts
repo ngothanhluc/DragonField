@@ -26,11 +26,11 @@ import type { SkillDef } from '../pool';
 
 const T = CLASS_SKILLS_TUNING.ninja;
 
-export const NINJA_SHADOW_CLONE_ID = 'ninja-shadow-clone';
-export const NINJA_VENOM_SHURIKEN_ID = 'ninja-venom-shuriken';
-export const NINJA_KUNAI_BURST_ID = 'ninja-kunai-burst';
-export const NINJA_SMOKE_BOMB_ID = 'ninja-smoke-bomb';
-export const NINJA_EVOLUTION_ID = 'ninja-phantom-assassin';
+const NINJA_SHADOW_CLONE_ID = 'ninja-shadow-clone';
+const NINJA_VENOM_SHURIKEN_ID = 'ninja-venom-shuriken';
+const NINJA_KUNAI_BURST_ID = 'ninja-kunai-burst';
+const NINJA_SMOKE_BOMB_ID = 'ninja-smoke-bomb';
+const NINJA_EVOLUTION_ID = 'ninja-phantom-assassin';
 
 export const NINJA_SKILLS: readonly SkillDef[] = [
   {

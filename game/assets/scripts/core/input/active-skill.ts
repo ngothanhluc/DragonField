@@ -315,8 +315,6 @@ export function createActiveSkillState(
   };
 }
 
-export const initialActiveSkillState = createActiveSkillState;
-
 /** True when the Signature Active skill is off cooldown and ready to fire. */
 export function isActiveSkillReady(state: ActiveSkillState): boolean {
   return state.cooldownRemainingMs <= 0;
@@ -349,8 +347,6 @@ export function tryActivateSkill(
     },
   };
 }
-
-export const tryTriggerActiveSkill = tryActivateSkill;
 
 /**
  * Advance base time recharge by `dtMs` of simulation time.

@@ -6,9 +6,7 @@ import {
   telegraphProgress,
 } from '../../assets/scripts/core/combat/telegraph';
 import {
-  CASTER_MAX_RANGE_TILES,
-  TANK_CHARGE_DURATION_MS,
-  attackReleased,
+  attackReleasedForRole,
   contactDamageFor,
   decideAction,
   maxHealthFor,
@@ -125,7 +123,7 @@ describe('enemy behaviours — caster', () => {
     const before = distance(state.position, player);
     const after = distance(action.target, player);
     expect(after).toBeGreaterThan(before);
-    expect(after).toBeCloseTo(CASTER_MAX_RANGE_TILES);
+    expect(after).toBeCloseTo(ENEMY_TUNING.roles.caster.preferredRangeMaxTiles);
   });
 
   it('steps in when the player is farther than 6 tiles', () => {
@@ -138,7 +136,9 @@ describe('enemy behaviours — caster', () => {
     if (action.kind !== 'walk') return;
 
     expect(distance(action.target, player)).toBeLessThan(distance(state.position, player));
-    expect(distance(action.target, player)).toBeCloseTo(CASTER_MAX_RANGE_TILES);
+    expect(distance(action.target, player)).toBeCloseTo(
+      ENEMY_TUNING.roles.caster.preferredRangeMaxTiles,
+    );
   });
 
   it('telegraphs before firing, and an attack in telegraph runs to completion', () => {
@@ -170,7 +170,7 @@ describe('enemy behaviours — caster', () => {
       level,
     });
     expect(fired).toEqual({ kind: 'idle' });
-    expect(attackReleased(telegraph, fired)).toBe('shot');
+    expect(attackReleasedForRole('caster', telegraph, fired)).toBe('shot');
   });
 
   it('does not fire again right after the previous shot — waits for the cooldown', () => {
@@ -241,8 +241,10 @@ describe('enemy behaviours — tank', () => {
     if (charge.kind !== 'charge') return;
 
     expect(charge.direction).toEqual({ x: 0, y: -1 });
-    expect(charge.untilMs).toBe(start + TELEGRAPH_MS.tank + TANK_CHARGE_DURATION_MS);
-    expect(attackReleased(telegraph, charge)).toBe('charge');
+    expect(charge.untilMs).toBe(
+      start + TELEGRAPH_MS.tank + ENEMY_TUNING.roles.tank.chargeDurationMs,
+    );
+    expect(attackReleasedForRole('tank', telegraph, charge)).toBe('charge');
 
     // Player dodges sideways: the charge direction was locked and does not follow.
     const charging: EnemyState = { ...telegraphing, action: charge };

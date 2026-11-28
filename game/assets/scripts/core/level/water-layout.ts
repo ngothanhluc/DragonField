@@ -10,8 +10,7 @@
  */
 import { ROOM_COLS, ROOM_ROWS } from './level-data';
 
-export const WATER_KINDS = ['river', 'waterfall'] as const;
-export type WaterKind = (typeof WATER_KINDS)[number];
+export type WaterKind = 'river' | 'waterfall';
 
 /**
  * Largest room a water area may address. A normal room is 2×2 screens since #66; the bound stays

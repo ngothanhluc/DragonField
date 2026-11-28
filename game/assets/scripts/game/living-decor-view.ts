@@ -71,7 +71,7 @@ function feetOf(at: Vec2, rows: number): Vec2 {
 }
 
 @ccclass('LivingDecor')
-export class LivingDecor extends Component {
+class LivingDecor extends Component {
   private readonly animals: AnimalView[] = [];
   private readonly props: AnimatedSprite[] = [];
   private rng = new SeededRng(1);

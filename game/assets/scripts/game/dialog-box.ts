@@ -39,7 +39,6 @@ type SpriteFrame = InstanceType<typeof CocosSpriteFrame>;
 type UITransform = InstanceType<typeof CocosUITransform>;
 
 /** Design-resolution canvas (same as `hub-village.ts`). */
-const DESIGN_WIDTH = 512;
 const DESIGN_HEIGHT = 288;
 
 const PANEL_WIDTH = 480;
@@ -381,13 +380,3 @@ export class DialogBox {
     }
   };
 }
-
-/** Design size of the UI canvas this box assumes (`exported for tests/layout checks`). */
-export const DIALOG_BOX_DESIGN = {
-  width: DESIGN_WIDTH,
-  height: DESIGN_HEIGHT,
-  panelWidth: PANEL_WIDTH,
-  panelHeight: PANEL_HEIGHT,
-  textWidth: TEXT_WIDTH,
-  maxChoiceRows: MAX_CHOICE_ROWS,
-} as const;

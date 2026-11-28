@@ -255,7 +255,7 @@ const RICOCHET_TINT = new CocosColor(255, 245, 170, 255);
 const SPAWN_TELEGRAPH_TINT = new CocosColor(255, 150, 120, 255);
 
 /** Boss id in collision/auto-aim — matches `boss-run.ts` so debug can read it. */
-export const BOSS_TARGET_ID = 'boss';
+const BOSS_TARGET_ID = 'boss';
 /**
  * The budget is "a full wave + >= 40 bullets" (ADR-017). Keep 44 so that after a few bullets hit
  * the player/obstacles within the frame, the measured number is still **>= 40**.

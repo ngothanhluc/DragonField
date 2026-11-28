@@ -17,16 +17,16 @@ import type { SeededRng } from '../rng';
 import type { BossState } from './patterns';
 
 /** Radius of the summon ring around the boss, tiles. */
-export const SUMMON_RING_RADIUS_TILES = 4;
+const SUMMON_RING_RADIUS_TILES = 4;
 
 /** Cells on the ring — 8 directions, enough that 2 enemies never have to overlap. */
-export const SUMMON_RING_SLOTS = 8;
+const SUMMON_RING_SLOTS = 8;
 
 /** Minimum distance between a summoned enemy and the boss, and between summoned enemies, tiles. */
 export const SUMMON_MIN_SEPARATION_TILES = 1.5;
 
 /** Keep 1 tile off the wall, same convention as the boss (`BOSS_EDGE_MARGIN_TILES`). */
-export const SUMMON_EDGE_MARGIN_TILES = 1;
+const SUMMON_EDGE_MARGIN_TILES = 1;
 
 const MIN_X = SUMMON_EDGE_MARGIN_TILES;
 const MAX_X = ROOM_COLS - SUMMON_EDGE_MARGIN_TILES;
