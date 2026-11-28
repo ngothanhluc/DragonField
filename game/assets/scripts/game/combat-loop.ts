@@ -71,6 +71,8 @@ import type { Targetable } from '../core/combat/targeting';
 import { DEFAULT_COMBAT } from '../core/config';
 import type { EnemyState } from '../core/enemies/behaviours';
 import { ROOM_EDGE_MARGIN_TILES, maxHealthFor } from '../core/enemies/behaviours';
+import { ENEMY_TUNING } from '../core/enemies/tuning';
+import { planStressTopUp } from '../core/perf/stress-plan';
 import {
   bomberBlastSpec,
   isInsideBomberBlast,
@@ -253,21 +255,15 @@ const RICOCHET_TINT = new CocosColor(255, 245, 170, 255);
 /** Spawn telegraph (#41): warm red, so "an enemy is arriving here" never reads as an attack tell. */
 const SPAWN_TELEGRAPH_TINT = new CocosColor(255, 150, 120, 255);
 
-/** Number of enemies and enemy bullets `stress()` keeps alive. */
-export const STRESS_ENEMY_COUNT = 24;
 /** Boss id in collision/auto-aim — matches `boss-run.ts` so debug can read it. */
 export const BOSS_TARGET_ID = 'boss';
 /**
- * The milestone target is "24 enemies + 40 bullets" (M9 alive cap). Keep 44 so that after a few bullets hit
+ * The budget is "a full wave + >= 40 bullets" (ADR-017). Keep 44 so that after a few bullets hit
  * the player/obstacles within the frame, the measured number is still **>= 40**.
  */
 export const STRESS_ENEMY_BULLETS = 44;
-/** Fake HP for stress enemies so they do not die while fps is measured. */
-const STRESS_ENEMY_HEALTH = 999_999;
 const STRESS_BULLET_SPEED = 3;
 const STRESS_BULLET_TTL_MS = 6000;
-/** Spawn ring radius for stress (around the player), tiles — the inner of three rings. */
-const STRESS_RING_RADIUS = 4;
 
 export interface CombatLoopOptions {
   readonly player: PlayerController;
@@ -2889,8 +2885,10 @@ export class CombatLoop {
   }
 
   /**
-   * Debug: 24 enemies (the M9 alive cap) with unlimited HP + keep >= 40 enemy bullets on screen.
-   * The player still counts as hit but `godMode` blocks damage, so fps is measured under the worst
+   * Debug: the tuning alive cap of real enemies + keep >= 40 enemy bullets on screen. Enemies
+   * use their normal chapter health, so auto-fire kills them and the wave keeps recycling
+   * (XP orbs, coins, splitter → splitlings all run through the normal reward path). The player
+   * still counts as hit but `godMode` blocks damage, so performance is measured under the worst
    * case: a full wave, its bullets, Effects Full and a moving camera.
    */
   startStress(): void {
@@ -2901,6 +2899,11 @@ export class CombatLoop {
 
   stopStress(): void {
     this.stress = false;
+  }
+
+  /** Is the debug stress wave running? Bootstrap keeps the level-up modal out of the loop. */
+  get isStressActive(): boolean {
+    return this.stress;
   }
 
   /**
@@ -3014,34 +3017,37 @@ export class CombatLoop {
   private topUpStress(): void {
     const player = this.player;
 
-    // Keep `STRESS_ENEMY_COUNT` (24, the M9 alive cap) enemies, each with unlimited HP so
-    // auto-fire cannot kill them mid-measurement. Called at both the start and the end of a
-    // frame: a wave enemy that dies mid-frame is replaced immediately, so the count between
-    // frames is always the cap.
-    let alive = this.aliveCount;
-    while (alive < STRESS_ENEMY_COUNT) {
-      const role = STRESS_ROLES[this.stressIndex % STRESS_ROLES.length] ?? 'chaser';
-      this.stressIndex += 1;
-      const angle = (this.stressIndex / STRESS_ENEMY_COUNT) * Math.PI * 2;
-      // Three rings (4/6/8 tiles): 24 bodies in one ring would stack on each other, and the rings
-      // stay mostly inside the 32×18 view, so the measurement is "24 enemies actually drawn".
-      const ring = STRESS_RING_RADIUS + (this.stressIndex % 3) * 2;
+    // Keep the wave at the tuning alive cap. Called at both the start and the end of a frame: an
+    // enemy that dies mid-frame is replaced immediately, so the count between frames is the cap.
+    const plan = planStressTopUp({
+      alive: this.aliveCount,
+      nextIndex: this.stressIndex,
+      center: player.position,
+      roomCols: this.level.size.cols,
+      roomRows: this.level.size.rows,
+      chapter: this.level.chapter,
+    });
+    this.stressIndex = plan.nextIndex;
+    for (const spawn of plan.spawns) {
+      // Same shape as a scheduled spawn (`enemyStateFromSpawn`): idle until its attack cooldown
+      // grace runs out, so a fresh body does not fire on the frame it appears.
+      const cooldownMs = ENEMY_TUNING.roles[spawn.role].attackCooldownMs;
+      const graceMs = Math.min(
+        cooldownMs,
+        ENEMY_TUNING.roles[spawn.role].telegraphMs,
+      );
       const state: EnemyState = {
         id: `stress-${this.debugSeq}`,
-        role,
-        elite: this.stressIndex % 4 === 0,
-        position: {
-          x: clamp(player.position.x + Math.cos(angle) * ring, 1, this.level.size.cols - 1),
-          y: clamp(player.position.y + Math.sin(angle) * ring, 1, this.level.size.rows - 1),
-        },
-        health: STRESS_ENEMY_HEALTH,
-        maxHealth: STRESS_ENEMY_HEALTH,
+        role: spawn.role,
+        elite: spawn.elite,
+        position: { x: spawn.at.x, y: spawn.at.y },
+        health: spawn.maxHealth,
+        maxHealth: spawn.maxHealth,
         action: { kind: 'idle' },
-        actionStartedMs: 0,
+        actionStartedMs: this.nowMs - (cooldownMs - graceMs),
       };
       this.debugSeq += 1;
       this.addEnemy(state);
-      alive += 1;
     }
 
     // Keep >= 40 enemy bullets: fire from an outer ring at the player, long TTL so the screen stays full.
@@ -3081,8 +3087,6 @@ export class CombatLoop {
     };
   }
 }
-
-const STRESS_ROLES: readonly EnemyRole[] = ['chaser', 'caster', 'tank'];
 
 function isInsideRoom(level: LevelData, point: Vec2): boolean {
   return point.x >= 0 && point.x <= level.size.cols && point.y >= 0 && point.y <= level.size.rows;

@@ -30,6 +30,7 @@ import {
   Layers,
   Node as CocosNode,
   RenderRoot2D,
+  director,
   ResolutionPolicy,
   TiledMapAsset as CocosTiledMapAsset,
   resources,
@@ -181,7 +182,7 @@ import { preloadSheets } from './assets/texture-cache';
 import { createBanner } from './banner-ui';
 import { BossPhaseBanner, spawnBossForRoom } from './boss-flow';
 import { BulletView, resolveClassProjectileLook } from './bullet-view';
-import { CombatLoop, PLAYER_RADIUS_TILES, STRESS_ENEMY_BULLETS, STRESS_ENEMY_COUNT } from './combat-loop';
+import { CombatLoop, PLAYER_RADIUS_TILES, STRESS_ENEMY_BULLETS } from './combat-loop';
 import { CoverView } from './cover-view';
 import type { CoverBody } from './cover-view';
 import { DepthView } from './depth-view';
@@ -193,6 +194,7 @@ import {
   type DebugAttachmentStateSnapshot,
   type DebugCharacterStatsSnapshot,
   type DebugDoorSnapshot,
+  type DebugFpsSnapshot,
   type DebugHubLifeSnapshot,
   type DebugHubShopSnapshot,
   type DebugHubSnapshot,
@@ -223,7 +225,8 @@ import {
 } from './pickup-view';
 import { enemyProjectileKey } from '../core/vfx/weapon-vfx';
 import { FeelView } from './feel-view';
-import { FpsMeter } from './fps-meter';
+import { FrameStats } from '../core/perf/frame-stats';
+import { stressSkillIds } from '../core/perf/stress-plan';
 import { formatRunRoomLabel, Hud, HEART_SHEET, MAX_EDGE_ARROWS } from './hud';
 import type { DoorArrowOffset } from './hud';
 import { syncCombatHud } from './hud-sync';
@@ -649,8 +652,8 @@ export class Bootstrap extends Component {
   /** #63: drawn doors + their reward, and the door-arrow offsets built from them. */
   private readonly doorArrowSource: DoorArrowSource[] = [];
   private readonly doorArrowOffsets: DoorArrowOffset[] = [];
-  /** Real frame time of the last N frames — the debug `fps()` reads from here. */
-  private readonly fpsMeter = new FpsMeter();
+  /** Frame time + update time of the last N frames — the debug `fps()` reads from here. */
+  private readonly frameStats = new FrameStats();
   private status: BootstrapStatus = 'loading';
   /** True while `ScreenFlow`'s Pause menu holds music ducking active (coordinated with `skill-pick`). */
   private pauseMusicDucked = false;
@@ -770,14 +773,19 @@ export class Bootstrap extends Component {
     if (player === null || combat === null) return;
 
     // Measure the real frame (before the cap): `fps()` must reflect long frames too,
-    // not be prettified by `MAX_STEP_MS`.
-    this.fpsMeter.record(Math.max(deltaTime, 0) * 1000);
+    // not be prettified by `MAX_STEP_MS`. The update span covers exactly the combat step plus
+    // the depth/cover pass, the two costs that scale with a full wave.
+    const stepStart = performance.now();
     const deltaMs = rawDeltaMs;
 
     const result = combat.update(deltaMs);
     // After the combat step: the actors moved, and their tint was just rewritten — the cover
     // alpha must be the last word on the sprite colour for the frame (#36).
     this.updateDepthAndCover(rawDeltaMs);
+    this.frameStats.record(
+      Math.max(deltaTime, 0) * 1000,
+      performance.now() - stepStart,
+    );
     if (result.frozen) return;
 
     const leveledUp = this.stepXpOrbs(deltaMs, false);
@@ -1057,7 +1065,7 @@ export class Bootstrap extends Component {
 
     this.status = 'hub';
     document.addEventListener('keydown', this.onHubKey, true);
-    this.fpsMeter.clear();
+    this.frameStats.clear();
     console.log(
       `[YokaiField] Village Hub: ${villageMap.size.cols}×${villageMap.size.rows} tiles, ` +
         `${villageMap.obstacles.length} obstacle(s), ${villageMap.triggers.length} trigger(s), ` +
@@ -1440,7 +1448,7 @@ export class Bootstrap extends Component {
     const player = this.player;
     if (hub === null || player === null) return;
 
-    this.fpsMeter.record(deltaMs);
+    this.frameStats.record(deltaMs);
     hub.clockMs += deltaMs;
 
     const stepped = stepHubTransition(hub.state, deltaMs, hub.spawns);
@@ -3227,6 +3235,13 @@ export class Bootstrap extends Component {
     const tracker = this.xpTracker;
     if (tracker === null || tracker.pendingLevelUps <= 0) return;
 
+    // A stress run kills for minutes: a modal would freeze the loop being measured. Take the
+    // first roll of every queued level-up instead — XP orbs still spawn, fly in and level.
+    if (this.combat?.isStressActive === true) {
+      this.autoTakeStressLevelUps(tracker);
+      return;
+    }
+
     const choices = this.skills.roll();
     if (choices.length === 0) {
       console.log('[YokaiField] Skill pool exhausted — clearing queued level-up picks.');
@@ -3281,6 +3296,23 @@ export class Bootstrap extends Component {
         );
       })
       .catch((error: unknown) => this.fail(error));
+  }
+
+  /**
+   * Auto-take the first card of every queued level-up (stress only: it must never open a modal
+   * that would freeze the loop being measured). The loadout is applied through the same
+   * `debugGrantSkill` path a manual pick uses.
+   */
+  private autoTakeStressLevelUps(tracker: XpTracker): void {
+    while (tracker.pendingLevelUps > 0) {
+      const first = this.skills.roll()[0];
+      if (first === undefined) break;
+      this.debugGrantSkill(first.id, 1);
+      tracker.consumeLevelUp();
+    }
+    // Pool exhausted: drop the rest, or the queued picks would retry every frame.
+    while (tracker.pendingLevelUps > 0) tracker.consumeLevelUp();
+    this.syncHud();
   }
 
   /**
@@ -4292,7 +4324,7 @@ export class Bootstrap extends Component {
     this.run = null;
     this.rewards = new RunRewards();
     this.elapsedBaseMs = 0;
-    this.fpsMeter.clear();
+    this.frameStats.clear();
   }
 
   // -------------------------------------------------------------------------
@@ -4329,7 +4361,7 @@ export class Bootstrap extends Component {
       killAll: () => this.killAllEnemies(),
       spawn: (role, elite, at) => this.debugSpawn(role as EnemyRole, elite, at),
       stress: () => this.debugStress(),
-      fps: () => this.fpsMeter.info(),
+      fps: () => this.debugFps(),
       godMode: (on) => {
         this.combat?.setGodMode(on);
         return this.combat?.isGodMode ?? false;
@@ -4862,18 +4894,53 @@ export class Bootstrap extends Component {
     return id;
   }
 
-  /** M3 stress test: 8 enemies + >= 40 bullets, invincible player, measure fps with `fps()`. */
+  /**
+   * Real-wave stress: the tuning alive cap of enemies with their normal chapter health, so
+   * auto-fire kills and respawns them (XP orbs, coins, splitter → splitlings), plus >= 40 enemy
+   * bullets and the active class's four skills. `godMode` keeps the player alive. The frame
+   * window restarts here, so `fps()` summarizes only the stress run.
+   */
   private debugStress(): boolean {
     const combat = this.combat;
     if (combat === null || this.status !== 'playing') {
       console.warn(`[YokaiField] debug stress skipped: not in a room (status ${this.status})`);
       return false;
     }
+    this.frameStats.clear();
+    this.grantStressSkills();
     combat.startStress();
     console.log(
-      `[YokaiField] debug stress: ${STRESS_ENEMY_COUNT} enemies + ${STRESS_ENEMY_BULLETS} bullets (M9 alive cap), godMode on.`,
+      `[YokaiField] debug stress: ${combat.aliveCount} enemies (tuning alive cap) + ` +
+        `${STRESS_ENEMY_BULLETS} bullets, real HP, class skills, godMode on.`,
     );
     return true;
+  }
+
+  /** Grant the active class's four skills once per run so the stress wave exercises them. */
+  private grantStressSkills(): void {
+    const character = this.runCharacter ?? this.screens.selectedCharacter();
+    const owned = this.skills.snapshot();
+    for (const id of stressSkillIds(character.id)) {
+      if (!owned.has(id)) this.debugGrantSkill(id, 1);
+    }
+  }
+
+  /** `fps()`: the frame window plus the draw calls of the last rendered frame. */
+  private debugFps(): DebugFpsSnapshot {
+    const summary = this.frameStats.summary();
+    return {
+      samples: summary.samples,
+      fps: summary.fps,
+      frameMs: summary.frameMs,
+      p50Ms: summary.p50Ms,
+      p95Ms: summary.p95Ms,
+      maxMs: summary.maxMs,
+      spikes: summary.spikes,
+      updateMs: summary.updateMs,
+      updateP95Ms: summary.updateP95Ms,
+      updateMaxMs: summary.updateMaxMs,
+      drawCalls: director.root?.device.numDrawCalls ?? 0,
+    };
   }
 
   /**
