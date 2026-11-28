@@ -2,7 +2,7 @@
  * Mid-combat level-up resume safety wave (M12, ADR-021).
  *
  * Closing the level-up skill pick modal emits a radial knockback wave that pushes nearby enemies
- * away from the player and grants a 0.6 s (`LEVEL_UP_RESUME_IFRAME_MS`) invulnerability window.
+ * away from the player and grants a 0.6 s (`levelUpResumeIframeMs`) invulnerability window.
  * Enemy bullets are intentionally untouched to preserve bullet-hell dodging tension.
  *
  * Pure logic — zero `cc` imports, zero mutation of inputs; produces `KnockbackState` values that
@@ -21,9 +21,6 @@ export interface LevelUpKnockbackHit {
   readonly id: string;
   readonly knockback: KnockbackState;
 }
-
-/** Resume i-frame duration after closing the level-up modal, ms (ADR-021: 600 ms from tuning.json). */
-export const LEVEL_UP_RESUME_IFRAME_MS: number = XP_TUNING.levelUpWave.resumeInvulnerabilityMs;
 
 /** Read resume i-frame duration from an injectable tuning block (for tests/overrides). */
 export function levelUpResumeIframeMs(

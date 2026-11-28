@@ -17,7 +17,7 @@ import {
   classSkillsFor,
   dispatchClassSkillEvent,
   findClassEvolution,
-  findClassSkill,
+  findClassSkillOrEvolution,
   hasAnyClassSkill,
 } from '../../assets/scripts/core/skills/class-skills';
 
@@ -33,7 +33,7 @@ describe('class skill aggregator (M20, ADR-027)', () => {
       for (const skill of skills) {
         expect(skill.characterId).toBe(characterId);
         expect(skill.tags).toEqual([]);
-        expect(findClassSkill(skill.id)).toBe(skill);
+        expect(findClassSkillOrEvolution(skill.id)).toBe(skill);
       }
       const evolution = classEvolutionFor(characterId);
       expect(evolution.characterId).toBe(characterId);

@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
 import {
-  ATTACK_COOLDOWN_MS,
-  CASTER_MAX_RANGE_TILES,
-  CASTER_MIN_RANGE_TILES,
   CHASER_CONTACT_RANGE_TILES,
-  TANK_CHARGE_DURATION_MS,
-  TANK_CHARGE_RANGE_TILES,
   contactDamageFor,
   decideAction,
   maxHealthFor,
@@ -152,18 +147,10 @@ describe('tuning — config/tuning.json is the single source', () => {
       expect(contactDamageFor(role, true)).toBe(
         Math.round(numberAt(raw, 'contactDamage') * ENEMY_TUNING.eliteDamageMultiplier),
       );
-      expect(ATTACK_COOLDOWN_MS[role]).toBe(numberAt(raw, 'attackCooldownMs'));
+      expect(ENEMY_TUNING.roles[role].attackCooldownMs).toBe(numberAt(raw, 'attackCooldownMs'));
     }
 
-    const chaser = ENEMY_TUNING.roles.chaser;
-    const caster = ENEMY_TUNING.roles.caster;
-    const tank = ENEMY_TUNING.roles.tank;
-
-    expect(CHASER_CONTACT_RANGE_TILES).toBe(chaser.preferredRangeMaxTiles);
-    expect(CASTER_MIN_RANGE_TILES).toBe(caster.preferredRangeMinTiles);
-    expect(CASTER_MAX_RANGE_TILES).toBe(caster.preferredRangeMaxTiles);
-    expect(TANK_CHARGE_RANGE_TILES).toBe(tank.preferredRangeMaxTiles);
-    expect(TANK_CHARGE_DURATION_MS).toBe(tank.chargeDurationMs);
+    expect(CHASER_CONTACT_RANGE_TILES).toBe(ENEMY_TUNING.roles.chaser.preferredRangeMaxTiles);
   });
 });
 

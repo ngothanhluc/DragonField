@@ -21,16 +21,12 @@
  */
 import { getLocale, t, type Locale } from '../i18n';
 import type { Vec2 } from '../math/vec2';
-import { letterboxRect, worldToUiScale } from './letterbox';
 
 export const HUD_DESIGN_WIDTH = 512;
 export const HUD_DESIGN_HEIGHT = 288;
 
 /** Outer safe margin inside the 512×288 room frame, design px. */
 export const HUD_EDGE_MARGIN_PX = 6;
-/** Minimum gap required between any two simultaneously active or reserved HUD regions, design px. */
-export const HUD_MIN_SEPARATION_PX = 4;
-
 /** Backing plate inner padding and 9-slice border insets (`nine_path_panel_interior.png`, 16×16). */
 export const HUD_PLATE_PAD_X_PX = 6;
 export const HUD_PLATE_PAD_Y_PX = 5;
@@ -50,35 +46,29 @@ export const HUD_BOSS_TITLE_LINE_HEIGHT = 12;
 const GLYPH_WIDTH_ESTIMATE = 0.65;
 
 /** M17/M19 unified top-left plate: 28×28 hero portrait frame + HP bar + XP bar + Gold counter. */
-export const HUD_TOP_LEFT_PAD_X_PX = 5;
-export const HUD_TOP_LEFT_PAD_Y_PX = 4;
+const HUD_TOP_LEFT_PAD_X_PX = 5;
+const HUD_TOP_LEFT_PAD_Y_PX = 4;
 export const HUD_PORTRAIT_SIZE_PX = 28;
-export const HUD_PORTRAIT_INNER_INSET_PX = 1;
+const HUD_PORTRAIT_INNER_INSET_PX = 1;
 export const HUD_PORTRAIT_SPRITE_SIZE_PX = HUD_PORTRAIT_SIZE_PX - HUD_PORTRAIT_INNER_INSET_PX * 2;
-export const HUD_PORTRAIT_GAP_PX = 5;
-export const HUD_HP_BAR_WIDTH_PX = 103;
-export const HUD_HP_BAR_HEIGHT_PX = 13;
-export const HUD_HP_BAR_INSET_PX = 1;
+const HUD_PORTRAIT_GAP_PX = 5;
+const HUD_HP_BAR_WIDTH_PX = 103;
+const HUD_HP_BAR_HEIGHT_PX = 13;
+const HUD_HP_BAR_INSET_PX = 1;
 export const HUD_HP_FONT_SIZE = 9;
 export const HUD_HP_LINE_HEIGHT = 10;
-export const HUD_HP_XP_GAP_PX = 3;
+const HUD_HP_XP_GAP_PX = 3;
 /** Delayed white damage-drain trail duration on HP loss (ms, ease-out). */
 export const HUD_HP_TRAIL_DURATION_MS = 350;
 /** Gold highlight flash duration on XP level-up (ms). */
 export const HUD_XP_LEVEL_UP_FLASH_MS = 350;
-
-/** Legacy heart-size exports retained only for asset/reference compatibility. */
-export const HUD_HEART_SIZE_PX = 16;
-export const HUD_HEART_STEP_PX = 17;
-export const HUD_HEART_ROW_STEP_PX = 17;
-export const HUD_MAX_HEARTS_PER_ROW = 7;
 
 /** Icons in the top-left and top-right HUD plates, all rendered at integer texel multiples. */
 export const HUD_GOLD_ICON_SOURCE_PX = 7;
 export const HUD_GOLD_ICON_SIZE_PX = 14; // 7×7 GoldCoin.png × 2
 export const HUD_ROOM_ICON_SIZE_PX = 13; // 13×13 Arrow.png × 1
 export const HUD_ENEMY_ICON_SIZE_PX = 16; // 16×16 skull cell × 1
-export const HUD_TOP_RIGHT_ICON_COL_PX = 16;
+const HUD_TOP_RIGHT_ICON_COL_PX = 16;
 export const HUD_ICON_TEXT_GAP_PX = 4;
 const ROW_GAP_PX = 3;
 
@@ -89,9 +79,9 @@ const TOP_RIGHT_MIN_CHARS = 10;
 /** Top-centre Boss bar & post-clear Door hint dimensions. */
 export const HUD_BOSS_BAR_WIDTH_PX = 180;
 export const HUD_BOSS_BAR_HEIGHT_PX = 8;
-export const HUD_BOSS_PLATE_HEIGHT_PX = 30;
-export const HUD_DOOR_HINT_WIDTH_PX = 120;
-export const HUD_DOOR_HINT_HEIGHT_PX = 22;
+const HUD_BOSS_PLATE_HEIGHT_PX = 30;
+const HUD_DOOR_HINT_WIDTH_PX = 120;
+const HUD_DOOR_HINT_HEIGHT_PX = 22;
 
 /**
  * Bottom-right owned skill grid (M12: up to 20 distinct skills = 10 columns × 2 rows of 24×24 icons
@@ -101,24 +91,22 @@ export const HUD_SKILL_MAX_COLS = 10;
 export const HUD_SKILL_MAX_ROWS = 2;
 export const HUD_SKILL_SLOTS = HUD_SKILL_MAX_COLS * HUD_SKILL_MAX_ROWS;
 export const HUD_SKILL_ICON_PX = 24;
-export const HUD_SKILL_SLOT_STEP_PX = 28;
-export const HUD_SKILL_ROW_STEP_PX = 28;
-export const HUD_SKILL_STRIP_PAD_X_PX = 4;
-export const HUD_SKILL_STRIP_PAD_Y_PX = 3;
-export const HUD_SKILL_STRIP_HEIGHT_PX = 32;
-export const HUD_SKILL_STRIP_MAX_HEIGHT_PX = 60;
+const HUD_SKILL_SLOT_STEP_PX = 28;
+const HUD_SKILL_ROW_STEP_PX = 28;
+const HUD_SKILL_STRIP_PAD_X_PX = 4;
+const HUD_SKILL_STRIP_PAD_Y_PX = 3;
 
 /** M17 top-left XP bar + `LV X` / `Cấp X` badge directly underneath the HP bar. */
-export const HUD_M12_XP_BAR_WIDTH_PX = HUD_HP_BAR_WIDTH_PX;
-export const HUD_M12_XP_BAR_HEIGHT_PX = 12;
-export const HUD_XP_PLATE_PAD_X_PX = 0;
-export const HUD_XP_BADGE_WIDTH_PX = 36;
-export const HUD_XP_BADGE_HEIGHT_PX = 12;
+const HUD_M12_XP_BAR_WIDTH_PX = HUD_HP_BAR_WIDTH_PX;
+const HUD_M12_XP_BAR_HEIGHT_PX = 12;
+const HUD_XP_PLATE_PAD_X_PX = 0;
+const HUD_XP_BADGE_WIDTH_PX = 36;
+const HUD_XP_BADGE_HEIGHT_PX = 12;
 export const HUD_XP_BADGE_GAP_PX = 3;
-export const HUD_XP_BAR_WIDTH_PX =
+const HUD_XP_BAR_WIDTH_PX =
   HUD_HP_BAR_WIDTH_PX - HUD_XP_BADGE_WIDTH_PX - HUD_XP_BADGE_GAP_PX; // 64 px
-export const HUD_XP_BAR_HEIGHT_PX = 10;
-export const HUD_XP_BAR_INSET_PX = 1;
+const HUD_XP_BAR_HEIGHT_PX = 10;
+const HUD_XP_BAR_INSET_PX = 1;
 export const HUD_XP_LEVEL_FONT_SIZE = 8;
 export const HUD_XP_LEVEL_LINE_HEIGHT = 9;
 export const HUD_XP_PROGRESS_FONT_SIZE = 8;
@@ -129,18 +117,18 @@ export const HUD_XP_PROGRESS_LINE_HEIGHT = 9;
  * M17 polish: +2 px vertical padding on each action bar so Vietnamese diacritics (`SẴN`) never
  * touch the top edge of the bar frame.
  */
-export const HUD_M13_DASH_ACTIVE_WIDTH_PX = 112;
-export const HUD_M13_DASH_ACTIVE_HEIGHT_PX = 36;
-export const HUD_ACTION_PLATE_PAD_X_PX = 5;
-export const HUD_ACTION_PLATE_PAD_Y_PX = 4;
-export const HUD_ACTION_ROW_HEIGHT_PX = 13;
+const HUD_M13_DASH_ACTIVE_WIDTH_PX = 112;
+const HUD_M13_DASH_ACTIVE_HEIGHT_PX = 36;
+const HUD_ACTION_PLATE_PAD_X_PX = 5;
+const HUD_ACTION_PLATE_PAD_Y_PX = 4;
+const HUD_ACTION_ROW_HEIGHT_PX = 13;
 export const HUD_ACTION_ROW_GAP_PX = 2;
-export const HUD_ACTION_KEY_WIDTH_PX = 36;
-export const HUD_ACTION_KEY_HEIGHT_PX = 13;
+const HUD_ACTION_KEY_WIDTH_PX = 36;
+const HUD_ACTION_KEY_HEIGHT_PX = 13;
 export const HUD_ACTION_KEY_GAP_PX = 4;
-export const HUD_ACTION_BAR_WIDTH_PX = 62;
+const HUD_ACTION_BAR_WIDTH_PX = 62;
 export const HUD_ACTION_BAR_HEIGHT_PX = 12;
-export const HUD_ACTION_BAR_INSET_PX = 1;
+const HUD_ACTION_BAR_INSET_PX = 1;
 export const HUD_ACTION_KEY_FONT_SIZE = 8;
 export const HUD_ACTION_KEY_LINE_HEIGHT = 9;
 export const HUD_ACTION_STATUS_FONT_SIZE = 8;
@@ -149,8 +137,8 @@ export const HUD_DASH_KEY_TEXT = 'SPACE';
 export const HUD_ACTIVE_KEY_TEXT = 'E';
 
 /** Off-screen enemy / portal arrow clamping insets inside the HUD design band. */
-export const HUD_ARROW_SIDE_INSET_PX = 14;
-export const HUD_ARROW_BOTTOM_INSET_PX = 20;
+const HUD_ARROW_SIDE_INSET_PX = 14;
+const HUD_ARROW_BOTTOM_INSET_PX = 20;
 const ARROW_CLEARANCE_BELOW_TOP_PLATE_PX = 10;
 
 /** Axis-aligned rectangle in HUD design px (origin at centre, +x right, +y up) or canvas px. */
@@ -361,7 +349,7 @@ export function formatHudEnemiesText(enemiesLeft: number, locale: Locale = getLo
 }
 
 /** Normalize a player HP value (`current` or `max`) to a non-negative integer. */
-export function normalizeHudHpValue(value: number): number {
+function normalizeHudHpValue(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
 }
 
@@ -458,12 +446,12 @@ export function advanceHudHpTrail(
 }
 
 /** Normalize a player XP level to an integer `>= 1`. */
-export function normalizeHudXpLevel(level: number): number {
+function normalizeHudXpLevel(level: number): number {
   return Number.isFinite(level) ? Math.max(1, Math.floor(level)) : 1;
 }
 
 /** Normalize an XP counter (`current` or `required`) to an integer `>= 0`. */
-export function normalizeHudXpValue(value: number): number {
+function normalizeHudXpValue(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
 }
 
@@ -500,7 +488,7 @@ export function computeHudActionReadyRatio(readyRatio: number): number {
 }
 
 /** Normalize a remaining cooldown in seconds (`0` when ready or non-finite). */
-export function normalizeHudCooldownSeconds(cooldownSec: number): number {
+function normalizeHudCooldownSeconds(cooldownSec: number): number {
   if (!Number.isFinite(cooldownSec) || cooldownSec <= 0) return 0;
   return cooldownSec;
 }
@@ -954,61 +942,6 @@ function computeSkillStripLayout(
     colCount,
     slotCenters,
   };
-}
-
-/** Scale a HUD local rect by `hudScale` into the UI Canvas's `SHOW_ALL` coordinate space. */
-export function scaleHudRectToUi(rect: HudRect, hudScale: number): HudRect {
-  const s = Number.isFinite(hudScale) && hudScale > 0 ? hudScale : 1;
-  return makeHudRect(rect.left * s, rect.bottom * s, rect.width * s, rect.height * s);
-}
-
-/**
- * Project a HUD design rect onto actual canvas pixels (`0..canvasWidth`, `0..canvasHeight`,
- * bottom-left origin) using the exact `letterboxRect` + `worldToUiScale` chain the runtime uses.
- */
-export function hudRectOnCanvas(
-  rect: HudRect,
-  canvasWidth: number,
-  canvasHeight: number,
-  designWidth = HUD_DESIGN_WIDTH,
-  designHeight = HUD_DESIGN_HEIGHT,
-): HudRect {
-  const hudScale = worldToUiScale(canvasWidth, canvasHeight, designWidth, designHeight);
-  const scaled = scaleHudRectToUi(rect, hudScale);
-  const uiBand = letterboxRect(canvasWidth, canvasHeight, designWidth, designHeight);
-
-  const bandLeftPx = uiBand.x * canvasWidth;
-  const bandBottomPx = uiBand.y * canvasHeight;
-  const pxPerDesignX = (uiBand.width * canvasWidth) / designWidth;
-  const pxPerDesignY = (uiBand.height * canvasHeight) / designHeight;
-
-  return makeHudRect(
-    bandLeftPx + (scaled.left + designWidth / 2) * pxPerDesignX,
-    bandBottomPx + (scaled.bottom + designHeight / 2) * pxPerDesignY,
-    scaled.width * pxPerDesignX,
-    scaled.height * pxPerDesignY,
-  );
-}
-
-/** True when `a` and `b` overlap (or come closer than `minGapPx` when `minGapPx > 0`). */
-export function hudRectsOverlap(a: HudRect, b: HudRect, minGapPx = 0): boolean {
-  const gap = Math.max(0, minGapPx);
-  return (
-    a.left < b.right + gap &&
-    a.right + gap > b.left &&
-    a.bottom < b.top + gap &&
-    a.top + gap > b.bottom
-  );
-}
-
-/** True when `inner` fits completely within `outer` (up to floating-point epsilon). */
-export function hudRectInside(inner: HudRect, outer: HudRect, epsilon = 1e-6): boolean {
-  return (
-    inner.left >= outer.left - epsilon &&
-    inner.right <= outer.right + epsilon &&
-    inner.bottom >= outer.bottom - epsilon &&
-    inner.top <= outer.top + epsilon
-  );
 }
 
 /** Compact XP state carried in `CombatHudSnapshot` (optional until Wave 2 wires live XP). */

@@ -19,7 +19,6 @@ import {
   initialBossState,
   isBossDefeated,
   isBossInIntro,
-  isDamagingStep,
   stepBoss,
   type BossEvent,
   type BossState,
@@ -286,6 +285,16 @@ describe('boss phase change', () => {
 });
 
 describe('telegraph', () => {
+  /** True when a step fires anything at the player (volley, spiral, trail, or a charge). */
+  const isDamagingStep = (step: BossStep): boolean =>
+    step.actions.some(
+      (action) =>
+        action.kind === 'volley' ||
+        action.kind === 'spiral' ||
+        action.kind === 'trail' ||
+        (action.kind === 'move' && action.motion.kind === 'charge'),
+    );
+
   it('every damage step sits right behind a telegraph step (pattern data)', () => {
     for (const id of BOSS_IDS) {
       for (const phase of [1, 2, 3] as const) {

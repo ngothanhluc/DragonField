@@ -481,7 +481,6 @@ export interface MenuPortraitFrameBox {
 }
 
 export const CHARACTER_SELECT_PORTRAIT_SIZE_PX = 64;
-export const CHARACTER_SELECT_PORTRAIT_FRAME_PX = 72;
 
 /** One of the 4 class tabs in the Codex left column. */
 export interface CodexTabSlot {
@@ -749,7 +748,7 @@ export function formatContinueRunDetail(run: ActiveRunSave, locale: Locale = get
 }
 
 /** Compact best-depth summary for single-line Title header when `Continue Run` is shown. */
-export function formatTitleCompactBest(best: BestProgress, locale: Locale = getLocale()): string {
+function formatTitleCompactBest(best: BestProgress, locale: Locale = getLocale()): string {
   if (best.chapter <= 0 || best.room <= 0) return t('title.bestNone', undefined, locale);
   return t('title.bestCompact', { chapter: best.chapter, room: best.room }, locale);
 }
@@ -1336,7 +1335,7 @@ export interface ResultSummaryOutput {
 }
 
 /** mm:ss, seconds rounded down. */
-export function formatDuration(durationMs: number): string {
+function formatDuration(durationMs: number): string {
   const total = Number.isFinite(durationMs) ? Math.max(0, Math.floor(durationMs / 1000)) : 0;
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
@@ -1571,7 +1570,7 @@ export function formatResultScreenSummary(
 }
 
 export const RESULT_PORTRAIT_SIZE_PX = 64;
-export const RESULT_PORTRAIT_FRAME_PX = 68;
+const RESULT_PORTRAIT_FRAME_PX = 68;
 
 export interface ResultScreenLayoutInput {
   readonly visibleWidth?: number;
@@ -1749,18 +1748,6 @@ export function formatTitleCharacterLabel(
   locale: Locale = getLocale(),
 ): string {
   return t('title.characterLabel', { name: localizeCharacterName(character.id, locale) }, locale);
-}
-
-export function formatTitleCharacterDetail(
-  character: CharacterDef,
-  availableCount: number,
-  locale: Locale = getLocale(),
-): string {
-  const subtitle = localizeCharacterField(character.id, 'subtitle', locale);
-  if (availableCount <= 1) {
-    return t('title.characterDetailSingle', { subtitle }, locale);
-  }
-  return t('title.characterDetailCycle', { subtitle }, locale);
 }
 
 export interface CharacterPrimaryActionSpec {

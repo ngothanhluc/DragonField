@@ -46,7 +46,7 @@ export const CLASS_EVOLUTIONS: readonly ClassEvolutionDef[] = [
 ];
 
 /** Exactly one class-exclusive skill list per playable character. */
-export const CLASS_SKILLS_BY_CHARACTER: Readonly<Record<CharacterId, readonly SkillDef[]>> = {
+const CLASS_SKILLS_BY_CHARACTER: Readonly<Record<CharacterId, readonly SkillDef[]>> = {
   ninja: NINJA_SKILLS,
   archer: ARCHER_SKILLS,
   mage: MAGE_SKILLS,
@@ -54,7 +54,7 @@ export const CLASS_SKILLS_BY_CHARACTER: Readonly<Record<CharacterId, readonly Sk
 };
 
 /** Exactly one Class Evolution per playable character. */
-export const CLASS_EVOLUTION_BY_CHARACTER: Readonly<
+const CLASS_EVOLUTION_BY_CHARACTER: Readonly<
   Record<CharacterId, ClassEvolutionDef>
 > = {
   ninja: NINJA_EVOLUTION,
@@ -97,11 +97,6 @@ export function classEvolutionFor(characterId: CharacterId): ClassEvolutionDef {
   return CLASS_EVOLUTION_BY_CHARACTER[characterId];
 }
 
-/** Look up a class-exclusive base skill by id; `undefined` when the id is not a class skill. */
-export function findClassSkill(id: string): SkillDef | undefined {
-  return CLASS_SKILLS_BY_ID.get(id);
-}
-
 /** Look up a Class Evolution by id; `undefined` when the id is not a Class Evolution. */
 export function findClassEvolution(id: string): ClassEvolutionDef | undefined {
   return CLASS_EVOLUTIONS_BY_ID.get(id);
@@ -110,11 +105,6 @@ export function findClassEvolution(id: string): ClassEvolutionDef | undefined {
 /** Look up either a class-exclusive skill or a Class Evolution by id. */
 export function findClassSkillOrEvolution(id: string): SkillDef | undefined {
   return CLASS_SKILLS_BY_ID.get(id) ?? CLASS_EVOLUTIONS_BY_ID.get(id);
-}
-
-/** True when `id` is one of the 4 Legendary Class Evolutions. */
-export function isClassEvolutionId(id: string): boolean {
-  return CLASS_EVOLUTIONS_BY_ID.has(id);
 }
 
 /** An owned class skill/Evolution with its clamped stack count. */

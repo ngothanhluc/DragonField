@@ -18,7 +18,7 @@ import type { AnimalTuning, DecorSpec } from './atmosphere';
 export const DECOR_SPAWN_CLEARANCE_TILES = 2;
 
 /** Largest wander leg: an animal stays close to where it was placed (does not drift across the room). */
-export const ANIMAL_WANDER_RADIUS_TILES = 2;
+const ANIMAL_WANDER_RADIUS_TILES = 2;
 
 /** Idle/wander phase length bounds, ms. */
 const IDLE_MIN_MS = 600;

@@ -16,7 +16,6 @@ import type { Rarity } from '../skills/pool';
 import { EN, type TranslationKey } from './en';
 import {
   DEFAULT_LOCALE,
-  SUPPORTED_LOCALES,
   isLocale,
   nextLocale,
   type Locale,
@@ -25,12 +24,7 @@ import {
 import { VI } from './vi';
 
 export {
-  DEFAULT_LOCALE,
-  SUPPORTED_LOCALES,
-  isLocale,
   nextLocale,
-  EN,
-  VI,
   type Locale,
   type TranslationKey,
   type TranslationParams,
@@ -41,10 +35,7 @@ const DICTIONARIES: Readonly<Record<Locale, Readonly<Record<TranslationKey, stri
   en: EN,
 };
 
-export type LocaleChangeListener = (locale: Locale) => void;
-
 let currentLocale: Locale = DEFAULT_LOCALE;
-const listeners = new Set<LocaleChangeListener>();
 
 /** Current active UI locale (`'vi'` by default). */
 export function getLocale(): Locale {
@@ -52,25 +43,14 @@ export function getLocale(): Locale {
 }
 
 /**
- * Switch the active UI locale and notify subscribed listeners (e.g. live open screens).
+ * Switch the active UI locale.
  * Non-supported inputs are ignored and the current locale is returned unchanged.
  */
 export function setLocale(locale: Locale): Locale {
   if (!isLocale(locale)) return currentLocale;
   if (locale === currentLocale) return currentLocale;
   currentLocale = locale;
-  for (const listener of Array.from(listeners)) {
-    listener(locale);
-  }
   return currentLocale;
-}
-
-/** Subscribe to active locale changes. Returns an unsubscribe callback. */
-export function onLocaleChange(listener: LocaleChangeListener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
 }
 
 /**

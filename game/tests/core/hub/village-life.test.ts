@@ -22,7 +22,8 @@ import {
   type HubMapData,
   type VillageLifeState,
 } from '../../../assets/scripts/core/hub';
-import { EN, VI } from '../../../assets/scripts/core/i18n';
+import { EN } from '../../../assets/scripts/core/i18n/en';
+import { VI } from '../../../assets/scripts/core/i18n/vi';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VILLAGE_TMX = join(HERE, '../../../assets/resources/data/levels/village/village-hub.tmx');

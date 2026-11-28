@@ -7,7 +7,7 @@
  *
  * Pure data + pure functions: no time, no RNG instance, no `cc` (the seed is the whole input).
  */
-import { BOSSES, BOSS_IDS, type BossId } from './boss-defs';
+import type { BossId } from './boss-defs';
 
 /** Bosses a chapter can end with, in a stable order. The run seed picks one. */
 export const BOSS_POOLS: Readonly<Record<number, readonly BossId[]>> = {
@@ -71,9 +71,4 @@ const BOSS_MUSIC: Readonly<Record<BossId, string>> = {
 /** Resource path (no extension, as `resources.load` wants) of the boss's own music track. */
 export function bossMusicPath(id: BossId): string {
   return BOSS_MUSIC[id];
-}
-
-/** Every boss id that belongs to a pool (preload helpers). */
-export function pooledBossIds(): readonly BossId[] {
-  return BOSS_IDS.filter((id) => BOSSES[id] !== undefined);
 }

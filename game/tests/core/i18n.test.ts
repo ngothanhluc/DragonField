@@ -5,12 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BOSS_IDS } from '../../assets/scripts/core/boss/boss-defs';
 import { CHARACTER_IDS } from '../../assets/scripts/core/characters/roster';
 import {
-  DEFAULT_LOCALE,
-  EN,
-  SUPPORTED_LOCALES,
-  VI,
   getLocale,
-  isLocale,
   localeDisplayName,
   localizeBossDisplayName,
   localizeBossName,
@@ -22,11 +17,13 @@ import {
   localizeSkillName,
   localizeUpgradeTrack,
   nextLocale,
-  onLocaleChange,
   setLocale,
   t,
   type TranslationKey,
 } from '../../assets/scripts/core/i18n';
+import { EN } from '../../assets/scripts/core/i18n/en';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isLocale } from '../../assets/scripts/core/i18n/types';
+import { VI } from '../../assets/scripts/core/i18n/vi';
 import { UPGRADE_TRACKS } from '../../assets/scripts/core/meta/upgrades';
 import { DOOR_REWARDS } from '../../assets/scripts/core/run/doors';
 import { CLASS_EVOLUTIONS, CLASS_SKILLS } from '../../assets/scripts/core/skills/class-skills';
@@ -108,21 +105,15 @@ describe('M16 core/i18n — dictionary parity, interpolation & locale switching'
     expect(t('chapter.name', {}, 'en')).toBe('Chapter {chapter}');
   });
 
-  it('switches active locale live and notifies subscribers', () => {
-    const seen: string[] = [];
-    const unsubscribe = onLocaleChange((next) => seen.push(next));
-
+  it('switches the active locale live', () => {
     expect(t('settings.title')).toBe('CÀI ĐẶT');
     setLocale('en');
     expect(getLocale()).toBe('en');
     expect(t('settings.title')).toBe('SETTINGS');
     setLocale('en'); // no-op
     setLocale('vi');
+    expect(getLocale()).toBe('vi');
     expect(t('settings.title')).toBe('CÀI ĐẶT');
-
-    unsubscribe();
-    setLocale('en');
-    expect(seen).toEqual(['en', 'vi']);
   });
 
   it('localizes all 21 base skills, 7 Evolutions, 4 characters, 8 bosses, rarities, upgrades, doors, and roles', () => {

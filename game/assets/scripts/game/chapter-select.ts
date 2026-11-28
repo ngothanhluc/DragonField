@@ -118,14 +118,6 @@ export function formatBest(best: BestProgress, locale: Locale = getLocale()): st
   return t('title.bestFull', { chapter: best.chapter, room: best.room }, locale);
 }
 
-/** Button label. When locked, say why (not unlocked or no data). */
-export function chapterCaption(button: ChapterButton, locale: Locale = getLocale()): string {
-  if (button.playable) return t('chapter.name', { chapter: button.chapter }, locale);
-  return button.hasData
-    ? t('chapter.lockedCaption', { chapter: button.chapter }, locale)
-    : t('chapter.noDataCaption', { chapter: button.chapter }, locale);
-}
-
 interface DynamicControl {
   readonly node: Node;
   setInteraction(focused: boolean, hovered: boolean, pressed: boolean): void;

@@ -198,7 +198,7 @@ export function addSlicedSpriteNode(
  * Two-line pixel wood groove divider (`AGENTS.md`: one `Graphics` node per fill colour so
  * `fill()` never repaints an earlier sub-path).
  */
-export function addPanelDivider(parent: Node, width: number, localY: number): void {
+function addPanelDivider(parent: Node, width: number, localY: number): void {
   const shadowNode = new CocosNode('divider-shadow');
   shadowNode.layer = Layers.Enum.UI_2D;
   shadowNode.parent = parent;
@@ -631,7 +631,7 @@ export interface FocusListOptions {
  * Mouse hover moves selection so mouse and keyboard share one focus, while `MOUSE_LEAVE` returns
  * from bright hover gleam to resting keyboard focus without stranding selection.
  */
-export class FocusList {
+class FocusList {
   private index = 0;
   private initialised = false;
   private readonly handles: readonly MenuButtonHandle[];

@@ -21,7 +21,6 @@ import type { DeathCause, RunUnlocksSummary } from '../../core/run/run-summary';
 import {
   PANEL_WELL_INSET_PX,
   computeResultScreenLayout,
-  formatDuration,
   formatResultScreenSummary,
   nextResultScreenFocus,
   type MenuGridDirection,
@@ -54,7 +53,7 @@ import {
 } from './menu';
 import type { TitleScreenOptions } from './title-screen';
 
-export { formatDuration, type RunResultOwnedSkills, type SkillSummaryEntry };
+export type { RunResultOwnedSkills, SkillSummaryEntry };
 
 export interface RunResultData {
   readonly chapter: number;

@@ -8,13 +8,13 @@ import { describe, expect, it } from 'vitest';
 import {
   WaveScheduler,
   aliveCapForSlot,
-  canAttackFrom,
   edgeArrowTargets,
   enemyStateFromSpawn,
   roomEnemyTotal,
 } from '../../assets/scripts/core/enemies/wave-scheduler';
+import { canAttackFrom } from '../../assets/scripts/core/view/view-rect';
 import {
-  attackReleased,
+  attackReleasedForRole,
   decideAction,
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
@@ -274,7 +274,7 @@ describe('decideAction with a view', () => {
       view,
     });
     // The telegraph is over, but a release here would put a shot on screen from outside it.
-    expect(attackReleased(caster.action, next)).toBeNull();
+    expect(attackReleasedForRole('caster', caster.action, next)).toBeNull();
     expect(next.kind).toBe('walk');
   });
 

@@ -91,7 +91,7 @@ export interface BulletSpawnArgs {
 }
 
 /** Default capacity: more than 5× the M3 target of max on-screen bullets (40). */
-export const DEFAULT_BULLET_CAPACITY = 256;
+const DEFAULT_BULLET_CAPACITY = 256;
 
 /**
  * Internal version uses a mutable `{ x, y }` so each frame allocates no new

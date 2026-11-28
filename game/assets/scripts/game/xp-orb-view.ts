@@ -26,8 +26,6 @@ import { loadPixelTexture } from './assets/texture-cache';
 import { ACTOR_SCALE, sliceFrame, tileToWorld } from './level-view';
 
 export {
-  DEFAULT_LEVEL_UP_DURATION_MS,
-  DEFAULT_LEVEL_UP_RADIUS_TILES,
   spawnLevelUpBurst,
   type FxShockwaveOptions,
   type LevelUpBurstOptions,

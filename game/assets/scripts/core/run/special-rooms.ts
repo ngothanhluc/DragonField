@@ -35,7 +35,7 @@ export type PurchaseResult =
 export type ChestReward = { readonly kind: 'skill' } | { readonly kind: 'gold'; readonly amount: number };
 
 /** Doors that lead to a special room instead of a fight (#40). */
-export const SPECIAL_DOORS = ['heal', 'shop', 'chest'] as const;
+const SPECIAL_DOORS = ['heal', 'shop', 'chest'] as const;
 export type SpecialKind = (typeof SPECIAL_DOORS)[number];
 
 /** Whether a door reward loads a special room. */

@@ -9,7 +9,7 @@
  *
  * - Starting a telegraph ⇒ new timestamp (a telegraph begins an attack cycle).
  * - **Releasing** the attack (telegraph → idle/charge) ⇒ new timestamp. A telegraph cut short
- *   by a stagger does **not** count as releasing the attack (see `attackReleased`).
+ *   by a stagger does **not** count as releasing the attack (see `attackReleasedForRole`).
  * - Every other transition (walk ↔ idle, charge → idle, → stagger, stagger → …)
  *   **keeps** the timestamp, so the cooldown keeps running through the stun.
  */

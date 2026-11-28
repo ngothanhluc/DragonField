@@ -32,7 +32,7 @@ import { VILLAGE_MUSIC_PATH, type HubLocation, type HubMapData } from './hub-tmx
 export const DEFAULT_HUB_FADE_MS = 200;
 
 /** Canonical fallback spawn coordinates when no parsed `HubMapData` override is supplied. */
-export const DEFAULT_HUB_SPAWNS = {
+const DEFAULT_HUB_SPAWNS = {
   villageSquare: { at: { x: 18, y: 13.5 }, facing: 'down' as Direction },
   villageFromShop: { at: { x: 7, y: 12.8 }, facing: 'down' as Direction },
   shopInteriorEntry: { at: { x: 8, y: 9.2 }, facing: 'up' as Direction },
@@ -193,11 +193,6 @@ export function createHubState(options: CreateHubStateOptions = {}): HubState {
     cameraMode: 'static',
     musicDucked: true,
   };
-}
-
-/** True while a scene fade is active or a run launch handoff is pending. */
-export function isHubTransitioning(state: HubState): boolean {
-  return state.transition.phase !== 'idle' || state.pendingRunLaunch !== null;
 }
 
 /** Player movement & `[E]` interaction are enabled only while no fade/run handoff is active. */

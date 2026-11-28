@@ -15,7 +15,7 @@ import type { DerivedStats, ShockOnHit } from '../skills/derived-stats';
 export const TWIN_SPREAD_RADIANS = (12 * Math.PI) / 180;
 
 /** Bounce radius to another target, tiles. Anything farther counts as no target. */
-export const RICOCHET_RANGE_TILES = 8;
+const RICOCHET_RANGE_TILES = 8;
 
 /** Maximum turn rate of a homing bullet, radians/second. Fast enough to look like "tracking". */
 export const HOMING_TURN_RATE_RADIANS_PER_SECOND = (720 * Math.PI) / 180;

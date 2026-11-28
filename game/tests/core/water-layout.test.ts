@@ -6,7 +6,6 @@ import { ROOM_COLS, ROOM_ROWS } from '../../assets/scripts/core/level/level-data
 import {
   MAX_ROOM_COLS,
   MAX_ROOM_ROWS,
-  areaContains,
   parseWaterLayout,
   waterAreasFor,
 } from '../../assets/scripts/core/level/water-layout';
@@ -54,11 +53,4 @@ describe('water-layout.json', () => {
     expect(waterAreasFor(layout, 2, 99)).toEqual([]);
   });
 
-  it('areaContains respects the boundary', () => {
-    const area = { kind: 'river' as const, x: 4, y: 5, width: 3, height: 2 };
-    expect(areaContains(area, 4, 5)).toBe(true);
-    expect(areaContains(area, 6, 6)).toBe(true);
-    expect(areaContains(area, 7, 6)).toBe(false);
-    expect(areaContains(area, 4, 7)).toBe(false);
-  });
 });

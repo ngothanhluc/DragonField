@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isInsideRoom,
   obstacleAt,
   parseLevelData,
   type ChapterData,
@@ -144,23 +143,6 @@ describe('chapter 1 (.tmx → LevelData)', () => {
         }
       }
     }
-  });
-});
-
-describe('isInsideRoom', () => {
-  it('accepts points inside the room and on the boundary', () => {
-    const room1 = room(1);
-
-    expect(isInsideRoom(room1, { x: 16, y: 9 })).toBe(true);
-    expect(isInsideRoom(room1, { x: 0, y: 0 })).toBe(true);
-    expect(isInsideRoom(room1, { x: room1.size.cols, y: room1.size.rows })).toBe(true);
-  });
-
-  it('rejects points outside the room', () => {
-    const room1 = room(1);
-
-    expect(isInsideRoom(room1, { x: -0.01, y: 9 })).toBe(false);
-    expect(isInsideRoom(room1, { x: 16, y: room1.size.rows + 0.01 })).toBe(false);
   });
 });
 

@@ -3,12 +3,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  frameColumns,
   frameRect,
-  frameRows,
   validateManifest,
   type AnimationManifest,
 } from '../../assets/scripts/core/art/manifest';
+import { frameColumns, frameRows } from '../helpers/art-frames';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const manifestFile = join(here, '../../assets/resources/data/animations.json');

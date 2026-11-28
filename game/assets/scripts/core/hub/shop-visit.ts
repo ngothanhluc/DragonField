@@ -26,8 +26,7 @@ import type { HubLocation } from './hub-tmx';
 import type { HubInteractAction } from './interact';
 
 /** The two Meta Shop columns the Shopkeeper can route the player to (GDD M21 §3). */
-export const SHOP_PANEL_IDS = ['meta-shop', 'hero-unlocks'] as const;
-export type ShopPanelId = (typeof SHOP_PANEL_IDS)[number];
+export type ShopPanelId = 'meta-shop' | 'hero-unlocks';
 
 /** One visit to the Shop Interior: the open `DialogBox` and/or the panel it opened. */
 export interface ShopVisitState {
@@ -100,12 +99,6 @@ export function selectShopChoice(
   const outcome = selectDialogChoice(state.dialog, choiceId);
   if (outcome.kind === 'choice') return withChoice(state, outcome.choice);
   return withChoice(state, 'leave');
-}
-
-/** `Back` from the Meta Shop screen: the panel closes and the player is free in the shop again. */
-export function closeShopPanel(state: ShopVisitState): ShopVisitState {
-  if (state.panel === null) return state;
-  return { ...state, panel: null };
 }
 
 /** Advance the open dialog's typewriter by `dtMs`, returning the soft blip pulses it earned. */

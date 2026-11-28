@@ -64,7 +64,7 @@ import { childrenNamed, elementText, firstChild, parseXml } from './xml';
 import type { XmlElement } from './xml';
 
 /** Object names in the object layer — see the convention table at the top of the file. */
-export const TMX_OBJECTS = {
+const TMX_OBJECTS = {
   playerStart: 'playerStart',
   spawn: 'spawn',
   obstacle: 'obstacle',

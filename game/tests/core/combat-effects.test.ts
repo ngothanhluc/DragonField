@@ -17,7 +17,8 @@ import { ShieldCharger } from '../../assets/scripts/core/combat/shield';
 import { StatusEffects } from '../../assets/scripts/core/combat/status-effects';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
 import { SeededRng } from '../../assets/scripts/core/rng';
-import { computeDerivedStats, estimateDps } from '../../assets/scripts/core/skills/derived-stats';
+import { computeDerivedStats } from '../../assets/scripts/core/skills/derived-stats';
+import { estimateDps } from '../helpers/dps-estimate';
 
 function statsOf(...entries: readonly (readonly [string, number])[]) {
   return computeDerivedStats(new Map(entries));

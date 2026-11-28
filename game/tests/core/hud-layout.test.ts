@@ -18,11 +18,9 @@ import {
   HUD_ENEMY_ICON_SIZE_PX,
   HUD_GOLD_ICON_SIZE_PX,
   HUD_GOLD_ICON_SOURCE_PX,
-  HUD_HEART_SIZE_PX,
   HUD_ICON_TEXT_GAP_PX,
   HUD_LABEL_FONT_SIZE,
   HUD_LABEL_LINE_HEIGHT,
-  HUD_MIN_SEPARATION_PX,
   HUD_PLATE_PAD_X_PX,
   HUD_PLATE_PAD_Y_PX,
   HUD_PLATE_SLICE_INSETS,
@@ -31,8 +29,6 @@ import {
   HUD_SKILL_MAX_COLS,
   HUD_SKILL_MAX_ROWS,
   HUD_SKILL_SLOTS,
-  HUD_SKILL_STRIP_HEIGHT_PX,
-  HUD_SKILL_STRIP_MAX_HEIGHT_PX,
   HUD_XP_BADGE_GAP_PX,
   HUD_XP_LEVEL_FONT_SIZE,
   HUD_XP_LEVEL_LINE_HEIGHT,
@@ -49,16 +45,22 @@ import {
   formatHudLevelText,
   formatHudRoomText,
   formatHudXpProgressText,
-  hudRectInside,
-  hudRectOnCanvas,
-  hudRectsOverlap,
   isHudActionReady,
   makeHudRect,
-  scaleHudRectToUi,
   type CombatHudSnapshot,
   type HudRect,
 } from '../../assets/scripts/core/view/hud-layout';
 import { pixelPerfectRect, worldToUiScale } from '../../assets/scripts/core/view/letterbox';
+import {
+  HUD_HEART_SIZE_PX,
+  HUD_MIN_SEPARATION_PX,
+  HUD_SKILL_STRIP_HEIGHT_PX,
+  HUD_SKILL_STRIP_MAX_HEIGHT_PX,
+  hudRectInside,
+  hudRectOnCanvas,
+  hudRectsOverlap,
+  scaleHudRectToUi,
+} from '../helpers/hud-geometry';
 import { applyCombatHudSnapshot, type CombatHudTarget } from '../../assets/scripts/game/hud-sync';
 import { readPng } from '../../scripts/lib/png';
 

@@ -53,9 +53,9 @@ import {
   createHudHpTrail,
   formatHudHpText,
   hudHpColorTier,
-  hudRectInside,
   triggerHudHpTrail,
 } from '../../assets/scripts/core/view/hud-layout';
+import { hudRectInside } from '../helpers/hud-geometry';
 import {
   PORTAL_PALETTES,
   PORTAL_PARTICLE_COUNT,

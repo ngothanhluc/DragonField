@@ -35,7 +35,7 @@ export interface CullRect {
 }
 
 /** Tiles of margin around the view: a sprite may be half off screen and still drawn. */
-export const CULL_MARGIN_TILES = 2;
+const CULL_MARGIN_TILES = 2;
 
 /**
  * Every tile chunk is at most one screen; using that half extent for all of them is correct

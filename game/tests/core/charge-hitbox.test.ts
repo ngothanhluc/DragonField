@@ -4,13 +4,10 @@ import {
   segmentHitsCircle,
 } from '../../assets/scripts/core/combat/hitbox';
 import {
-  ELITE_POUNCE_DURATION_MS,
-  ELITE_POUNCE_SPEED_TILES_PER_SECOND,
-  TANK_CHARGE_DURATION_MS,
-  TANK_CHARGE_SPEED_TILES_PER_SECOND,
   decideAction,
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
+import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { parseLevelData } from '../../assets/scripts/core/level/level-data';
 
 const level = parseLevelData({
@@ -44,7 +41,9 @@ function tankAt(y: number): EnemyState {
 
 describe('segmentHitsCircle — charge hitbox', () => {
   it('hits when the charge path crosses the player, misses when the player steps aside', () => {
-    const reach = TANK_CHARGE_SPEED_TILES_PER_SECOND * (TANK_CHARGE_DURATION_MS / 1000);
+    const reach =
+      ENEMY_TUNING.roles.tank.chargeSpeedTilesPerSecond *
+      (ENEMY_TUNING.roles.tank.chargeDurationMs / 1000);
     // The #66 dash is shorter, so put the player halfway down the real path instead of a row that
     // the old 3-tile dash reached. The invariant — a crossing path hits, a step aside misses — is
     // unchanged.
@@ -84,9 +83,11 @@ describe('segmentHitsCircle — charge hitbox', () => {
   it('a real tank charge: frame-by-frame at 16 ms catches a player on the path', () => {
     const frameMs = 16;
     const seconds = frameMs / 1000;
-    const step = TANK_CHARGE_SPEED_TILES_PER_SECOND * seconds;
+    const step = ENEMY_TUNING.roles.tank.chargeSpeedTilesPerSecond * seconds;
     // Stand the player inside the real dash reach (see the test above).
-    const reach = TANK_CHARGE_SPEED_TILES_PER_SECOND * (TANK_CHARGE_DURATION_MS / 1000);
+    const reach =
+      ENEMY_TUNING.roles.tank.chargeSpeedTilesPerSecond *
+      (ENEMY_TUNING.roles.tank.chargeDurationMs / 1000);
 
     const state = tankAt(14);
     // Standing already inside the telegraph so the first frame returns charge from core.
@@ -96,7 +97,11 @@ describe('segmentHitsCircle — charge hitbox', () => {
 
     let y = state.position.y;
     let hit = false;
-    for (let nowMs = 700; nowMs < 700 + TANK_CHARGE_DURATION_MS; nowMs += frameMs) {
+    for (
+      let nowMs = 700;
+      nowMs < 700 + ENEMY_TUNING.roles.tank.chargeDurationMs;
+      nowMs += frameMs
+    ) {
       state.position = { x: 10, y };
       const action = decideAction({ state, player, nowMs, level });
       if (action.kind !== 'charge') break;
@@ -113,7 +118,8 @@ describe('segmentHitsCircle — charge hitbox', () => {
 
   it('an elite chaser charges slower than the tank but its path is still longer than the player radius', () => {
     const distance =
-      ELITE_POUNCE_SPEED_TILES_PER_SECOND * (ELITE_POUNCE_DURATION_MS / 1000);
+      ENEMY_TUNING.elite.chaser.pounceSpeedTilesPerSecond *
+      (ENEMY_TUNING.elite.chaser.pounceDurationMs / 1000);
     expect(distance).toBeGreaterThan(PLAYER_RADIUS + ENEMY_RADIUS);
   });
 });

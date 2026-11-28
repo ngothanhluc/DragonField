@@ -32,7 +32,7 @@ type WeightedReward = Exclude<DoorReward, 'boss'>;
 export const DOOR_REWARDS: readonly WeightedReward[] = ['xp', 'gold', 'heal', 'shop', 'chest'];
 
 /** Mid-chapter special room pool offered automatically after Room 4 (M17, ADR-025). */
-export const MID_CHAPTER_SPECIAL_POOL: readonly WeightedReward[] = ['shop', 'chest'];
+const MID_CHAPTER_SPECIAL_POOL: readonly WeightedReward[] = ['shop', 'chest'];
 
 /** Seed offset of the portal draw, so it never reuses the room draw or combat streams. */
 const DOOR_SEED_SALT = 0x85ebca6b;

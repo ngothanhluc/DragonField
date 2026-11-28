@@ -47,10 +47,6 @@ export interface SettingsScreenOptions {
   readonly initialFocus?: number;
 }
 
-export function formatVolume(volume: number, locale: Locale = getLocale()): string {
-  return t('settings.volume', { percent: Math.round(volume * 100) }, locale);
-}
-
 export function formatMusicVolume(volume: number, locale: Locale = getLocale()): string {
   return t('settings.music', { percent: Math.round(volume * 100) }, locale);
 }
@@ -59,7 +55,7 @@ export function formatSfxVolume(volume: number, locale: Locale = getLocale()): s
   return t('settings.sfx', { percent: Math.round(volume * 100) }, locale);
 }
 
-export function formatFullscreen(on: boolean, locale: Locale = getLocale()): string {
+function formatFullscreen(on: boolean, locale: Locale = getLocale()): string {
   return t(
     'settings.fullscreen',
     { state: t(on ? 'common.on' : 'common.off', undefined, locale) },
@@ -68,7 +64,7 @@ export function formatFullscreen(on: boolean, locale: Locale = getLocale()): str
 }
 
 /** Shared toggle label for accessibility flags. */
-export function formatToggle(label: string, on: boolean, locale: Locale = getLocale()): string {
+function formatToggle(label: string, on: boolean, locale: Locale = getLocale()): string {
   return t(
     'settings.toggleRow',
     { label, state: t(on ? 'common.on' : 'common.off', undefined, locale) },
@@ -77,12 +73,12 @@ export function formatToggle(label: string, on: boolean, locale: Locale = getLoc
 }
 
 /** Effects mode row: Full keeps trails/auras, Reduced drops them and keeps impacts. */
-export function formatEffects(mode: 'full' | 'reduced', locale: Locale = getLocale()): string {
+function formatEffects(mode: 'full' | 'reduced', locale: Locale = getLocale()): string {
   return t(mode === 'full' ? 'settings.effectsFull' : 'settings.effectsReduced', undefined, locale);
 }
 
 /** Language row (`Ngôn ngữ   Tiếng Việt` / `Language   English`). */
-export function formatLanguage(locale: Locale = getLocale()): string {
+function formatLanguage(locale: Locale = getLocale()): string {
   return t('settings.language', { value: localeDisplayName(locale) }, locale);
 }
 

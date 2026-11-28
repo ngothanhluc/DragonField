@@ -24,24 +24,17 @@ import { childrenNamed, elementText, firstChild, parseXml, type XmlElement } fro
 import type { Vec2 } from '../math/vec2';
 
 /** Playable non-combat hub locations in M21. */
-export const HUB_LOCATIONS = ['village', 'shop-interior'] as const;
+const HUB_LOCATIONS = ['village', 'shop-interior'] as const;
 export type HubLocation = (typeof HUB_LOCATIONS)[number];
 
 /** Canonical tile dimensions per hub location (GDD M21 §2–§3, ADR-028). */
-export const HUB_MAP_DIMENSIONS: Readonly<Record<HubLocation, RoomSize>> = {
+const HUB_MAP_DIMENSIONS: Readonly<Record<HubLocation, RoomSize>> = {
   village: { cols: 36, rows: 24 },
   'shop-interior': { cols: 16, rows: 12 },
 };
 
 /** Staged cozy village music resource path (under `assets/resources/`, no extension). */
 export const VILLAGE_MUSIC_PATH = 'audio/music/village';
-
-/** Staged soft RPG dialog voice blip SFX resource paths (under `assets/resources/`, no extension). */
-export const DIALOG_BLIP_SFX_PATHS = [
-  'audio/sfx/dialog-blip',
-  'audio/sfx/dialog-blip-2',
-  'audio/sfx/dialog-blip-3',
-] as const;
 
 /** Localized i18n prompt keys surfaced above nearby hub interactables. */
 export const HUB_PROMPT_KEYS = [
@@ -54,11 +47,11 @@ export const HUB_PROMPT_KEYS = [
 export type HubPromptKey = (typeof HUB_PROMPT_KEYS)[number];
 
 /** Trigger identifiers authored in `village-hub.tmx` and `shop-interior.tmx`. */
-export const HUB_TRIGGER_IDS = ['shop-entrance', 'expedition-gate', 'shop-exit'] as const;
+const HUB_TRIGGER_IDS = ['shop-entrance', 'expedition-gate', 'shop-exit'] as const;
 export type HubTriggerId = (typeof HUB_TRIGGER_IDS)[number];
 
 /** Non-playable NPC identifiers staged for the Village Hub & Shop Interior. */
-export const HUB_NPC_IDS = [
+const HUB_NPC_IDS = [
   'villager-1',
   'villager-2',
   'villager-3',
@@ -81,7 +74,7 @@ export type HubVillagerId = (typeof HUB_VILLAGER_IDS)[number];
 export type HubNpcRole = 'villager' | 'shopkeeper' | 'dojo-master';
 
 /** Allowed living animal sprite keys in the Village Hub yards. */
-export const HUB_ANIMAL_SPRITES = [
+const HUB_ANIMAL_SPRITES = [
   'animal.dog',
   'animal.cat',
   'animal.chicken',
@@ -173,7 +166,7 @@ export interface HubMapData {
 }
 
 /** Object names allowed in hub `.tmx` `<objectgroup>`s — any typo throws immediately. */
-export const HUB_TMX_OBJECTS = {
+const HUB_TMX_OBJECTS = {
   playerStart: 'playerStart',
   entryPoint: 'entryPoint',
   obstacle: 'obstacle',

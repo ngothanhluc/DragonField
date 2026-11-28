@@ -16,8 +16,6 @@ import { IME_PROCESS_KEY_CODE, type KeyIdentity } from '../movement/move-keys';
 
 export type ActionKind = 'dash' | 'active';
 
-export const ACTION_KINDS = ['dash', 'active'] as const satisfies readonly ActionKind[];
-
 /** Default game-time buffer window in milliseconds (ADR-022 / `input-systems`). */
 export const DEFAULT_ACTION_BUFFER_MS = 150;
 

@@ -29,9 +29,9 @@ type Sprite = InstanceType<typeof CocosSprite>;
 type UITransform = InstanceType<typeof CocosUITransform>;
 type SpriteFrame = ReturnType<typeof sliceFrame>;
 
-export const GOLD_COIN_PICKUP_SHEET = 'resources/art/ui/coin/GoldCoin.png';
-export const HEALTH_POTION_MANIFEST_KEY = 'fx.health-potion';
-export const HEALTH_POTION_PICKUP_SHEET = 'resources/art/generated/fx/health-potion.png';
+const GOLD_COIN_PICKUP_SHEET = 'resources/art/ui/coin/GoldCoin.png';
+const HEALTH_POTION_MANIFEST_KEY = 'fx.health-potion';
+const HEALTH_POTION_PICKUP_SHEET = 'resources/art/generated/fx/health-potion.png';
 
 /** Sheets to include in chapter preload lists so pickups never pop in. */
 export const WORLD_PICKUP_SHEETS: readonly string[] = [
@@ -40,7 +40,7 @@ export const WORLD_PICKUP_SHEETS: readonly string[] = [
 ];
 
 /** Compact world display sizes (in source pixels at 16 px = 1 tile): 6.5 px coin, 8.5 px potion. */
-export const PICKUP_DISPLAY_PX: Readonly<Record<WorldPickupKind, number>> = {
+const PICKUP_DISPLAY_PX: Readonly<Record<WorldPickupKind, number>> = {
   gold: 6.5,
   'health-potion': 8.5,
 };

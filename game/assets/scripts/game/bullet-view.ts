@@ -8,7 +8,7 @@
  * - Player bullets pick their look from the live loadout (`playerProjectileLook`), so a skill
  *   pickup changes the bullet on the next frame.
  * - Enemy bullets are round and per chapter (`enemyProjectileKey`); only ch1 keeps the old tint.
- * - A pooled **ghost trail** follows each player bullet, tinted by `trailElement`.
+ * - A pooled **ghost trail** follows each player bullet, tinted by its strongest element.
  *
  * All frames come from the manifest and are sliced once at init — no path is assembled here.
  */

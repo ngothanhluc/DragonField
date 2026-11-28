@@ -163,13 +163,13 @@ export function isBossDefeated(state: BossState): boolean {
 // ---------------------------------------------------------------------------
 
 /** Keep 1 tile off the wall: the boss never enters a wall or stands half outside the room. */
-export const BOSS_EDGE_MARGIN_TILES = 1;
+const BOSS_EDGE_MARGIN_TILES = 1;
 
 /** The "instant teleport" speed used in the `move` event — the adapter treats it as a snap. */
 export const TELEPORT_SNAP_SPEED_TILES_PER_SECOND = 64;
 
 /** A teleport must land at least this far from the player, otherwise it is pointless. */
-export const TELEPORT_MIN_DISTANCE_FROM_PLAYER_TILES = 6;
+const TELEPORT_MIN_DISTANCE_FROM_PLAYER_TILES = 6;
 
 /** Attempts to pick a teleport point before taking the farthest attempt from the player. */
 const TELEPORT_ATTEMPTS = 8;
@@ -295,16 +295,6 @@ export type BossScripts = Readonly<Record<BossId, Readonly<Record<BossPhase, Bos
  * because the boss body hurts while charging.) Tests use this to enforce
  * that every such step sits behind a telegraph step.
  */
-export function isDamagingStep(step: BossStep): boolean {
-  return step.actions.some(
-    (action) =>
-      action.kind === 'volley' ||
-      action.kind === 'spiral' ||
-      action.kind === 'trail' ||
-      (action.kind === 'move' && action.motion.kind === 'charge'),
-  );
-}
-
 // --- Prebuilt volleys ------------------------------------------------------
 
 const TENGU_FAN: BossAction = {

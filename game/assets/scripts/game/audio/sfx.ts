@@ -10,7 +10,6 @@
 import { SFX_BANK, type SfxId } from '../../core/audio/sfx-bank';
 import type { SignatureSkillId } from '../../core/input/active-skill';
 
-export { SFX_BANK };
 export type { SfxId };
 
 /** `Object.keys` typed as ids — no spread of iterators (the build flattens `[...keys]` wrongly). */

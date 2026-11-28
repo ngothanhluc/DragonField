@@ -38,34 +38,6 @@ export function eliteVolleyAngles(
   return symmetricVolleyAngles(volleyShots, volleySpreadRadians);
 }
 
-/**
- * Chapter-aware volley angles (M13): Ch3–Ch4 regular casters fire a 2-shot burst and Ch3–Ch4
- * elite casters escalate to a wider 4-shot fan; Ch1–Ch2 keeps the M3 1-shot / 3-shot fan.
- */
-export function casterVolleyAngles(
-  role: EnemyRole,
-  elite: boolean,
-  chapter = 1,
-  tuning: EnemiesTuning = ENEMY_TUNING,
-): number[] {
-  if (role === 'buffer') return eliteVolleyAngles(role, elite, tuning);
-  if (role !== 'caster') return [];
-  if (elite) {
-    const shots =
-      chapter >= tuning.ai.eliteCasterLateMinChapter
-        ? tuning.ai.eliteCasterLateVolleyShots
-        : tuning.elite.caster.volleyShots;
-    return symmetricVolleyAngles(shots, tuning.elite.caster.volleySpreadRadians);
-  }
-  if (chapter >= tuning.ai.casterBurstMinChapter) {
-    return symmetricVolleyAngles(
-      tuning.ai.casterBurstShots,
-      tuning.ai.casterBurstSpreadRadians,
-    );
-  }
-  return [0];
-}
-
 function symmetricVolleyAngles(shots: number, spreadRadians: number): number[] {
   const count = Math.max(1, Math.floor(shots));
   const half = (count - 1) / 2;
@@ -97,14 +69,4 @@ export function spriteActorFor(monster: string, elite: boolean): string {
 export function spriteActorForRole(monster: string, role: EnemyRole, elite: boolean): string {
   if (role === 'splitling') return `${monster}.splitling`;
   return spriteActorFor(monster, elite);
-}
-
-/** Number of **extra** charges after the first for an elite tank. */
-export function eliteExtraCharges(
-  role: EnemyRole,
-  elite: boolean,
-  tuning: EnemiesTuning = ENEMY_TUNING,
-): number {
-  if (!elite || role !== 'tank') return 0;
-  return tuning.elite.tank.extraCharges;
 }

@@ -18,7 +18,7 @@ import {
 } from './hub-tmx';
 
 /** Gentle strolling pace in tiles/s (player base walk speed is ~5 tiles/s). */
-export const DEFAULT_PATROL_SPEED_TILES_PER_SEC = 1.35;
+const DEFAULT_PATROL_SPEED_TILES_PER_SEC = 1.35;
 
 /** Proximity radius (tiles) at which a villager yields and faces the approaching player. */
 export const DEFAULT_YIELD_RADIUS_TILES = 1.85;
@@ -33,7 +33,7 @@ export const DEFAULT_LOOK_AROUND_INTERVAL_MS = 650;
 export const NPC_BODY_RADIUS_TILES = 0.32;
 
 /** Room edge margin (tiles) for patrolling villagers. */
-export const NPC_EDGE_MARGIN_TILES = 0.5;
+const NPC_EDGE_MARGIN_TILES = 0.5;
 
 const ARRIVAL_EPSILON_TILES = 0.04;
 
@@ -49,7 +49,7 @@ export interface NpcPatrolTuning {
   readonly lookAroundIntervalMs: number;
 }
 
-export const DEFAULT_NPC_PATROL_TUNING: NpcPatrolTuning = {
+const DEFAULT_NPC_PATROL_TUNING: NpcPatrolTuning = {
   speedTilesPerSec: DEFAULT_PATROL_SPEED_TILES_PER_SEC,
   yieldRadiusTiles: DEFAULT_YIELD_RADIUS_TILES,
   yieldExitRadiusTiles: DEFAULT_YIELD_EXIT_RADIUS_TILES,

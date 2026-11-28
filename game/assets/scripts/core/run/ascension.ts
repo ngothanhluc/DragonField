@@ -178,19 +178,3 @@ export function ascensionSummaryLines(
   if (current.length > 0) lines.push(current);
   return lines;
 }
-
-/**
- * Compute the new highest unlocked Ascension tier after clearing `clearedAscension`,
- * preserving monotonic progression and capping at `MAX_ASCENSION`.
- */
-export function nextAscensionUnlock(
-  clearedAscension: number,
-  currentMaxUnlocked: number,
-): number {
-  const current = clampAscension(currentMaxUnlocked);
-  if (!Number.isFinite(clearedAscension) || clearedAscension < 0) {
-    return current;
-  }
-  const cleared = clampAscension(clearedAscension);
-  return Math.min(MAX_ASCENSION, Math.max(current, cleared + 1));
-}

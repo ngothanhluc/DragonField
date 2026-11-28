@@ -5,7 +5,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceShopDialog,
-  closeShopPanel,
   createHubState,
   createShopVisit,
   DEFAULT_DIALOG_CHARS_PER_SEC,
@@ -52,13 +51,8 @@ describe('#93 Shop Visit session helpers', () => {
     const idle = createShopVisit();
     expect(selectShopChoice(idle, 'meta-shop')).toBe(idle);
     expect(advanceShopDialog(idle)).toBe(idle);
-    expect(closeShopPanel(idle)).toBe(idle);
   });
 
-  it('closeShopPanel is a no-op without a panel and leaves an open dialog alone', () => {
-    const talking = talkToShopkeeper(createShopVisit(), CONTEXT, 'vi');
-    expect(closeShopPanel(talking)).toBe(talking);
-  });
 });
 
 describe('#93 createHubState start location', () => {

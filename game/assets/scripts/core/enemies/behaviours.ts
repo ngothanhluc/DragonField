@@ -26,17 +26,14 @@
  * The caster's projectile attack is described by `elite.ts` (angular volley); the other two
  * are actions, so they live here.
  */
-import { computePredictiveAim, predictiveLeadFactorFor } from '../combat/enemy-fire';
 import { isTelegraphElapsed } from '../combat/telegraph';
 import type { ViewRect } from '../camera/follow-camera';
 import type { EnemyRole, LevelData } from '../level/level-data';
 import { obstacleNear } from '../level/level-data';
 import { distance, type Vec2 } from '../math/vec2';
 import { canAttackFrom } from '../view/view-rect';
-import { computeFlankTarget, flankSideFor, hasLineOfSight } from './navigation';
+import { computeFlankTarget, hasLineOfSight } from './navigation';
 import { ENEMY_TUNING, CHAPTER_TUNING, WAVES_TUNING, type EnemiesTuning, type EnemyRoleTuning } from '../tuning/tuning';
-
-export { computeFlankTarget, computePredictiveAim, flankSideFor, predictiveLeadFactorFor };
 
 export interface EnemyState {
   id: string;
@@ -70,7 +67,7 @@ export type EnemyAction =
     }
   /**
    * Hit by a projectile: stand still until `untilMs`, then decide again. A separate action instead of
-   * using `idle` so a caster does not "finish" an interrupted telegraph (see `attackReleased`).
+   * using `idle` so a caster does not "finish" an interrupted telegraph (see `attackReleasedForRole`).
    */
   | { kind: 'stagger'; untilMs: number }
   | { kind: 'dead' };
@@ -105,51 +102,9 @@ export function staggerAfterHit(action: EnemyAction, nowMs: number, durationMs: 
 export const CHASER_CONTACT_RANGE_TILES = ENEMY_TUNING.roles.chaser.preferredRangeMaxTiles;
 
 /** Caster keeps its distance (GDD §4 says 4–6; the real numbers live in `config/tuning.json`). */
-export const CASTER_MIN_RANGE_TILES = ENEMY_TUNING.roles.caster.preferredRangeMinTiles;
-export const CASTER_MAX_RANGE_TILES = ENEMY_TUNING.roles.caster.preferredRangeMaxTiles;
-
-/** Tank only attacks when the player is within this range; farther, it walks closer. */
-export const TANK_CHARGE_RANGE_TILES = ENEMY_TUNING.roles.tank.preferredRangeMaxTiles;
-/** Time charging in a straight line. */
-export const TANK_CHARGE_DURATION_MS = ENEMY_TUNING.roles.tank.chargeDurationMs;
-/** Charge speed — much faster than walking so the attack can be read. */
-export const TANK_CHARGE_SPEED_TILES_PER_SECOND =
-  ENEMY_TUNING.roles.tank.chargeSpeedTilesPerSecond;
-
-/** Elite chaser: telegraph before the short pounce. */
-export const ELITE_POUNCE_TELEGRAPH_MS = ENEMY_TUNING.elite.chaser.pounceTelegraphMs;
-/** Elite chaser: pounce speed, tiles/second. */
-export const ELITE_POUNCE_SPEED_TILES_PER_SECOND =
-  ENEMY_TUNING.elite.chaser.pounceSpeedTilesPerSecond;
-/** Elite chaser: pounce duration, ms. */
-export const ELITE_POUNCE_DURATION_MS = ENEMY_TUNING.elite.chaser.pounceDurationMs;
-/** Elite chaser: cooldown between two pounces, ms. */
-export const ELITE_POUNCE_COOLDOWN_MS = ENEMY_TUNING.elite.chaser.pounceCooldownMs;
-/** Elite chaser: only pounce when the player is within this range, tiles. */
-export const ELITE_POUNCE_RANGE_TILES = ENEMY_TUNING.elite.chaser.pounceRangeTiles;
-/** Elite tank: number of extra charges after the first. */
-export const ELITE_EXTRA_TANK_CHARGES = ENEMY_TUNING.elite.tank.extraCharges;
 
 /** Keep an enemy inside the room, so its centre never touches the wall edge. */
 export const ROOM_EDGE_MARGIN_TILES = ENEMY_TUNING.roomEdgeMarginTiles;
-
-/** Elite: health and damage multiplied per `config/tuning.json` (default ×2). */
-export const ELITE_HEALTH_MULTIPLIER = ENEMY_TUNING.eliteHealthMultiplier;
-export const ELITE_DAMAGE_MULTIPLIER = ENEMY_TUNING.eliteDamageMultiplier;
-
-/** Cooldown before the next telegraph may start. */
-export const ATTACK_COOLDOWN_MS: Readonly<Record<EnemyRole, number>> = {
-  chaser: ENEMY_TUNING.roles.chaser.attackCooldownMs,
-  caster: ENEMY_TUNING.roles.caster.attackCooldownMs,
-  tank: ENEMY_TUNING.roles.tank.attackCooldownMs,
-  sniper: ENEMY_TUNING.roles.sniper.attackCooldownMs,
-  splitter: ENEMY_TUNING.roles.splitter.attackCooldownMs,
-  splitling: ENEMY_TUNING.roles.splitling.attackCooldownMs,
-  bomber: ENEMY_TUNING.roles.bomber.attackCooldownMs,
-  buffer: ENEMY_TUNING.roles.buffer.attackCooldownMs,
-  dasher: ENEMY_TUNING.roles.dasher.attackCooldownMs,
-  gunner: ENEMY_TUNING.roles.gunner.attackCooldownMs,
-};
 
 /** Fallback direction when the two points coincide (no defined direction). */
 const FALLBACK_DIRECTION: Vec2 = { x: 1, y: 0 };
@@ -256,21 +211,6 @@ function chapterMultiplier(multipliers: readonly number[], chapter: number): num
   if (!Number.isFinite(chapter)) return 1;
   const index = Math.min(Math.max(Math.floor(chapter), 1), multipliers.length) - 1;
   return multipliers[index] ?? 1;
-}
-
-/**
- * Has the attack been released? The adapter calls this after `decideAction` with the previous and next action:
- * telegraph -> idle = fire a projectile (caster), telegraph -> charge = charge (tank).
- * That makes "telegraph then fire" observable without hidden state.
- */
-export function attackReleased(
-  previous: EnemyAction,
-  next: EnemyAction,
-): 'shot' | 'charge' | null {
-  if (previous.kind !== 'telegraph') return null;
-  if (next.kind === 'idle') return 'shot';
-  if (next.kind === 'charge') return 'charge';
-  return null;
 }
 
 /**

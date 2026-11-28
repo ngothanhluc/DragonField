@@ -32,7 +32,7 @@ type SpriteFrame = InstanceType<typeof CocosSpriteFrame>;
 type UITransform = InstanceType<typeof CocosUITransform>;
 
 /** Source texel size of every staged M19 portrait (`64×64`). */
-export const HERO_PORTRAIT_SIZE_PX = PORTRAIT_SOURCE_SIZE_PX;
+const HERO_PORTRAIT_SIZE_PX = PORTRAIT_SOURCE_SIZE_PX;
 
 const frames = new Map<string, SpriteFrame>();
 const inflight = new Map<string, Promise<SpriteFrame>>();
@@ -51,12 +51,6 @@ export function cachedCharacterPortrait(
   manifest?: AnimationManifest | null,
 ): SpriteFrame | undefined {
   return frames.get(characterPortraitSheet(id, manifest));
-}
-
-/** Clear cached portrait frames — test/dev only. */
-export function clearPortraitCache(): void {
-  frames.clear();
-  inflight.clear();
 }
 
 /**

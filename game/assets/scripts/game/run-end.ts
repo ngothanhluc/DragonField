@@ -143,7 +143,7 @@ export function buildRichRunResult(args: BuildRichRunResultArgs): RichRunResultD
 /**
  * Compute unlock delta between `before` and `after` saves plus victory chapter/Ascension flags.
  */
-export function computeRunUnlocksSummary(
+function computeRunUnlocksSummary(
   before: SaveData,
   after: SaveData,
   chapter: number,

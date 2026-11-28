@@ -62,7 +62,7 @@ export interface VillageLifeTuning {
   readonly animalPlazaKeepOutTiles: number;
 }
 
-export const DEFAULT_VILLAGE_LIFE_TUNING: VillageLifeTuning = {
+const DEFAULT_VILLAGE_LIFE_TUNING: VillageLifeTuning = {
   animalYardLeashTiles: HUB_TUNING.animalYardLeashTiles,
   animalPlazaKeepOutTiles: HUB_TUNING.animalPlazaKeepOutTiles,
 };

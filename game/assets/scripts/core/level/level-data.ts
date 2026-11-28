@@ -61,7 +61,7 @@ export interface RoomSize {
 }
 
 /** One screen; still exported for the code that builds a 32×18 room by hand (menus, tests). */
-export const ROOM_SIZE: RoomSize = { cols: ROOM_COLS, rows: ROOM_ROWS };
+const ROOM_SIZE: RoomSize = { cols: ROOM_COLS, rows: ROOM_ROWS };
 
 export interface EnemySpawn {
   readonly role: EnemyRole;
@@ -694,16 +694,6 @@ export function parseChapterData(raw: unknown): ChapterData {
   problems.throwIfAny('Invalid ChapterData');
   if (chapter === null) throw new Error('Invalid ChapterData: raw data is not an object');
   return chapter;
-}
-
-/** Closed rectangle: a point on the boundary still counts as inside the room. */
-export function isInsideRoom(level: LevelData, point: Vec2): boolean {
-  return (
-    point.x >= 0 &&
-    point.x <= level.size.cols &&
-    point.y >= 0 &&
-    point.y <= level.size.rows
-  );
 }
 
 /**

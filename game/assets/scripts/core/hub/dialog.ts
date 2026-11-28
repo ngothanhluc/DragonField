@@ -33,7 +33,7 @@ export type DialogSpeakerId = CharacterId | HubNpcId;
 export const DEFAULT_DIALOG_CHARS_PER_SEC = 42;
 
 /** Emit one soft voice blip SFX per this many newly revealed characters. */
-export const CHARS_PER_DIALOG_BLIP = 3;
+const CHARS_PER_DIALOG_BLIP = 3;
 
 /** Rich pouch threshold for the Shopkeeper's contextual gold remark. */
 export const SHOPKEEPER_RICH_GOLD_THRESHOLD = 250;
@@ -234,7 +234,7 @@ export function pickShopkeeperGreeting(context: ShopkeeperContext): {
 /**
  * Build the Shopkeeper's 3 choices (`meta-shop`, `unlock-heroes`, `leave`) with live unlock counts.
  */
-export function buildShopkeeperChoices(context: ShopkeeperContext): readonly DialogChoice[] {
+function buildShopkeeperChoices(context: ShopkeeperContext): readonly DialogChoice[] {
   const safeGold =
     Number.isFinite(context.gold) && context.gold > 0 ? Math.floor(context.gold) : 0;
   const lockedHeroes = CHARACTER_ROSTER.filter(
@@ -436,7 +436,7 @@ export function selectDialogChoice(
 }
 
 /** Close an open dialog box cleanly. */
-export function closeDialog(state: DialogState): DialogState {
+function closeDialog(state: DialogState): DialogState {
   if (!state.open) return state;
   return {
     ...state,

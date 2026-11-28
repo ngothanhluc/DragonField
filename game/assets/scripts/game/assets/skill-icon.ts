@@ -34,12 +34,6 @@ export function cachedSkillIcon(id: string, disabled = false): SpriteFrame | und
   return frames.get(skillIconSheet(id, { disabled }));
 }
 
-/** Clear the cache — test/dev only. */
-export function clearSkillIconCache(): void {
-  frames.clear();
-  inflight.clear();
-}
-
 function loadSkillIconSheet(sheet: string): Promise<SpriteFrame> {
   const cached = frames.get(sheet);
   if (cached !== undefined) return Promise.resolve(cached);

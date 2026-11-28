@@ -68,7 +68,7 @@ type TiledMapAsset = InstanceType<typeof CocosTiledMapAsset>;
 type UITransform = InstanceType<typeof CocosUITransform>;
 
 /** 1 tile = 1 world unit (the milestone's world convention). */
-export const TILE_WORLD_UNITS = 1;
+const TILE_WORLD_UNITS = 1;
 
 /** Name of the tile-map node (one map, or the group holding `tile-chunk-*` nodes). */
 export const TILE_MAP_NODE = 'tile-map';

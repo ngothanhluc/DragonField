@@ -189,7 +189,7 @@ function normalizeUnlockedList(ids: readonly CharacterId[]): CharacterId[] {
   return Array.from(unique);
 }
 
-export function createDefaultAscensionProgress(): AscensionProgress {
+function createDefaultAscensionProgress(): AscensionProgress {
   return [0, 0, 0, 0];
 }
 

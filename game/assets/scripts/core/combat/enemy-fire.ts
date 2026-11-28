@@ -327,11 +327,6 @@ export function stepPendingGunnerVolleys(
   return { triggered, remaining };
 }
 
-/** Roles whose released attack is a straight bullet (caster, sniper, gunner); others charge or pounce. */
-export function shootsProjectiles(role: EnemyRole): boolean {
-  return role === 'caster' || role === 'sniper' || role === 'gunner';
-}
-
 export interface EnemyVolleyArgs {
   readonly pool: BulletPool;
   /** Where the bullet starts (enemy centre). */

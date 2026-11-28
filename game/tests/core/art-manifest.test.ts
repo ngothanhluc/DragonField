@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { AnimationManifest, SpriteEntry } from '../../assets/scripts/core/art/manifest';
-import { REQUIRED_ACTOR_ANIMATIONS, REQUIRED_KEYS, resolve, validateManifest } from '../../assets/scripts/core/art/manifest';
+import { resolve, validateManifest } from '../../assets/scripts/core/art/manifest';
+import { REQUIRED_ACTOR_ANIMATIONS, REQUIRED_KEYS } from '../helpers/art-frames';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MANIFEST_PATH = join(HERE, '..', '..', 'assets', 'resources', 'data', 'animations.json');

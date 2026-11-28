@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { BulletPool, firstHit, hitsCircle } from '../../assets/scripts/core/combat/bullets';
 import {
   TELEGRAPH_MS,
-  isTelegraphComplete,
+  isTelegraphElapsed,
   telegraphProgress,
 } from '../../assets/scripts/core/combat/telegraph';
 import {
-  CASTER_MAX_RANGE_TILES,
-  TANK_CHARGE_DURATION_MS,
-  attackReleased,
+  attackReleasedForRole,
   contactDamageFor,
   decideAction,
   maxHealthFor,
@@ -18,7 +16,6 @@ import {
 } from '../../assets/scripts/core/enemies/behaviours';
 import {
   isWaveCleared,
-  nextWaveIndex,
   spawnWave,
 } from '../../assets/scripts/core/enemies/waves';
 import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
@@ -125,7 +122,7 @@ describe('enemy behaviours — caster', () => {
     const before = distance(state.position, player);
     const after = distance(action.target, player);
     expect(after).toBeGreaterThan(before);
-    expect(after).toBeCloseTo(CASTER_MAX_RANGE_TILES);
+    expect(after).toBeCloseTo(ENEMY_TUNING.roles.caster.preferredRangeMaxTiles);
   });
 
   it('steps in when the player is farther than 6 tiles', () => {
@@ -138,7 +135,9 @@ describe('enemy behaviours — caster', () => {
     if (action.kind !== 'walk') return;
 
     expect(distance(action.target, player)).toBeLessThan(distance(state.position, player));
-    expect(distance(action.target, player)).toBeCloseTo(CASTER_MAX_RANGE_TILES);
+    expect(distance(action.target, player)).toBeCloseTo(
+      ENEMY_TUNING.roles.caster.preferredRangeMaxTiles,
+    );
   });
 
   it('telegraphs before firing, and an attack in telegraph runs to completion', () => {
@@ -170,7 +169,7 @@ describe('enemy behaviours — caster', () => {
       level,
     });
     expect(fired).toEqual({ kind: 'idle' });
-    expect(attackReleased(telegraph, fired)).toBe('shot');
+    expect(attackReleasedForRole('caster', telegraph, fired)).toBe('shot');
   });
 
   it('does not fire again right after the previous shot — waits for the cooldown', () => {
@@ -241,8 +240,10 @@ describe('enemy behaviours — tank', () => {
     if (charge.kind !== 'charge') return;
 
     expect(charge.direction).toEqual({ x: 0, y: -1 });
-    expect(charge.untilMs).toBe(start + TELEGRAPH_MS.tank + TANK_CHARGE_DURATION_MS);
-    expect(attackReleased(telegraph, charge)).toBe('charge');
+    expect(charge.untilMs).toBe(
+      start + TELEGRAPH_MS.tank + ENEMY_TUNING.roles.tank.chargeDurationMs,
+    );
+    expect(attackReleasedForRole('tank', telegraph, charge)).toBe('charge');
 
     // Player dodges sideways: the charge direction was locked and does not follow.
     const charging: EnemyState = { ...telegraphing, action: charge };
@@ -309,11 +310,11 @@ describe('telegraph', () => {
     expect(telegraphProgress(1000, 0, 'caster')).toBe(0);
   });
 
-  it('isTelegraphComplete is correct at each boundary', () => {
-    expect(isTelegraphComplete(1000, 1000 + TELEGRAPH_MS.caster - 1, 'caster')).toBe(false);
-    expect(isTelegraphComplete(1000, 1000 + TELEGRAPH_MS.caster, 'caster')).toBe(true);
-    expect(isTelegraphComplete(0, TELEGRAPH_MS.tank, 'tank')).toBe(true);
-    expect(isTelegraphComplete(0, TELEGRAPH_MS.boss, 'boss')).toBe(true);
+  it('isTelegraphElapsed is correct at each boundary', () => {
+    expect(isTelegraphElapsed(1000, 1000 + TELEGRAPH_MS.caster - 1, TELEGRAPH_MS.caster)).toBe(false);
+    expect(isTelegraphElapsed(1000, 1000 + TELEGRAPH_MS.caster, TELEGRAPH_MS.caster)).toBe(true);
+    expect(isTelegraphElapsed(0, TELEGRAPH_MS.tank, TELEGRAPH_MS.tank)).toBe(true);
+    expect(isTelegraphElapsed(0, TELEGRAPH_MS.boss, TELEGRAPH_MS.boss)).toBe(true);
     expect(TELEGRAPH_MS.boss).toBe(800);
   });
 });
@@ -476,12 +477,5 @@ describe('waves', () => {
       ]),
     ).toBe(true);
     expect(isWaveCleared([])).toBe(true);
-  });
-
-  it('nextWaveIndex returns null on the last wave', () => {
-    expect(nextWaveIndex(0, level)).toBe(1);
-    expect(nextWaveIndex(1, level)).toBe(2);
-    expect(nextWaveIndex(2, level)).toBeNull();
-    expect(() => nextWaveIndex(-1, level)).toThrow();
   });
 });

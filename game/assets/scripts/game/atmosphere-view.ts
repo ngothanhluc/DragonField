@@ -97,7 +97,7 @@ export interface RippleArea {
 }
 
 @ccclass('AtmosphereLayers')
-export class AtmosphereLayers extends Component {
+class AtmosphereLayers extends Component {
   private readonly layers: LayerRuntime[] = [];
   private rippleAreas: readonly RippleArea[] = [];
   private obstacles: readonly Obstacle[] = [];
@@ -397,7 +397,7 @@ export interface AtmosphereHandle {
  * Attach a chapter's visible layers to the room (under) and the world (over).
  * The under node sits right after the water node so it never covers actors or bullets.
  */
-export function attachAtmosphere(
+function attachAtmosphere(
   roomRoot: Node,
   overLayer: Node | null,
   options: AtmosphereAttachOptions,

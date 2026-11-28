@@ -33,7 +33,7 @@ type Sprite = InstanceType<typeof CocosSprite>;
 type UITransform = InstanceType<typeof CocosUITransform>;
 type SpriteFrame = Awaited<ReturnType<typeof getFrame>>;
 
-/** FX keys present in the manifest (see `REQUIRED_ACTOR_ANIMATIONS.fx`). */
+/** FX keys present in the manifest under `fx.*`. */
 export type FxKey =
   | 'fx.impact'
   | 'fx.explosion'
@@ -116,8 +116,8 @@ const RING_SLOTS = 4;
 const ORB_SLOTS = 4;
 const LINE_LIFETIME_MS = 170;
 const SHOCKWAVE_SEGMENTS = 28;
-export const DEFAULT_LEVEL_UP_RADIUS_TILES = 3.6;
-export const DEFAULT_LEVEL_UP_DURATION_MS = 380;
+const DEFAULT_LEVEL_UP_RADIUS_TILES = 3.6;
+const DEFAULT_LEVEL_UP_DURATION_MS = 380;
 const LEVEL_UP_SPARK_RAYS = 8;
 
 const NO_TINT = new CocosColor(255, 255, 255, 255);

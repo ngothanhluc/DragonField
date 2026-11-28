@@ -101,7 +101,7 @@ export interface CharacterCodexView {
 }
 
 /** `10 000 ms → "10s"`, `9 500 ms → "9.5s"`. */
-export function formatCooldownLabel(cooldownMs: number): string {
+function formatCooldownLabel(cooldownMs: number): string {
   const seconds = cooldownMs / 1000;
   const rounded = Number.isInteger(seconds) ? seconds : Math.round(seconds * 10) / 10;
   return `${rounded}s`;

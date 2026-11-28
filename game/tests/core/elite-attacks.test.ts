@@ -2,22 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { TELEGRAPH_MS, telegraphProgress } from '../../assets/scripts/core/combat/telegraph';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
 import {
-  ELITE_EXTRA_TANK_CHARGES,
-  ELITE_POUNCE_COOLDOWN_MS,
-  ELITE_POUNCE_DURATION_MS,
-  ELITE_POUNCE_RANGE_TILES,
-  ELITE_POUNCE_SPEED_TILES_PER_SECOND,
-  ELITE_POUNCE_TELEGRAPH_MS,
-  TANK_CHARGE_DURATION_MS,
-  TANK_CHARGE_SPEED_TILES_PER_SECOND,
-  attackReleased,
+  attackReleasedForRole,
   decideAction,
   staggerAfterHit,
   staggerAction,
   type EnemyAction,
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
-import { eliteExtraCharges, eliteScale } from '../../assets/scripts/core/enemies/elite';
+import { eliteScale } from '../../assets/scripts/core/enemies/elite';
 import { ENEMY_TUNING, TUNING_SOURCE, parseTuning } from '../../assets/scripts/core/tuning/tuning';
 import { parseLevelData, type EnemyRole } from '../../assets/scripts/core/level/level-data';
 
@@ -63,14 +55,6 @@ describe('elite — numbers and scale from config/tuning.json', () => {
     expect(eliteScale()).toBe(raw.elite.scale);
     expect(eliteScale()).toBeCloseTo(1.15);
   });
-
-  it('elite tank has 1 extra charge; chaser/caster have none', () => {
-    expect(eliteExtraCharges('tank', true)).toBe(ELITE_EXTRA_TANK_CHARGES);
-    expect(eliteExtraCharges('tank', true)).toBe(1);
-    expect(eliteExtraCharges('tank', false)).toBe(0);
-    expect(eliteExtraCharges('chaser', true)).toBe(0);
-    expect(eliteExtraCharges('caster', true)).toBe(0);
-  });
 });
 
 describe('elite chaser — extra attack: short pounce', () => {
@@ -81,51 +65,62 @@ describe('elite chaser — extra attack: short pounce', () => {
   });
 
   it('an elite in range telegraphs then pounces, at the speed/duration from the JSON', () => {
-    const player = { x: 8 + ELITE_POUNCE_RANGE_TILES - 1, y: 5 };
+    const player = { x: 8 + ENEMY_TUNING.elite.chaser.pounceRangeTiles - 1, y: 5 };
     const state = enemyState('chaser', { x: 8, y: 5 }, true);
 
-    const telegraph = decideAction({ state, player, nowMs: ELITE_POUNCE_COOLDOWN_MS + 1, level });
-    expect(telegraph).toEqual({ kind: 'telegraph', sinceMs: ELITE_POUNCE_COOLDOWN_MS + 1 });
+    const cooldown = ENEMY_TUNING.elite.chaser.pounceCooldownMs;
+    const telegraph = decideAction({ state, player, nowMs: cooldown + 1, level });
+    expect(telegraph).toEqual({ kind: 'telegraph', sinceMs: cooldown + 1 });
 
     const telegraphing = {
       ...state,
       action: telegraph,
-      actionStartedMs: ELITE_POUNCE_COOLDOWN_MS + 1,
+      actionStartedMs: cooldown + 1,
     };
-    const start = ELITE_POUNCE_COOLDOWN_MS + 1;
+    const start = cooldown + 1;
 
     // Telegraph not finished yet: still standing.
     expect(
-      decideAction({ state: telegraphing, player, nowMs: start + ELITE_POUNCE_TELEGRAPH_MS - 1, level }),
+      decideAction({
+        state: telegraphing,
+        player,
+        nowMs: start + ENEMY_TUNING.elite.chaser.pounceTelegraphMs - 1,
+        level,
+      }),
     ).toEqual(telegraph);
 
     const charge = decideAction({
       state: telegraphing,
       player,
-      nowMs: start + ELITE_POUNCE_TELEGRAPH_MS,
+      nowMs: start + ENEMY_TUNING.elite.chaser.pounceTelegraphMs,
       level,
     });
     expect(charge.kind).toBe('charge');
     if (charge.kind !== 'charge') return;
 
-    expect(charge.speedTilesPerSecond).toBe(ELITE_POUNCE_SPEED_TILES_PER_SECOND);
-    expect(charge.untilMs).toBe(start + ELITE_POUNCE_TELEGRAPH_MS + ELITE_POUNCE_DURATION_MS);
+    expect(charge.speedTilesPerSecond).toBe(ENEMY_TUNING.elite.chaser.pounceSpeedTilesPerSecond);
+    expect(charge.untilMs).toBe(
+      start +
+        ENEMY_TUNING.elite.chaser.pounceTelegraphMs +
+        ENEMY_TUNING.elite.chaser.pounceDurationMs,
+    );
     expect(charge.followUps).toBe(0);
-    expect(attackReleased(telegraph, charge)).toBe('charge');
+    expect(attackReleasedForRole('chaser', telegraph, charge)).toBe('charge');
   });
 
   it('elite chaser telegraph uses the exact duration and progress 0..1', () => {
-    expect(TELEGRAPH_MS.chaser).toBe(ELITE_POUNCE_TELEGRAPH_MS);
+    const telegraphMs = ENEMY_TUNING.elite.chaser.pounceTelegraphMs;
+    expect(TELEGRAPH_MS.chaser).toBe(telegraphMs);
     expect(telegraphProgress(1000, 1000, 'chaser')).toBe(0);
-    expect(telegraphProgress(1000, 1000 + ELITE_POUNCE_TELEGRAPH_MS / 2, 'chaser')).toBeCloseTo(0.5);
-    expect(telegraphProgress(1000, 1000 + ELITE_POUNCE_TELEGRAPH_MS, 'chaser')).toBe(1);
+    expect(telegraphProgress(1000, 1000 + telegraphMs / 2, 'chaser')).toBeCloseTo(0.5);
+    expect(telegraphProgress(1000, 1000 + telegraphMs, 'chaser')).toBe(1);
   });
 
   it('outside pounce range it still only walks', () => {
     const state = enemyState('chaser', { x: 2, y: 5 }, true);
     const action = decideAction({
       state,
-      player: { x: 2 + ELITE_POUNCE_RANGE_TILES + 2, y: 5 },
+      player: { x: 2 + ENEMY_TUNING.elite.chaser.pounceRangeTiles + 2, y: 5 },
       nowMs: 10_000,
       level,
     });
@@ -141,11 +136,16 @@ describe('elite tank — extra attack: a second charge, locking a new direction'
       actionStartedMs: 1000,
     });
 
-    const first = decideAction({ state, player, nowMs: 1000 + ENEMY_TUNING.roles.tank.telegraphMs, level });
+    const first = decideAction({
+      state,
+      player,
+      nowMs: 1000 + ENEMY_TUNING.roles.tank.telegraphMs,
+      level,
+    });
     expect(first.kind).toBe('charge');
     if (first.kind !== 'charge') return;
     expect(first.direction).toEqual({ x: 0, y: -1 });
-    expect(first.followUps).toBe(ELITE_EXTRA_TANK_CHARGES);
+    expect(first.followUps).toBe(ENEMY_TUNING.elite.tank.extraCharges);
 
     const charging = { ...state, action: first };
     // Player dodges to the right while the first charge runs.
@@ -172,10 +172,10 @@ describe('elite tank — extra attack: a second charge, locking a new direction'
 
     expect(second.followUps).toBe(0);
     expect(second.direction.x).toBeGreaterThan(0);
-    expect(second.untilMs).toBe(first.untilMs + TANK_CHARGE_DURATION_MS);
-    expect(second.speedTilesPerSecond).toBe(TANK_CHARGE_SPEED_TILES_PER_SECOND);
+    expect(second.untilMs).toBe(first.untilMs + ENEMY_TUNING.roles.tank.chargeDurationMs);
+    expect(second.speedTilesPerSecond).toBe(ENEMY_TUNING.roles.tank.chargeSpeedTilesPerSecond);
     // charge -> charge emits no extra "attack released" event for the adapter.
-    expect(attackReleased(first, second)).toBeNull();
+    expect(attackReleasedForRole('tank', first, second)).toBeNull();
 
     const secondCharge = { ...charging, action: second };
     expect(
@@ -217,7 +217,7 @@ describe('stagger — a hit holds the enemy still and delays a committed wind-up
     const delayed = staggerAfterHit(telegraph, 1200, 150);
     expect(delayed).toEqual({ kind: 'telegraph', sinceMs: 1150 });
     // Telegraph -> delayed telegraph is not a "shot".
-    expect(attackReleased(telegraph, delayed)).toBeNull();
+    expect(attackReleasedForRole('caster', telegraph, delayed)).toBeNull();
 
     // M18 (ADR-026): with DEFAULT_COMBAT.enemyStaggerMs === 0, hits do not stagger or delay actions.
     expect(DEFAULT_COMBAT.enemyStaggerMs).toBe(0);

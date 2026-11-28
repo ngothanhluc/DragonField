@@ -196,11 +196,6 @@ export const SIGNATURE_SPECS: Readonly<Record<SignatureSkillId, SignatureActiveS
   'ten-thousand-swords': TEN_THOUSAND_SWORDS,
 };
 
-/** Look up a Signature Active spec by id. */
-export function getSignatureSpec(id: SignatureSkillId): SignatureActiveSpec {
-  return SIGNATURE_SPECS[id];
-}
-
 /** Extract the recharge config (`cooldownMs`, hit/kill CDR) for a Signature Active id. */
 export function activeSkillConfigFor(id: SignatureSkillId): ActiveSkillConfig {
   const spec = SIGNATURE_SPECS[id];
@@ -315,8 +310,6 @@ export function createActiveSkillState(
   };
 }
 
-export const initialActiveSkillState = createActiveSkillState;
-
 /** True when the Signature Active skill is off cooldown and ready to fire. */
 export function isActiveSkillReady(state: ActiveSkillState): boolean {
   return state.cooldownRemainingMs <= 0;
@@ -349,8 +342,6 @@ export function tryActivateSkill(
     },
   };
 }
-
-export const tryTriggerActiveSkill = tryActivateSkill;
 
 /**
  * Advance base time recharge by `dtMs` of simulation time.

@@ -425,24 +425,6 @@ export function computeDerivedStats(
   };
 }
 
-/**
- * Theoretical DPS against **one target**, used by balance tests and tooltips:
- *
- * ```text
- * dps = damage × projectiles × rate × (1 + critChance × (critMultiplier − 1))
- * ```
- */
-export function estimateDps(stats: DerivedStats): number {
-  const critExpectation = 1 + clamp01(stats.critChance) * (Math.max(1, stats.critMultiplier) - 1);
-  const dps =
-    sanitize(stats.damage) *
-    Math.max(1, sanitize(stats.projectiles)) *
-    sanitize(stats.fireRatePerSecond) *
-    critExpectation;
-
-  return sanitize(dps);
-}
-
 /** Finite, non-negative number. NaN/Infinity/negative all become 0 instead of leaking into combat. */
 function sanitize(value: number): number {
   return Number.isFinite(value) ? Math.max(0, value) : 0;

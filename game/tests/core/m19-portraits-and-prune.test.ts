@@ -339,7 +339,6 @@ import {
 } from '../../assets/scripts/core/skills/evolutions';
 import { SKILL_ICONS } from '../../assets/scripts/core/skills/icons';
 import {
-  PRUNED_M19_SKILL_IDS,
   SKILLS,
   resolveOwnedSkills,
 } from '../../assets/scripts/core/skills/pool';
@@ -349,14 +348,34 @@ import {
   RESULT_PORTRAIT_SIZE_PX,
 } from '../../assets/scripts/core/view/menu-layout';
 import { HUD_PORTRAIT_SPRITE_SIZE_PX } from '../../assets/scripts/core/view/hud-layout';
-import {
-  cachedCharacterPortrait,
-  clearPortraitCache,
-  loadCharacterPortrait,
-} from '../../assets/scripts/game/assets/portrait-icon';
-import { Hud } from '../../assets/scripts/game/hud';
-import { buildCharacterSelectScreen } from '../../assets/scripts/game/screens/character-select-screen';
-import { buildResultScreen } from '../../assets/scripts/game/screens/result-screen';
+import { PRUNED_M19_SKILL_IDS } from '../helpers/skill-fixtures';
+
+/**
+ * The portrait cache lives at module scope, so the integration tests re-import the module graph
+ * after `vi.resetModules()` to start each case cold instead of clearing a cache through a
+ * test-only runtime export.
+ */
+import type * as PortraitModule from '../../assets/scripts/game/assets/portrait-icon';
+import type * as HudModule from '../../assets/scripts/game/hud';
+import type * as CharacterSelectModule from '../../assets/scripts/game/screens/character-select-screen';
+import type * as ResultScreenModule from '../../assets/scripts/game/screens/result-screen';
+
+type PortraitApi = typeof PortraitModule;
+type HudApi = typeof HudModule;
+type CharacterSelectApi = typeof CharacterSelectModule;
+type ResultScreenApi = typeof ResultScreenModule;
+
+let portraits: PortraitApi;
+let hudModule: HudApi;
+let characterSelectScreen: CharacterSelectApi;
+let resultScreen: ResultScreenApi;
+
+async function importPortraitModules(): Promise<void> {
+  portraits = await import('../../assets/scripts/game/assets/portrait-icon');
+  hudModule = await import('../../assets/scripts/game/hud');
+  characterSelectScreen = await import('../../assets/scripts/game/screens/character-select-screen');
+  resultScreen = await import('../../assets/scripts/game/screens/result-screen');
+}
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MANIFEST_PATH = join(HERE, '..', '..', 'assets', 'resources', 'data', 'animations.json');
@@ -382,7 +401,6 @@ async function flushMicrotasks(): Promise<void> {
 
 describe('M19 skill prune (27 → 21), aegis-retribution rewire & legacy runSave safety', () => {
   beforeEach(() => {
-    clearPortraitCache();
     loadPixelTextureMock.mockClear();
     keyListeners.clear();
   });
@@ -498,15 +516,16 @@ describe('M19 skill prune (27 → 21), aegis-retribution rewire & legacy runSave
 });
 
 describe('M19 64×64 Hero Portrait integration (HUD, Character Select, Result Screen)', () => {
-  beforeEach(() => {
-    clearPortraitCache();
+  beforeEach(async () => {
+    vi.resetModules();
+    await importPortraitModules();
     loadPixelTextureMock.mockClear();
     keyListeners.clear();
   });
 
   it('loads all 4 hero portraits via loadPixelTexture (NEAREST) with exact 64×64 rect and cache dedup', async () => {
     for (const id of CHARACTER_IDS) {
-      const frame = await loadCharacterPortrait(id, realManifest);
+      const frame = await portraits.loadCharacterPortrait(id, realManifest);
       expect(frame.texture?.sheet).toBe(HERO_PORTRAIT_SHEETS[id]);
       expect(frame.rect).toMatchObject({
         x: 0,
@@ -518,14 +537,14 @@ describe('M19 64×64 Hero Portrait integration (HUD, Character Select, Result Sc
         width: PORTRAIT_SOURCE_SIZE_PX,
         height: PORTRAIT_SOURCE_SIZE_PX,
       });
-      expect(cachedCharacterPortrait(id, realManifest)).toBe(frame);
+      expect(portraits.cachedCharacterPortrait(id, realManifest)).toBe(frame);
     }
     expect(loadPixelTextureMock).toHaveBeenCalledTimes(4);
   });
 
   it('renders crisp nearest-filtered portrait in Top-Left HUD slot at 26×26 (SizeMode.CUSTOM) and updates across character switches with stale-async guard', async () => {
     const hudNode = new MockNode('hud-root');
-    const hud = hudNode.addComponent(Hud);
+    const hud = hudNode.addComponent(hudModule.Hud);
 
     await hud.init(100, '1/9', 'archer', realManifest);
 
@@ -561,7 +580,15 @@ describe('M19 64×64 Hero Portrait integration (HUD, Character Select, Result Sc
 
     // Stale async guard: if a slow load for `mage` resolves AFTER switching to `cultivator`,
     // the HUD must keep `cultivator`'s portrait and ignore `mage`'s late resolution.
-    clearPortraitCache();
+    // Cold cache and a slow `mage` load that resolves AFTER switching to `cultivator`.
+    vi.resetModules();
+    await importPortraitModules();
+    loadPixelTextureMock.mockClear();
+    const guardNode = new MockNode('hud-root-stale');
+    const guardHud = guardNode.addComponent(hudModule.Hud);
+    await guardHud.init(100, '1/9', 'archer', realManifest);
+    const guardSprite = findNodeByName(guardNode, 'portrait-sprite')!.getComponent(MockSprite)!;
+
     let resolveDelayedMage!: (tex: { sheet: string; width: number; height: number }) => void;
     loadPixelTextureMock.mockImplementationOnce(
       (sheet: string) =>
@@ -570,16 +597,16 @@ describe('M19 64×64 Hero Portrait integration (HUD, Character Select, Result Sc
         }),
     );
 
-    hud.setCharacter('mage', realManifest);
-    hud.setCharacter('cultivator', realManifest);
+    guardHud.setCharacter('mage', realManifest);
+    guardHud.setCharacter('cultivator', realManifest);
     await flushMicrotasks();
-    expect(hud.activeCharacterId).toBe('cultivator');
-    expect(sprite!.spriteFrame?.texture?.sheet).toBe(HERO_PORTRAIT_SHEETS.cultivator);
+    expect(guardHud.activeCharacterId).toBe('cultivator');
+    expect(guardSprite.spriteFrame?.texture?.sheet).toBe(HERO_PORTRAIT_SHEETS.cultivator);
 
     resolveDelayedMage({ sheet: HERO_PORTRAIT_SHEETS.mage, width: 64, height: 64 });
     await flushMicrotasks();
-    expect(hud.activeCharacterId).toBe('cultivator');
-    expect(sprite!.spriteFrame?.texture?.sheet).toBe(HERO_PORTRAIT_SHEETS.cultivator);
+    expect(guardHud.activeCharacterId).toBe('cultivator');
+    expect(guardSprite.spriteFrame?.texture?.sheet).toBe(HERO_PORTRAIT_SHEETS.cultivator);
   });
 
   it('renders 64×64 nearest-filtered portrait tabs on the Character Codex and updates the inspected class on focus & save changes', async () => {
@@ -590,8 +617,10 @@ describe('M19 64×64 Hero Portrait integration (HUD, Character Select, Result Sc
       selectedCharacter: 'ninja',
     };
 
-    const handle = await buildCharacterSelectScreen({
-      parent: parent as unknown as Parameters<typeof buildCharacterSelectScreen>[0]['parent'],
+    const handle = await characterSelectScreen.buildCharacterSelectScreen({
+      parent: parent as unknown as Parameters<
+        typeof characterSelectScreen.buildCharacterSelectScreen
+      >[0]['parent'],
       save,
       onSelectCharacter: vi.fn(),
       onUnlockCharacter: vi.fn(),
@@ -668,8 +697,8 @@ describe('M19 64×64 Hero Portrait integration (HUD, Character Select, Result Sc
     for (const [idx, heroId] of CHARACTER_IDS.entries()) {
       const parent = new MockNode(`result-root-${heroId}`);
       const won = idx % 2 === 0;
-      const screen = await buildResultScreen({
-        parent: parent as unknown as Parameters<typeof buildResultScreen>[0]['parent'],
+      const screen = await resultScreen.buildResultScreen({
+        parent: parent as unknown as Parameters<typeof resultScreen.buildResultScreen>[0]['parent'],
         result: {
           chapter: idx + 1,
           roomReached: won ? 9 : 5,

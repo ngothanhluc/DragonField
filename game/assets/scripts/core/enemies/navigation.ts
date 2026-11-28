@@ -704,7 +704,7 @@ export function separateEnemies(
 }
 
 /** A random free neighbour cell of `position` as a unit direction, or `null` when boxed in. */
-export function randomDetourDirection(
+function randomDetourDirection(
   field: FlowField,
   position: Vec2,
   random: () => number,

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ENEMY_BULLET_SPEED_TILES_PER_SECOND } from '../../assets/scripts/core/combat/enemy-fire';
-import { attackReleased, decideAction, type EnemyState } from '../../assets/scripts/core/enemies/behaviours';
+import { attackReleasedForRole, decideAction, type EnemyState } from '../../assets/scripts/core/enemies/behaviours';
 import { splitOnDeath } from '../../assets/scripts/core/enemies/splitter';
 import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { ENEMY_ROLES, parseLevelData, type EnemyRole, type LevelData, type Obstacle } from '../../assets/scripts/core/level/level-data';
@@ -75,7 +75,7 @@ describe('sniper', () => {
     const waiting = decideAction({ state: { ...sniper, action: first, actionStartedMs: 0 }, player, nowMs: 799, level });
     expect(waiting.kind).toBe('telegraph');
     const after = decideAction({ state: { ...sniper, action: first, actionStartedMs: 0 }, player, nowMs: 1000, level });
-    expect(attackReleased(first, after)).toBe('shot');
+    expect(attackReleasedForRole('sniper', first, after)).toBe('shot');
   });
 
   it('never telegraphs without line of sight', () => {

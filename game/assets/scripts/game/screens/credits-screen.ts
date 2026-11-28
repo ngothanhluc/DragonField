@@ -39,7 +39,7 @@ export function buildCreditsScreen(options: CreditsScreenOptions): Promise<MenuS
 }
 
 /** Project page on the portfolio — covers the 2023 Unity build and this one. Opens a new tab without leaving the game. */
-export const PORTFOLIO_URL = 'https://lukeinc.tech/projects/dragon-field';
+const PORTFOLIO_URL = 'https://lukeinc.tech/projects/dragon-field';
 
 function openPortfolio(): void {
   window.open(PORTFOLIO_URL, '_blank', 'noopener');

@@ -8,7 +8,7 @@ import { getLocale, localizeSkillDescription, t, type Locale } from '../i18n';
 import type { SkillDef, SkillTag } from './pool';
 
 /** Twin Shot spread angle, degrees — matches `shot-effects.ts`. */
-export const TWIN_SPREAD_DEGREES = 12;
+const TWIN_SPREAD_DEGREES = 12;
 
 /**
  * One description line for **each stack** of a skill or Evolution. Multiple tags join with " · ".
@@ -34,7 +34,7 @@ export function skillAbbreviation(def: SkillDef): string {
 }
 
 /** Description text for one tag, computed for one stack. */
-export function describeTag(tag: SkillTag, locale: Locale = getLocale()): string {
+function describeTag(tag: SkillTag, locale: Locale = getLocale()): string {
   switch (tag.kind) {
     case 'damage-add':
       return t('tag.damageAdd', { amount: formatNumber(tag.amount) }, locale);

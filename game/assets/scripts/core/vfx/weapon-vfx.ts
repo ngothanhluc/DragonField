@@ -66,10 +66,10 @@ export const ELEMENT_TINTS: Readonly<Record<VfxElement, Rgb>> = {
 };
 
 /** Sharpen at this many stacks upgrades the plain shuriken/kunai to its Big variant. */
-export const SHARPEN_BIG_STACKS = 3;
+const SHARPEN_BIG_STACKS = 3;
 
 /** Total stacks at which the aura appears even without an Epic skill. */
-export const AURA_STACK_THRESHOLD = 8;
+const AURA_STACK_THRESHOLD = 8;
 
 /** The top rarity: one Epic skill is enough to show the aura. */
 const AURA_RARITY: Rarity = 'epic';
@@ -120,18 +120,6 @@ export function playerProjectileLook(owned: ReadonlyMap<string, number>): Projec
     return { key: big ? 'fx.big-kunai' : 'fx.kunai', tint: null };
   }
   return { key: big ? 'fx.big-shuriken' : 'fx.shuriken', tint: null };
-}
-
-/**
- * Trail colour of one player bullet: a crit is always yellow, whatever the loadout;
- * otherwise the strongest element; no element → no trail (`null`).
- */
-export function trailElement(
-  owned: ReadonlyMap<string, number>,
-  crit: boolean,
-): VfxElement | null {
-  if (crit) return 'crit';
-  return strongestElement(owned);
 }
 
 /**

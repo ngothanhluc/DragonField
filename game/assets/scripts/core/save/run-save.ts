@@ -29,7 +29,7 @@ export const RUN_SAVE_VERSION = 2;
 /** Conversion factor from legacy heart units to M17 RPG HP units (1 heart = 20 HP). */
 export const LEGACY_HEART_TO_HP_SCALE = 20;
 /** Legacy v1 saves with `maxHearts <= 20` are treated as heart-scale and multiplied by 20. */
-export const LEGACY_HEART_MAX_THRESHOLD = 20;
+const LEGACY_HEART_MAX_THRESHOLD = 20;
 
 const VALID_DOORS: ReadonlySet<string> = new Set<DoorReward>([
   'xp',

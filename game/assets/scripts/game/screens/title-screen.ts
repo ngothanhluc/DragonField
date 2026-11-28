@@ -19,14 +19,11 @@ import type { ActiveRunSave } from '../../core/save/run-save';
 import type { BestProgress } from '../../core/save/save-data';
 import {
   formatContinueRunDetail,
-  formatTitleCharacterDetail as formatCharacterDetail,
   formatTitleCharacterLabel as formatCharacterLabel,
   formatTitleInfoLines,
 } from '../../core/view/menu-layout';
 import { formatBest } from '../chapter-select';
 import { buildMenuScreen, MENU_COLUMN_WIDTH, type MenuItem, type MenuScreen } from './menu';
-
-export { formatCharacterDetail, formatCharacterLabel, formatContinueRunDetail };
 
 export interface TitleScreenOptions {
   readonly parent: Parameters<typeof buildMenuScreen>[0]['parent'];

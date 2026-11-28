@@ -107,13 +107,13 @@ type UITransform = InstanceType<typeof CocosUITransform>;
 /** `Heart.png` 80×16 = 5 states of 16×16 laid out horizontally, empty → full (import-checklist §3.5). */
 export const HEART_SHEET = 'resources/art/ui/Heart.png';
 /** Pack `Items/Treasure/GoldCoin.png` (7×7), rendered at 2× (14×14) with NEAREST filtering. */
-export const GOLD_COIN_SHEET = 'resources/art/ui/coin/GoldCoin.png';
+const GOLD_COIN_SHEET = 'resources/art/ui/coin/GoldCoin.png';
 /** Pack `Ui/Arrow.png` (13×13), rendered at 1× and rotated right (`▶`) for the room counter. */
-export const ROOM_ICON_SHEET = 'resources/art/ui/Arrow.png';
+const ROOM_ICON_SHEET = 'resources/art/ui/Arrow.png';
 /** Pack skull monster frame `(0, 0, 16, 16)`, rendered at 1× for the enemies-remaining counter. */
-export const ENEMY_ICON_SHEET = 'resources/art/monsters/skull-blue/SpriteSheet.png';
+const ENEMY_ICON_SHEET = 'resources/art/monsters/skull-blue/SpriteSheet.png';
 /** Flat-centre Theme Wood 9-slice (`nine_path_panel_interior.png`, 16×16) — stretches without double frames. */
-export const HUD_PLATE_SHEET = 'resources/art/ui/theme-wood/nine_path_panel_interior.png';
+const HUD_PLATE_SHEET = 'resources/art/ui/theme-wood/nine_path_panel_interior.png';
 
 /** Boss health bar background — reuses the pack's wooden button, tinted per state. */
 const BAR_SHEET = 'resources/art/ui/theme-wood/button_normal.png';

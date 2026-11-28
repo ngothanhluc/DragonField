@@ -10,8 +10,7 @@
  */
 import { ROOM_COLS, ROOM_ROWS } from './level-data';
 
-export const WATER_KINDS = ['river', 'waterfall'] as const;
-export type WaterKind = (typeof WATER_KINDS)[number];
+export type WaterKind = 'river' | 'waterfall';
 
 /**
  * Largest room a water area may address. A normal room is 2×2 screens since #66; the bound stays
@@ -106,11 +105,6 @@ export function waterAreasFor(
   room: number,
 ): readonly WaterArea[] {
   return layout.rooms[String(chapter)]?.[String(room)] ?? [];
-}
-
-/** Whether a (tile) cell falls inside an area — for tests/debug tools. */
-export function areaContains(area: WaterArea, x: number, y: number): boolean {
-  return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
 }
 
 /** One staggered animated water ripple inside a `river` area (pure, no `cc`). */

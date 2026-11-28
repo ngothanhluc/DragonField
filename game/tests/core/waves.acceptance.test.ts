@@ -8,10 +8,10 @@ import { decideAction, type EnemyState } from '../../assets/scripts/core/enemies
 import { ENEMY_TUNING, TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   WaveScheduler,
-  canAttackFrom,
   edgeArrowTargets,
   roomEnemyTotal,
 } from '../../assets/scripts/core/enemies/wave-scheduler';
+import { canAttackFrom } from '../../assets/scripts/core/view/view-rect';
 import { chapterFromLevels } from '../../assets/scripts/core/level/chapter';
 import type { LevelData, Obstacle } from '../../assets/scripts/core/level/level-data';
 import type { Vec2 } from '../../assets/scripts/core/math/vec2';

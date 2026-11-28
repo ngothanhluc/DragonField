@@ -5,7 +5,6 @@ import {
   ascensionModifiers,
   ascensionSummaryLines,
   clampAscension,
-  nextAscensionUnlock,
 } from '../../assets/scripts/core/run/ascension';
 
 describe('clampAscension', () => {
@@ -172,27 +171,5 @@ describe('ascensionLabel & ascensionSummaryLines', () => {
     expect(joined).toContain('+25% Fire rate');
     expect(joined).toContain('+35% Shop price');
     expect(joined).toContain('+85% Gold');
-  });
-});
-
-describe('nextAscensionUnlock', () => {
-  it('unlocks the next tier sequentially up to MAX_ASCENSION', () => {
-    expect(nextAscensionUnlock(0, 0)).toBe(1);
-    expect(nextAscensionUnlock(1, 1)).toBe(2);
-    expect(nextAscensionUnlock(2, 2)).toBe(3);
-    expect(nextAscensionUnlock(3, 3)).toBe(4);
-    expect(nextAscensionUnlock(4, 4)).toBe(5);
-    expect(nextAscensionUnlock(5, 5)).toBe(5);
-  });
-
-  it('never regresses or jumps ahead when replaying a lower tier', () => {
-    expect(nextAscensionUnlock(0, 3)).toBe(3);
-    expect(nextAscensionUnlock(1, 3)).toBe(3);
-    expect(nextAscensionUnlock(2, 3)).toBe(3);
-  });
-
-  it('ignores invalid clearedAscension without unlocking tier 1', () => {
-    expect(nextAscensionUnlock(-1, 0)).toBe(0);
-    expect(nextAscensionUnlock(Number.NaN, 2)).toBe(2);
   });
 });

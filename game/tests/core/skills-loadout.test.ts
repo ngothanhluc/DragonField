@@ -4,7 +4,7 @@ import { describeSkill, skillAbbreviation } from '../../assets/scripts/core/skil
 import { EVOLUTIONS } from '../../assets/scripts/core/skills/evolutions';
 import { SkillLoadout, pickupHeal } from '../../assets/scripts/core/skills/loadout';
 import { SKILLS, getSkill } from '../../assets/scripts/core/skills/pool';
-import { estimateDps } from '../../assets/scripts/core/skills/derived-stats';
+import { estimateDps } from '../helpers/dps-estimate';
 
 describe('SkillLoadout', () => {
   it('acquire adds stacks and stops at maxStacks', () => {
