@@ -291,7 +291,9 @@ function makeLiveFakePlayer(startHearts = 2, maxHearts = 6, position = { x: 10, 
     step: vi.fn(),
     startDash: vi.fn(),
     applyDamage: vi.fn((nowMs: number, amount: number) => {
-      return health.tryDamage(amount, nowMs).applied;
+      const result = health.tryDamage(amount, nowMs);
+      if (!result.applied) return { kind: 'ignored' } as const;
+      return { kind: 'hit', hp: result.hp, dead: result.dead } as const;
     }),
     forceKill: vi.fn(() => {
       health.setHearts(0);
