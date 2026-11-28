@@ -5,7 +5,7 @@
  * linearly with `rerollsUsed` (`baseCost + costStep * rerollsUsed`). Shared gold spends current run
  * gold first and falls back to banked meta save gold, matching `core/run/special-rooms.ts`.
  */
-import { XP_TUNING, type XpRerollTuning } from '../enemies/tuning';
+import { XP_TUNING, type XpRerollTuning } from '../tuning/tuning';
 import { shopGold } from '../run/special-rooms';
 import type { SaveData } from '../save/save-data';
 

@@ -35,7 +35,7 @@ import {
 import type { BulletPool } from '../core/combat/bullets';
 import { accumulateDamage } from '../core/combat/integer-damage';
 import { telegraphProgress } from '../core/combat/telegraph';
-import { FEEL_TUNING } from '../core/enemies/tuning';
+import { FEEL_TUNING } from '../core/tuning/tuning';
 import type { ScreenShake } from '../core/feel/screen-shake';
 import { squashScale } from '../core/feel/squash';
 import type { EnemyRole } from '../core/level/level-data';

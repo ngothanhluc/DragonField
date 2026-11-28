@@ -3,7 +3,7 @@
  * card selection, and escalating gold reroll economics (ADR-021).
  */
 import { describe, expect, it } from 'vitest';
-import { XP_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { XP_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { SeededRng } from '../../assets/scripts/core/rng';
 import { createDefaultSave } from '../../assets/scripts/core/save/save-data';
 import { EVOLUTIONS } from '../../assets/scripts/core/skills/evolutions';

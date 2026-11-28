@@ -18,7 +18,7 @@ import {
   type CharacterDef,
   type CharacterId,
 } from '../characters/roster';
-import { CHARACTERS_TUNING } from '../enemies/tuning';
+import { CHARACTERS_TUNING } from '../tuning/tuning';
 import { localizeCharacterField, localizeSkillName, t, type Locale } from '../i18n';
 import { applyCharacterBaseStats } from '../meta/run-stats';
 import { DEFAULT_COMBAT } from '../config';

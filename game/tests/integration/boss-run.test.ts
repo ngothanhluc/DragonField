@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSSES, BOSS_IDS } from '../../assets/scripts/core/boss/boss-defs';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
-import { BOSS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { BOSS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { ROOM_COLS, ROOM_ROWS } from '../../assets/scripts/core/level/level-data';
 import {
   BOSS_RUN_STEP_MS,

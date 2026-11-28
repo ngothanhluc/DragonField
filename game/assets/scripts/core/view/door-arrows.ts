@@ -6,7 +6,7 @@
  * An off-screen door keeps its reward, so the HUD can draw the exact icon the door shows.
  */
 import type { ViewRect } from '../camera/follow-camera';
-import { DOORS_TUNING } from '../enemies/tuning';
+import { DOORS_TUNING } from '../tuning/tuning';
 import { distance, type Vec2 } from '../math/vec2';
 import type { DoorReward } from '../run/doors';
 import { insideViewRect } from './view-rect';

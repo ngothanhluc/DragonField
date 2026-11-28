@@ -18,7 +18,7 @@ import {
   type EnemyState,
 } from '../../assets/scripts/core/enemies/behaviours';
 import { eliteExtraCharges, eliteScale } from '../../assets/scripts/core/enemies/elite';
-import { ENEMY_TUNING, TUNING_SOURCE, parseTuning } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING, TUNING_SOURCE, parseTuning } from '../../assets/scripts/core/tuning/tuning';
 import { parseLevelData, type EnemyRole } from '../../assets/scripts/core/level/level-data';
 
 const level = parseLevelData({

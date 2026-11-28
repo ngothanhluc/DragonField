@@ -21,7 +21,7 @@ import {
   nextWaveIndex,
   spawnWave,
 } from '../../assets/scripts/core/enemies/waves';
-import { ENEMY_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   parseLevelData,
   type EnemyRole,

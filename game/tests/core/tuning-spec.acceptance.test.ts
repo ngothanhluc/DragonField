@@ -6,26 +6,26 @@ import {
   TUNING_SOURCE,
   parseTuning,
   type DashTuning,
-} from "../../assets/scripts/core/enemies/tuning";
-import type * as TuningSpec from "../../assets/scripts/core/enemies/tuning-spec";
-import type { InferBlock } from "../../assets/scripts/core/enemies/tuning-spec";
+} from "../../assets/scripts/core/tuning/tuning";
+import type * as TuningSpec from "../../assets/scripts/core/tuning/tuning-spec";
+import type { InferBlock } from "../../assets/scripts/core/tuning/tuning-spec";
 
 /**
  * Acceptance for the declarative tuning spec: one spec per block, from which the type, the
  * parser, the zero value and the field list are derived generically. `dash` is the pilot block;
- * every other block keeps its hand-written form.
+ * the remaining blocks were migrated onto the same spec afterwards.
  */
 
 const SCHEMA_PATH = new URL(
-  "../../assets/scripts/core/enemies/tuning-schema.ts",
+  "../../assets/scripts/core/tuning/tuning-schema.ts",
   import.meta.url,
 );
 const SPEC_PATH = new URL(
-  "../../assets/scripts/core/enemies/tuning-spec.ts",
+  "../../assets/scripts/core/tuning/tuning-spec.ts",
   import.meta.url,
 );
 const SPEC_META_PATH = new URL(
-  "../../assets/scripts/core/enemies/tuning-spec.ts.meta",
+  "../../assets/scripts/core/tuning/tuning-spec.ts.meta",
   import.meta.url,
 );
 const ASSETS_DIR = new URL("../../assets/", import.meta.url);
@@ -36,7 +36,7 @@ let spec: SpecModule | undefined;
 
 beforeAll(async () => {
   try {
-    spec = await import("../../assets/scripts/core/enemies/tuning-spec");
+    spec = await import("../../assets/scripts/core/tuning/tuning-spec");
   } catch {
     spec = undefined;
   }
@@ -45,7 +45,7 @@ beforeAll(async () => {
 function specModule(): SpecModule {
   expect(
     spec,
-    "core/enemies/tuning-spec.ts must exist and export the generic spec API",
+    "core/tuning/tuning-spec.ts must exist and export the generic spec API",
   ).toBeDefined();
   return spec as SpecModule;
 }

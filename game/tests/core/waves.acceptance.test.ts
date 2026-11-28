@@ -5,7 +5,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decideAction, type EnemyState } from '../../assets/scripts/core/enemies/behaviours';
-import { ENEMY_TUNING, TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING, TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   WaveScheduler,
   canAttackFrom,

@@ -13,7 +13,7 @@ import {
 import {
   ACTIVE_SKILL_TUNING,
   CHARACTERS_TUNING,
-} from "../../assets/scripts/core/enemies/tuning";
+} from "../../assets/scripts/core/tuning/tuning";
 import type * as HitHitstop from "../../assets/scripts/core/combat/hit-hitstop";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

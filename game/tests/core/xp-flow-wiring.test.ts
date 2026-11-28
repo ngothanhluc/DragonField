@@ -44,7 +44,7 @@ vi.mock('cc', () => {
   };
 });
 
-import { DOORS_TUNING, XP_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { DOORS_TUNING, XP_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { WaveScheduler } from '../../assets/scripts/core/enemies/wave-scheduler';
 import { RunRewards } from '../../assets/scripts/core/run/run-rewards';
 import { createDefaultSave, serializeSave, type SaveData } from '../../assets/scripts/core/save/save-data';

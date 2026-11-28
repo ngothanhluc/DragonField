@@ -103,7 +103,7 @@ import {
   NAVIGATION_TUNING,
   PICKUPS_TUNING,
   SPECIAL_ROOMS_TUNING,
-} from '../assets/scripts/core/enemies/tuning';
+} from '../assets/scripts/core/tuning/tuning';
 import { ActionBuffer } from '../assets/scripts/core/input/action-buffer';
 import {
   activeSkillConfigFor,

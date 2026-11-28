@@ -20,7 +20,7 @@
  *
  * Pure TS: no `cc`, no file reads.
  */
-import type { NinjaClassSkillsTuning } from '../enemies/tuning';
+import type { NinjaClassSkillsTuning } from '../tuning/tuning';
 import { distanceSquared, type Vec2 } from '../math/vec2';
 import type { ClassSkillEffect } from './class-skill-hooks';
 

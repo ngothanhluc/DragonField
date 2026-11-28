@@ -10,7 +10,7 @@
  * (`layout: "strip"` in `assets/resources/data/animations.json`), so core only *names*
  * animations while the adapter handles slicing and flipping.
  */
-import { BOSS_TUNING } from '../enemies/tuning';
+import { BOSS_TUNING } from '../tuning/tuning';
 
 export const BOSS_IDS = [
   'tengu',

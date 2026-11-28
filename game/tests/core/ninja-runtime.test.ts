@@ -17,7 +17,7 @@ import {
   type NinjaApplyContext,
   type NinjaTarget,
 } from '../../assets/scripts/core/skills/ninja-runtime';
-import { CLASS_SKILLS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { CLASS_SKILLS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 
 const STACK = 1;
 const TUNING = CLASS_SKILLS_TUNING.ninja;

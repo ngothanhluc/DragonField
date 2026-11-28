@@ -23,7 +23,7 @@ import { firstHit } from '../combat/bullets';
 import { obstacleNear, type LevelData } from '../level/level-data';
 import type { Vec2 } from '../math/vec2';
 import { circleOverlapsObstacle, moveWithCollision } from '../movement/collision';
-import { ENEMY_TUNING, type EnemiesTuning } from './tuning';
+import { ENEMY_TUNING, type EnemiesTuning } from '../tuning/tuning';
 
 /** Tile grid; a cell is blocked when a circle of the grid's radius at its centre overlaps an obstacle. */
 export interface NavGrid {

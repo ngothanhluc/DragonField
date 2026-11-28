@@ -11,7 +11,7 @@ import { FollowCamera } from '../../assets/scripts/core/camera/follow-camera';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
 import { ROOM_EDGE_MARGIN_TILES } from '../../assets/scripts/core/enemies/behaviours';
 import { buildFlowField, buildNavGrid } from '../../assets/scripts/core/enemies/navigation';
-import { CAMERA_TUNING, WAVES_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { CAMERA_TUNING, WAVES_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import {
   WaveScheduler,
   roomEnemyTotal,

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import * as Tuning from "../../assets/scripts/core/enemies/tuning";
+import * as Tuning from "../../assets/scripts/core/tuning/tuning";
 import {
   TUNING,
   TUNING_SOURCE,
@@ -16,11 +16,11 @@ import {
   type CombatTuning,
   type NinjaShadowCloneTuning,
   type TuningCharacterId,
-} from "../../assets/scripts/core/enemies/tuning";
+} from "../../assets/scripts/core/tuning/tuning";
 import {
   blockFields,
   type BlockSpec,
-} from "../../assets/scripts/core/enemies/tuning-spec";
+} from "../../assets/scripts/core/tuning/tuning-spec";
 
 /**
  * Acceptance for moving the player (`combat`), `activeSkill`, `classSkills` and `characters`
@@ -30,7 +30,7 @@ import {
  */
 
 const SCHEMA_PATH = new URL(
-  "../../assets/scripts/core/enemies/tuning-schema.ts",
+  "../../assets/scripts/core/tuning/tuning-schema.ts",
   import.meta.url,
 );
 

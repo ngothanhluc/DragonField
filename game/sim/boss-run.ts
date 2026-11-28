@@ -60,7 +60,7 @@ import { StatusEffects } from '../assets/scripts/core/combat/status-effects';
 import type { Targetable } from '../assets/scripts/core/combat/targeting';
 import { DEFAULT_COMBAT } from '../assets/scripts/core/config';
 import { maxHealthFor } from '../assets/scripts/core/enemies/behaviours';
-import { DASH_TUNING, FEEL_TUNING } from '../assets/scripts/core/enemies/tuning';
+import { DASH_TUNING, FEEL_TUNING } from '../assets/scripts/core/tuning/tuning';
 import { ActionBuffer } from '../assets/scripts/core/input/action-buffer';
 import {
   activeSkillConfigFor,

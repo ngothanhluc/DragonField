@@ -19,7 +19,7 @@
  *
  * Pure TS: no `cc`, no file reads.
  */
-import type { CultivatorClassSkillsTuning } from '../enemies/tuning';
+import type { CultivatorClassSkillsTuning } from '../tuning/tuning';
 import { distanceSquared, type Vec2 } from '../math/vec2';
 import type { ClassSkillEffect, ClassSkillStackSource } from './class-skill-hooks';
 import {

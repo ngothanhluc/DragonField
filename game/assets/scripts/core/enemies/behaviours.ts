@@ -8,7 +8,7 @@
  * - Calling twice with the same parameters at the same `nowMs` gives the same result.
  *
  * Numbers (health, speed, cooldown, telegraph, range band, elite multipliers, elite
- * extra attacks) **do not live in this file** — all come from `enemies/tuning.ts`,
+ * extra attacks) **do not live in this file** — all come from `core/tuning/tuning.ts`,
  * i.e. `game/config/tuning.json` (emitted into `tuning.generated.ts` by `bun run gen`).
  * Functions take an optional `tuning` parameter so
  * tests can inject a different number set and prove nothing is hardcoded;
@@ -34,7 +34,7 @@ import { obstacleNear } from '../level/level-data';
 import { distance, type Vec2 } from '../math/vec2';
 import { canAttackFrom } from '../view/view-rect';
 import { computeFlankTarget, flankSideFor, hasLineOfSight } from './navigation';
-import { ENEMY_TUNING, CHAPTER_TUNING, WAVES_TUNING, type EnemiesTuning, type EnemyRoleTuning } from './tuning';
+import { ENEMY_TUNING, CHAPTER_TUNING, WAVES_TUNING, type EnemiesTuning, type EnemyRoleTuning } from '../tuning/tuning';
 
 export { computeFlankTarget, computePredictiveAim, flankSideFor, predictiveLeadFactorFor };
 

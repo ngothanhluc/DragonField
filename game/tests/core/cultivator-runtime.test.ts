@@ -7,7 +7,7 @@
  * hit lands, recharge).
  */
 import { describe, expect, it } from 'vitest';
-import { CLASS_SKILLS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { CLASS_SKILLS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import type {
   ClassSkillEffect,
   ClassSkillStackSource,

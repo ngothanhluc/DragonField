@@ -6,7 +6,7 @@
  */
 import { distance, type Vec2 } from '../math/vec2';
 import type { EnemyState } from './behaviours';
-import { CHAPTER_TUNING, ENEMY_TUNING, type EnemiesTuning } from './tuning';
+import { CHAPTER_TUNING, ENEMY_TUNING, type EnemiesTuning } from '../tuning/tuning';
 
 /** One radial AoE blast triggered when a bomber finishes its fuse telegraph. */
 export interface BomberBlastSpec {

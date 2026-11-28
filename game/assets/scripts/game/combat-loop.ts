@@ -70,7 +70,7 @@ import type { Targetable } from '../core/combat/targeting';
 import { DEFAULT_COMBAT } from '../core/config';
 import type { EnemyState } from '../core/enemies/behaviours';
 import { ROOM_EDGE_MARGIN_TILES, maxHealthFor } from '../core/enemies/behaviours';
-import { ENEMY_TUNING } from '../core/enemies/tuning';
+import { ENEMY_TUNING } from '../core/tuning/tuning';
 import { planStressTopUp } from '../core/perf/stress-plan';
 import {
   bomberBlastSpec,
@@ -87,7 +87,7 @@ import {
   NAVIGATION_TUNING,
   CLASS_SKILLS_TUNING,
   XP_TUNING,
-} from '../core/enemies/tuning';
+} from '../core/tuning/tuning';
 import { eliteVolleyAngles } from '../core/enemies/elite';
 import { splitOnDeath } from '../core/enemies/splitter';
 import { RoomNavigation, separateEnemies, type SeparationBody } from '../core/enemies/navigation';

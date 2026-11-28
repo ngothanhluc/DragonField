@@ -7,7 +7,7 @@
  * object allocations. When the pool reaches `capacity`, the oldest orb's XP is merged into the
  * next-oldest live orb before reclaiming its slot so total XP is never lost and memory never grows.
  */
-import { XP_TUNING, type XpOrbsTuning } from '../enemies/tuning';
+import { XP_TUNING, type XpOrbsTuning } from '../tuning/tuning';
 import type { Vec2 } from '../math/vec2';
 
 export type XpOrbPhase = 'scatter' | 'idle' | 'magnet' | 'vacuum';

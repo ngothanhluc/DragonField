@@ -11,7 +11,7 @@ import {
 import { HealthState } from '../../assets/scripts/core/combat/health';
 import { DEFAULT_COMBAT } from '../../assets/scripts/core/config';
 import { eliteVolleyAngles } from '../../assets/scripts/core/enemies/elite';
-import { ENEMY_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 
 const PLAYER = { x: 16, y: 9 };
 const ENEMY = { x: 16, y: 4 };

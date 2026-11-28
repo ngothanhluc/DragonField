@@ -4,7 +4,7 @@
  * end-to-end behaviour; these pin the individual helpers.
  */
 import { describe, expect, it } from 'vitest';
-import { CLASS_SKILLS_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { CLASS_SKILLS_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import type { Vec2 } from '../../assets/scripts/core/math/vec2';
 import type { SeededRng } from '../../assets/scripts/core/rng';
 import type {

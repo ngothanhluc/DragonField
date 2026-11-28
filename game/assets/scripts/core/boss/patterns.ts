@@ -31,7 +31,7 @@
  * are **radians**, 0 = +x, `Math.PI / 2` = +y (down).
  */
 import { TELEGRAPH_MS } from '../combat/telegraph';
-import { BOSS_TUNING } from '../enemies/tuning';
+import { BOSS_TUNING } from '../tuning/tuning';
 import { ROOM_COLS, ROOM_ROWS, type EnemyRole } from '../level/level-data';
 import { distance, type Vec2 } from '../math/vec2';
 import type { SeededRng } from '../rng';

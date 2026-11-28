@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   TUNING_SOURCE,
   parseTuning,
-} from '../../assets/scripts/core/enemies/tuning';
+} from '../../assets/scripts/core/tuning/tuning';
 
 /**
  * The signature cross-field rule only compares two valid counts. An invalid

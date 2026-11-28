@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { ENEMY_BULLET_SPEED_TILES_PER_SECOND } from '../../assets/scripts/core/combat/enemy-fire';
 import { attackReleased, decideAction, type EnemyState } from '../../assets/scripts/core/enemies/behaviours';
 import { splitOnDeath } from '../../assets/scripts/core/enemies/splitter';
-import { ENEMY_TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { ENEMY_TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { ENEMY_ROLES, parseLevelData, type EnemyRole, type LevelData, type Obstacle } from '../../assets/scripts/core/level/level-data';
 import { simulateRun } from '../../sim/run-simulation';
 

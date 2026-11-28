@@ -7,10 +7,10 @@
  * and this file only imports that module:
  *
  * ```text
- * config/tuning.json  --bun run gen-->  core/enemies/tuning.generated.ts
+ * config/tuning.json  --bun run gen-->  core/tuning/tuning.generated.ts
  *                                              |
  *                                              v
- *                                        core/enemies/tuning.ts
+ *                                        core/tuning/tuning.ts
  * ```
  *
  * Why not import the JSON directly: everything under `assets/` is content of the

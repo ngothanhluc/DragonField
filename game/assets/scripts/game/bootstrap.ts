@@ -101,7 +101,7 @@ import {
 } from '../core/hub';
 import { pickBoss } from '../core/boss/boss-pool';
 import { DEFAULT_COMBAT } from '../core/config';
-import { DOORS_TUNING, PICKUPS_TUNING, SPECIAL_ROOMS_TUNING, XP_TUNING } from '../core/enemies/tuning';
+import { DOORS_TUNING, PICKUPS_TUNING, SPECIAL_ROOMS_TUNING, XP_TUNING } from '../core/tuning/tuning';
 import { edgeArrowTargets, roomEnemyTotal } from '../core/enemies/wave-scheduler';
 import {
   XpTracker,

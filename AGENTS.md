@@ -46,7 +46,7 @@ The Cloudflare check `Workers Builds: yokai-field` always fails on non-productio
 ```bash
 cd game
 bun run check      # required before reporting "done": check:config + tsc + vitest + eslint
-bun run gen        # regenerate tuning.generated.ts from config/tuning.json
+bun run gen        # regenerate core/tuning/tuning.generated.ts from config/tuning.json
 bun run check:config  # only check whether generated code drifted from the JSON
 bun run test       # vitest
 bun run typecheck  # tsc --noEmit
@@ -122,7 +122,7 @@ art-source/            # full pack, NOT committed (gitignored)
 ## Conventions
 
 - Files/directories: `kebab-case`. Classes/types: `PascalCase`. Variables/functions: `camelCase`.
-- One directory per system in `core/`: `combat/`, `skills/`, `run/`, `meta/`, `save/`, `level/`.
+- One directory per system in `core/`: `combat/`, `skills/`, `run/`, `meta/`, `save/`, `level/`, `tuning/`.
 - No `any` unless unavoidable, and it needs a comment explaining why.
 - Commit message: `type(scope): description` — `feat`, `fix`, `refactor`, `docs`, `test`, `chore`.
 

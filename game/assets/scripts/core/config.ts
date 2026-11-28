@@ -3,11 +3,11 @@
  * See docs/gdd.md §3.
  *
  * The real numbers live in `game/config/tuning.json`, which `scripts/gen-tuning.ts`
- * compiles into `enemies/tuning.generated.ts` and `enemies/tuning.ts` validates;
+ * compiles into `core/tuning/tuning.generated.ts` and `core/tuning/tuning.ts` validates;
  * this file only keeps **names + types** so the rest of the code imports a stable
  * interface. Changing balance = edit the JSON + `bun run gen`, not this file.
  */
-import { COMBAT_TUNING } from './enemies/tuning';
+import { COMBAT_TUNING } from './tuning/tuning';
 
 export interface CombatConfig {
   /** Shots per second in the base state. */

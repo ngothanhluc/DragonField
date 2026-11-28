@@ -4,7 +4,7 @@
  * next room's clear reward (skill pick or a gold bonus).
  */
 import { describe, expect, it } from 'vitest';
-import { TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { chapterFromLevels } from '../../assets/scripts/core/level/chapter';
 import { COMBAT_REWARDS, clearRewardFor, doorOffers, type DoorReward } from '../../assets/scripts/core/run/doors';
 import { simulateRun } from '../../sim/run-simulation';

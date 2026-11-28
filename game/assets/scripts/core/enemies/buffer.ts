@@ -7,7 +7,7 @@
 import { bufferShotPlan } from '../combat/enemy-fire';
 import { distance, type Vec2 } from '../math/vec2';
 import type { EnemyState } from './behaviours';
-import { ENEMY_TUNING, type EnemiesTuning } from './tuning';
+import { ENEMY_TUNING, type EnemiesTuning } from '../tuning/tuning';
 
 /** Outcome of a buffer completing its telegraph cast. */
 export type BufferPulseResult =

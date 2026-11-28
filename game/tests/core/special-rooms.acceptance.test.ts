@@ -3,7 +3,7 @@
  * and chest rooms, and the doors now offer them.
  */
 import { describe, expect, it } from 'vitest';
-import { TUNING } from '../../assets/scripts/core/enemies/tuning';
+import { TUNING } from '../../assets/scripts/core/tuning/tuning';
 import { doorOffers, type DoorReward } from '../../assets/scripts/core/run/doors';
 import {
   buyFromShop,
