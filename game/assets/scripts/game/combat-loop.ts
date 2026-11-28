@@ -11,8 +11,8 @@
  * - **Time**: `HitstopClock` consumes real time and returns simulated time;
  *   `nowMs` only advances by the simulated part, so telegraph/i-frames/cooldowns/bullet TTL
  *   all stand still during the 70 ms hitstop (no desync).
- * - **Enemy decisions**: `EnemyView.step` calls `decideAction`; here we only read the
- *   result (`released`, `chargeSweep`).
+ * - **Enemy decisions**: `EnemyView.step` runs `core/enemies/enemy-step.ts`; here we only read
+ *   the result (`released`, `chargeSweep`) and turn it into bullets, blasts or auras.
  * - **Geometry**: `segmentHitsCircle` for dashes, `hitsCircle` for bullets, `firstHit`
  *   for obstacles.
  *
@@ -43,10 +43,6 @@ import { CultivatorSkillRuntime } from '../core/skills/cultivator-runtime';
 import { firstHit, hitsCircle } from '../core/combat/bullets';
 import {
   fireEnemyVolley,
-  casterShotPlan,
-  gunnerShotPlan,
-  scheduleGunnerFollowUp,
-  sniperShotPlan,
   stepPendingGunnerVolleys,
   type PendingGunnerVolley,
 } from '../core/combat/enemy-fire';
@@ -73,14 +69,13 @@ import { ROOM_EDGE_MARGIN_TILES, maxHealthFor } from '../core/enemies/behaviours
 import { ENEMY_TUNING } from '../core/tuning/tuning';
 import { planStressTopUp } from '../core/perf/stress-plan';
 import {
-  bomberBlastSpec,
   isInsideBomberBlast,
-  scheduleFollowUpBlast,
   stepPendingBlasts,
   type BomberBlastSpec,
   type PendingBomberBlast,
 } from '../core/enemies/bomber';
-import { EnemyBuffTracker, resolveBufferPulse, type BufferPulseResult } from '../core/enemies/buffer';
+import { EnemyBuffTracker, type BufferPulseResult } from '../core/enemies/buffer';
+import { planEnemyAttack, type EnemyAttackPlan } from '../core/enemies/enemy-step';
 import {
   DASH_TUNING,
   FEEL_TUNING,
@@ -88,7 +83,6 @@ import {
   CLASS_SKILLS_TUNING,
   XP_TUNING,
 } from '../core/tuning/tuning';
-import { eliteVolleyAngles } from '../core/enemies/elite';
 import { splitOnDeath } from '../core/enemies/splitter';
 import { RoomNavigation, separateEnemies, type SeparationBody } from '../core/enemies/navigation';
 import type { ScreenShake } from '../core/feel/screen-shake';
@@ -1624,9 +1618,9 @@ export class CombatLoop {
   }
 
   /**
-   * Step enemies and trigger released attacks: predictive/burst caster shots, sniper shots,
-   * bomber radial AoE blasts (+ elite follow-up pulse), buffer haste auras / solo orbs, and
-   * tank/elite-chaser charge sweeps.
+   * Step enemies and trigger released attacks: caster/sniper/gunner volleys, bomber radial AoE
+   * blasts (+ elite follow-up pulse), buffer haste auras / solo orbs, and charge sweeps.
+   * The role → attack numbers come from `planEnemyAttack`, shared with the balance sim.
    */
   private stepEnemies(deltaMs: number, view: ViewRect): void {
     const player = this.player;
@@ -1653,98 +1647,20 @@ export class CombatLoop {
         hasteMult * smokeMult,
       );
 
-      if (step.released === 'shot') {
-        const role = enemy.role;
-        if (role === 'caster') {
-          const plan = casterShotPlan({
-            elite: enemy.isElite,
-            chapter: this.level.chapter,
-            origin: enemy.position,
-            targetPos: player.position,
-            targetVel: player.velocity,
-          });
-          fireEnemyVolley({
-            pool: player.bullets,
-            from: enemy.position,
-            to: plan.aimTarget,
-            damage: enemy.contactDamage,
-            angles: plan.angles,
-            speedTilesPerSecond: plan.speedTilesPerSecond,
-            source: { kind: 'enemy-bullet', role: 'caster' },
-          });
-        } else if (role === 'sniper') {
-          const plan = sniperShotPlan();
-          fireEnemyVolley({
-            pool: player.bullets,
-            from: enemy.position,
-            to: player.position,
-            damage: enemy.contactDamage,
-            angles: plan.angles,
-            speedTilesPerSecond: plan.speedTilesPerSecond,
-            source: { kind: 'enemy-bullet', role: 'sniper' },
-          });
-        } else if (role === 'gunner') {
-          const plan = gunnerShotPlan(enemy.isElite, this.level.chapter);
-          fireEnemyVolley({
-            pool: player.bullets,
-            from: enemy.position,
-            to: player.position,
-            damage: enemy.contactDamage,
-            angles: plan.angles,
-            speedTilesPerSecond: plan.speedTilesPerSecond,
-            source: { kind: 'enemy-bullet', role: 'gunner' },
-          });
-          const followUp = scheduleGunnerFollowUp({
-            enemyId: enemy.id,
-            origin: enemy.position,
-            aimTarget: player.position,
-            damage: enemy.contactDamage,
-            plan,
-            nowMs: this.nowMs,
-          });
-          if (followUp !== null) this.pendingGunnerVolleys.push(followUp);
-        } else if (role !== null) {
-          fireEnemyVolley({
-            pool: player.bullets,
-            from: enemy.position,
-            to: player.position,
-            damage: enemy.contactDamage,
-            angles: eliteVolleyAngles(role, enemy.isElite),
-            source: { kind: 'enemy-bullet', role },
-          });
-        }
-      } else if (step.released === 'blast') {
-        const state = enemy.enemyState;
-        if (state !== null) {
-          const spec = bomberBlastSpec(
+      const state = enemy.enemyState;
+      if (step.released !== null && state !== null) {
+        this.dispatchEnemyAttack(
+          planEnemyAttack({
             state,
-            this.level.chapter,
-            undefined,
-            this.difficulty.enemyDamageMult,
-          );
-          this.triggerBomberBlast(spec);
-          const followUp = scheduleFollowUpBlast(spec, this.nowMs);
-          if (followUp !== null) this.pendingBlasts.push(followUp);
-        }
-      } else if (step.released === 'buff') {
-        const state = enemy.enemyState;
-        if (state !== null) {
-          const pulse = resolveBufferPulse(state, this.livingEnemyStates, this.nowMs);
-          if (pulse.kind === 'aura') {
-            this.enemyBuffs.applyHaste(pulse.affectedIds, pulse.speedMultiplier, pulse.untilMs);
-            this.spawnBufferAuraEffects(pulse);
-          } else {
-            fireEnemyVolley({
-              pool: player.bullets,
-              from: pulse.center,
-              to: player.position,
-              damage: enemy.contactDamage,
-              angles: pulse.angles,
-              speedTilesPerSecond: pulse.speedTilesPerSecond,
-              source: { kind: 'enemy-bullet', role: 'buffer' },
-            });
-          }
-        }
+            released: step.released,
+            chapter: this.level.chapter,
+            player: player.position,
+            playerVelocity: player.velocity,
+            nowMs: this.nowMs,
+            livingEnemies: this.livingEnemyStates,
+            damageMult: this.difficulty.enemyDamageMult,
+          }),
+        );
       }
 
       // Dash hits the player: sweep the whole path, each dash costs HP only once.
@@ -1795,6 +1711,34 @@ export class CombatLoop {
     }
 
     this.separateEnemyBodies();
+  }
+
+  /** Turn one planned release into game effects: bullets, a blast + its pulse, or a buffer aura. */
+  private dispatchEnemyAttack(plan: EnemyAttackPlan): void {
+    if (plan.kind === 'volley') {
+      const volley = plan.volley;
+      fireEnemyVolley({
+        pool: this.player.bullets,
+        from: volley.origin,
+        to: volley.aimTarget,
+        damage: volley.damage,
+        angles: volley.angles,
+        speedTilesPerSecond: volley.speedTilesPerSecond,
+        source: { kind: 'enemy-bullet', role: volley.role },
+      });
+      if (plan.gunnerFollowUp !== null) this.pendingGunnerVolleys.push(plan.gunnerFollowUp);
+      return;
+    }
+    if (plan.kind === 'blast') {
+      this.triggerBomberBlast(plan.spec);
+      if (plan.followUp !== null) this.pendingBlasts.push(plan.followUp);
+      return;
+    }
+    if (plan.kind === 'aura') {
+      const pulse = plan.pulse;
+      this.enemyBuffs.applyHaste(pulse.affectedIds, pulse.speedMultiplier, pulse.untilMs);
+      this.spawnBufferAuraEffects(pulse);
+    }
   }
 
   /**

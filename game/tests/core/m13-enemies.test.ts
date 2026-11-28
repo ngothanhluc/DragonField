@@ -36,7 +36,6 @@ import {
   stepPendingBlasts,
 } from '../../assets/scripts/core/enemies/bomber';
 import { EnemyBuffTracker, resolveBufferPulse } from '../../assets/scripts/core/enemies/buffer';
-import { eliteVolleyAngles } from '../../assets/scripts/core/enemies/elite';
 import { computeFlankTarget, flankSideFor } from '../../assets/scripts/core/enemies/navigation';
 import {
   ACTIVE_SKILL_TUNING,
@@ -426,7 +425,6 @@ describe('Buffer role — haste aura, solo defensive orb, and EnemyBuffTracker',
     if (soloElite.kind === 'defensive-shot') {
       expect(soloElite.angles).toHaveLength(3);
     }
-    expect(eliteVolleyAngles('buffer', true)).toHaveLength(3);
   });
 
   it('EnemyBuffTracker refreshes without unbounded stacking and expires cleanly', () => {

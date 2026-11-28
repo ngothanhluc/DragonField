@@ -18,36 +18,6 @@
 import type { EnemyRole } from '../level/level-data';
 import { ENEMY_TUNING, type EnemiesTuning } from '../tuning/tuning';
 
-/** Default angular offset between two adjacent elite caster projectiles, radians. */
-export function eliteVolleyAngles(
-  role: EnemyRole,
-  elite: boolean,
-  tuning: EnemiesTuning = ENEMY_TUNING,
-): number[] {
-  if (role === 'buffer') {
-    if (!elite) return [0];
-    return symmetricVolleyAngles(
-      tuning.elite.buffer.volleyShots,
-      tuning.elite.buffer.volleySpreadRadians,
-    );
-  }
-  if (role !== 'caster') return [];
-  if (!elite) return [0];
-
-  const { volleyShots, volleySpreadRadians } = tuning.elite.caster;
-  return symmetricVolleyAngles(volleyShots, volleySpreadRadians);
-}
-
-function symmetricVolleyAngles(shots: number, spreadRadians: number): number[] {
-  const count = Math.max(1, Math.floor(shots));
-  const half = (count - 1) / 2;
-  const angles: number[] = [];
-  for (let index = 0; index < count; index += 1) {
-    angles.push((index - half) * spreadRadians);
-  }
-  return angles;
-}
-
 /** Elite node scale relative to the regular version (GDD §4: 1.15). */
 export function eliteScale(tuning: EnemiesTuning = ENEMY_TUNING): number {
   return tuning.elite.scale;

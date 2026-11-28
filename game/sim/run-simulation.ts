@@ -41,7 +41,6 @@ import { BulletPool, firstHit, hitsCircle, type Bullet } from '../assets/scripts
 import { extendPostDashWindow, fireDeltaMs } from '../assets/scripts/core/combat/fire-interval';
 import { PlayerHitHitstop } from '../assets/scripts/core/combat/hit-hitstop';
 import { HealthState } from '../assets/scripts/core/combat/health';
-import { stepKnockback, type KnockbackState } from '../assets/scripts/core/combat/knockback';
 import { firePlayerVolley } from '../assets/scripts/core/combat/player-fire';
 import { resolvePlayerHit } from '../assets/scripts/core/combat/player-hit';
 import {
@@ -57,30 +56,29 @@ import { DEFAULT_COMBAT } from '../assets/scripts/core/config';
 import {
   CHASER_CONTACT_RANGE_TILES,
   ROOM_EDGE_MARGIN_TILES,
-  attackReleasedForRole,
   contactDamageFor,
-  decideAction,
-  speedFor,
   staggerAfterHit,
   visualScaleFor,
-  type EnemyAction,
   type EnemyState,
 } from '../assets/scripts/core/enemies/behaviours';
 import {
-  bomberBlastSpec,
   isInsideBomberBlast,
-  scheduleFollowUpBlast,
   stepPendingBlasts,
   type PendingBomberBlast,
 } from '../assets/scripts/core/enemies/bomber';
-import { EnemyBuffTracker, resolveBufferPulse } from '../assets/scripts/core/enemies/buffer';
-import { nextActionStartedMs } from '../assets/scripts/core/enemies/attack-cycle';
+import { EnemyBuffTracker } from '../assets/scripts/core/enemies/buffer';
+import {
+  createEnemyStepMemory,
+  isMeleeRole,
+  planEnemyAttack,
+  stepEnemy,
+  type EnemyDotSource,
+  type EnemyRelease,
+  type EnemyStepMemory,
+  type EnemyVolleyPlan,
+} from '../assets/scripts/core/enemies/enemy-step';
 import {
   aimDirection,
-  casterShotPlan,
-  gunnerShotPlan,
-  scheduleGunnerFollowUp,
-  sniperShotPlan,
   stepPendingGunnerVolleys,
   type PendingGunnerVolley,
 } from '../assets/scripts/core/combat/enemy-fire';
@@ -89,8 +87,6 @@ import {
   RoomNavigation,
   StuckGuard,
   separateEnemies,
-  walkTowards,
-  type FlowField,
   type SeparationBody,
 } from '../assets/scripts/core/enemies/navigation';
 import {
@@ -552,8 +548,16 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
   const statuses = new Map<string, StatusEffects>();
   /** Active Burn DoT per enemy id (M13 `ignite` / `cataclysm`). */
   const burns = new Map<string, { dps: number; untilMs: number }>();
-  /** Active level-up radial knockback pushes per enemy id (M12, ADR-021). */
-  const enemyKnockbacks = new Map<string, KnockbackState>();
+  /** Per-enemy step memory (running charge identity, its hit flag, the push), key = id. */
+  const enemyMemories = new Map<string, EnemyStepMemory>();
+  const memoryFor = (enemyId: string): EnemyStepMemory => {
+    let memory = enemyMemories.get(enemyId);
+    if (memory === undefined) {
+      memory = createEnemyStepMemory();
+      enemyMemories.set(enemyId, memory);
+    }
+    return memory;
+  };
   const actionBuffer = new ActionBuffer(DASH_TUNING.bufferMs);
   let dashState = createDashState();
   let activeState = createActiveSkillState(true, activeConfig.cooldownMs);
@@ -651,7 +655,7 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
     postDashFireUntilMs = Number.NEGATIVE_INFINITY;
     playerVelocity = { x: 0, y: 0 };
     spawnSeq = 0;
-    enemyKnockbacks.clear();
+    enemyMemories.clear();
     xpOrbs.clear();
     pickups.clear();
     currentRoomIsXpChallenge = isXpChallenge && usesWaveScheduler(level);
@@ -773,7 +777,7 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
     // Radial knockback pushes nearby enemies away; enemy bullets remain live (ADR-021).
     const living = enemies.filter((enemy) => enemy.health > 0 && enemy.action.kind !== 'dead');
     for (const hit of computeLevelUpKnockback(player, living)) {
-      enemyKnockbacks.set(hit.id, hit.knockback);
+      memoryFor(hit.id).knockback = hit.knockback;
     }
     const iframeMs = levelUpResumeIframeMs();
     if (iframeMs > 0) {
@@ -903,128 +907,62 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
   };
 
   /**
-   * Release an enemy's telegraphed attack. A sniper fires exactly one fast, aimed bullet;
-   * elites use `eliteVolleyAngles` (3-bullet fan) and a regular caster fires one bullet with a
-   * small random offset so two casters do not fire the same line. Same rule as
-   * `game/combat-loop.ts`.
+   * Spawn one planned volley with the sim's own ballistics: `atan2`/`cos`/`sin` and the sim's
+   * 3 s TTL (the game fires through `fireEnemyVolley` with an 8 s TTL — a deliberate drift).
    */
-  const fireCasterVolley = (enemy: EnemyState): void => {
-    const damage = contactDamageFor(enemy.role, enemy.elite, undefined, room.chapter);
-
-    if (enemy.role === 'sniper') {
-      const plan = sniperShotPlan();
-      const direction = aimDirection(enemy.position, player);
-      const baseAngle = Math.atan2(direction.y, direction.x);
-      for (const offset of plan.angles) {
-        const angle = baseAngle + offset;
-        bullets.spawn({
-          position: enemy.position,
-          velocity: {
-            x: Math.cos(angle) * plan.speedTilesPerSecond,
-            y: Math.sin(angle) * plan.speedTilesPerSecond,
-          },
-          radiusTiles: BULLET_RADIUS_TILES,
-          damage,
-          owner: 'enemy',
-          ttlMs: ENEMY_BULLET_TTL_MS,
-        });
-      }
-      return;
-    }
-
-    if (enemy.role === 'gunner') {
-      const plan = gunnerShotPlan(enemy.elite, room.chapter);
-      const direction = aimDirection(enemy.position, player);
-      const baseAngle = Math.atan2(direction.y, direction.x);
-      for (const offset of plan.angles) {
-        const angle = baseAngle + offset;
-        bullets.spawn({
-          position: enemy.position,
-          velocity: {
-            x: Math.cos(angle) * plan.speedTilesPerSecond,
-            y: Math.sin(angle) * plan.speedTilesPerSecond,
-          },
-          radiusTiles: BULLET_RADIUS_TILES,
-          damage,
-          owner: 'enemy',
-          ttlMs: ENEMY_BULLET_TTL_MS,
-        });
-      }
-      const followUp = scheduleGunnerFollowUp({
-        enemyId: enemy.id,
-        origin: enemy.position,
-        aimTarget: player,
-        damage,
-        plan,
-        nowMs: durationMs,
-      });
-      if (followUp !== null) pendingGunnerVolleys.push(followUp);
-      return;
-    }
-
-    const plan = casterShotPlan({
-      elite: enemy.elite,
-      chapter: room.chapter,
-      origin: enemy.position,
-      targetPos: player,
-      targetVel: playerVelocity,
-    });
-    const dx = plan.aimTarget.x - enemy.position.x;
-    const dy = plan.aimTarget.y - enemy.position.y;
-    const length = Math.hypot(dx, dy);
-    const baseAngle = length === 0 ? 0 : Math.atan2(dy, dx);
-    const angles =
-      plan.angles.length > 1
-        ? plan.angles
-        : [(rng.next() * 2 - 1) * ENEMY_SHOT_SPREAD_RADIANS];
-
-    for (const offset of angles) {
-      const angle = baseAngle + offset;
-      bullets.spawn({
-        position: enemy.position,
-        velocity: {
-          x: Math.cos(angle) * plan.speedTilesPerSecond,
-          y: Math.sin(angle) * plan.speedTilesPerSecond,
-        },
-        radiusTiles: BULLET_RADIUS_TILES,
-        damage,
-        owner: 'enemy',
-        ttlMs: ENEMY_BULLET_TTL_MS,
-      });
-    }
-  };
-
-  const triggerBomberBlast = (enemy: EnemyState): void => {
-    const spec = bomberBlastSpec(enemy, room.chapter);
-    if (isInsideBomberBlast(spec.center, spec.radiusTiles, player, PLAYER_RADIUS_TILES)) {
-      damagePlayer(spec.damage);
-    }
-    const followUp = scheduleFollowUpBlast(spec, durationMs);
-    if (followUp !== null) pendingBlasts.push(followUp);
-  };
-
-  const triggerBufferCast = (enemy: EnemyState): void => {
-    const pulse = resolveBufferPulse(enemy, enemies, durationMs);
-    if (pulse.kind === 'aura') {
-      buffTracker.applyHaste(pulse.affectedIds, pulse.speedMultiplier, pulse.untilMs);
-      return;
-    }
-    const damage = contactDamageFor(enemy.role, enemy.elite, undefined, room.chapter);
-    const direction = aimDirection(enemy.position, player);
+  const spawnEnemyVolley = (volley: EnemyVolleyPlan): void => {
+    const direction = aimDirection(volley.origin, volley.aimTarget);
     const baseAngle = Math.atan2(direction.y, direction.x);
-    for (const offset of pulse.angles) {
+    for (const offset of volley.angles) {
       const angle = baseAngle + offset;
       bullets.spawn({
-        position: enemy.position,
+        position: volley.origin,
         velocity: {
-          x: Math.cos(angle) * pulse.speedTilesPerSecond,
-          y: Math.sin(angle) * pulse.speedTilesPerSecond,
+          x: Math.cos(angle) * volley.speedTilesPerSecond,
+          y: Math.sin(angle) * volley.speedTilesPerSecond,
         },
         radiusTiles: BULLET_RADIUS_TILES,
-        damage,
+        damage: volley.damage,
         owner: 'enemy',
         ttlMs: ENEMY_BULLET_TTL_MS,
       });
+    }
+  };
+
+  /**
+   * Release an enemy's telegraphed attack through the shared plan: volleys (caster, sniper,
+   * gunner, buffer orb), a bomber blast (+ elite follow-up pulse) or a buffer aura.
+   *
+   * Runs inside `stepEnemy`'s `onRelease`, i.e. before the move and before the stuck guard may
+   * draw from the RNG — the exact draw order the balance sim had, so `sim:table` stays identical.
+   */
+  const releaseEnemyAttack = (enemy: EnemyState, released: EnemyRelease): void => {
+    const plan = planEnemyAttack({
+      state: enemy,
+      released,
+      chapter: room.chapter,
+      player,
+      playerVelocity,
+      nowMs: durationMs,
+      livingEnemies: enemies,
+      singleShotJitter: () => (rng.next() * 2 - 1) * ENEMY_SHOT_SPREAD_RADIANS,
+    });
+
+    if (plan.kind === 'volley') {
+      spawnEnemyVolley(plan.volley);
+      if (plan.gunnerFollowUp !== null) pendingGunnerVolleys.push(plan.gunnerFollowUp);
+      return;
+    }
+    if (plan.kind === 'blast') {
+      const spec = plan.spec;
+      if (isInsideBomberBlast(spec.center, spec.radiusTiles, player, PLAYER_RADIUS_TILES)) {
+        damagePlayer(spec.damage);
+      }
+      if (plan.followUp !== null) pendingBlasts.push(plan.followUp);
+      return;
+    }
+    if (plan.kind === 'aura') {
+      buffTracker.applyHaste(plan.pulse.affectedIds, plan.pulse.speedMultiplier, plan.pulse.untilMs);
     }
   };
 
@@ -1038,7 +976,7 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
     enemy.health = 0;
     enemy.action = { kind: 'dead' };
     stuckGuard.forget(enemy.id);
-    enemyKnockbacks.delete(enemy.id);
+    enemyMemories.delete(enemy.id);
     buffTracker.forget(enemy.id);
     burns.delete(enemy.id);
     activeState = onActiveKill(activeState, activeConfig, 1);
@@ -1859,77 +1797,44 @@ export function simulateRun(options: SimulationOptions): SimulationResult {
     for (const enemy of enemies) {
       if (enemy.health <= 0 || enemy.action.kind === 'dead') continue;
 
-      const statusEffects = statusOf(enemy);
-      const slow = statusEffects.speedMultiplier(durationMs);
-      const poison = statusEffects.poisonDamage(durationMs, SIM_STEP_MS);
-      if (poison > 0) damageEnemy(enemy, poison);
-      if (enemy.health <= 0) continue;
-      const burn = burnDamageFor(enemy.id, durationMs, SIM_STEP_MS);
-      if (burn > 0) damageEnemy(enemy, burn);
-      if (enemy.health <= 0) continue;
-
       const enemyRadius = DEFAULT_ENEMY_RADIUS_TILES * visualScaleFor(enemy.role);
-      const activeKnockback = enemyKnockbacks.get(enemy.id);
-      if (activeKnockback !== undefined) {
-        const pushed = stepKnockback(
-          enemy.position,
-          activeKnockback,
-          SIM_STEP_MS,
-          room,
-          ROOM_EDGE_MARGIN_TILES,
-          enemyRadius,
-        );
-        enemy.position = pushed.position;
-        if (pushed.state === null) enemyKnockbacks.delete(enemy.id);
-        else enemyKnockbacks.set(enemy.id, pushed.state);
-        continue;
-      }
-
-      const before = enemy.action;
-      const next = decideAction({ state: enemy, player, nowMs: durationMs, level: room, view });
-      // Same attack-cycle rule as the game adapter (`core/enemies/attack-cycle.ts`): a stagger or
-      // ordinary transition must not restart the cooldown, or an enemy under constant fire never
-      // reaches its attack beat.
-      enemy.actionStartedMs = nextActionStartedMs(
-        before,
-        next,
-        durationMs,
-        enemy.actionStartedMs,
-      );
-      enemy.action = next;
-
-      const released = attackReleasedForRole(enemy.role, before, next);
-      if (released === 'shot') {
-        fireCasterVolley(enemy);
-      } else if (released === 'blast') {
-        triggerBomberBlast(enemy);
-      } else if (released === 'buff') {
-        triggerBufferCast(enemy);
-      }
-
-      // Walk on the shared flow field toward the player: straight while in sight, around the
-      // wall otherwise. The stuck guard may override the direction for a short detour.
-      const field = navigation.field(enemyRadius, player, durationMs);
-      const detour = stuckGuard.update(
-        enemy.id,
-        enemy.position,
-        next.kind === 'walk',
-        durationMs,
-        field,
-        random,
-      );
+      const statusEffects = statusOf(enemy);
+      const dots: EnemyDotSource = {
+        poisonDamage: (nowMs, deltaMs) => statusEffects.poisonDamage(nowMs, deltaMs),
+        // The sim's burn lives in its own ignite map (and goes through `damageEnemy`).
+        burnDamage: (nowMs, deltaMs) => burnDamageFor(enemy.id, nowMs, deltaMs),
+      };
       const haste = buffTracker.speedMultiplierFor(enemy.id, durationMs);
       // *Bom Khói Ẩn Thân*: enemies standing in smoke walk slower (M20, #84).
       const smokeSlow = ninjaRuntime?.enemySpeedMultiplierAt(enemy.position, durationMs) ?? 1;
-      advanceEnemy(enemy, next, slow * haste * smokeSlow, room, field, detour);
 
-      const melee =
-        enemy.role === 'chaser' ||
-        enemy.role === 'tank' ||
-        enemy.role === 'splitter' ||
-        enemy.role === 'splitling' ||
-        enemy.role === 'dasher';
+      const stepped = stepEnemy({
+        state: enemy,
+        memory: memoryFor(enemy.id),
+        nowMs: durationMs,
+        deltaMs: SIM_STEP_MS,
+        player,
+        level: room,
+        view,
+        navigation,
+        stuckGuard,
+        random,
+        radiusTiles: enemyRadius,
+        speedMultiplier: statusEffects.speedMultiplier(durationMs) * haste * smokeSlow,
+        dots,
+        dealDot: (amount) => {
+          damageEnemy(enemy, amount);
+        },
+        // The sim's push replaces the decision and the move, and skips the contact check below.
+        knockbackMode: 'holds-action',
+        onRelease: (released) => {
+          releaseEnemyAttack(enemy, released);
+        },
+      });
+      if (stepped.died || stepped.held) continue;
+
       const contactRange = CONTACT_RANGE_TILES * visualScaleFor(enemy.role);
+      const melee = isMeleeRole(enemy.role);
       if (melee && distance(enemy.position, player) <= contactRange) {
         const hitApplied = damagePlayer(
           contactDamageFor(enemy.role, enemy.elite, undefined, room.chapter),
@@ -2454,13 +2359,7 @@ export const smartDashPolicy: DashPolicy = (world: DashThreatWorld): Vec2 | null
       crowdSumX += enemy.position.x;
       crowdSumY += enemy.position.y;
     }
-    const meleeRole =
-      enemy.id === BOSS_TARGET_ID ||
-      enemy.role === 'chaser' ||
-      enemy.role === 'tank' ||
-      enemy.role === 'splitter' ||
-      enemy.role === 'splitling' ||
-      enemy.role === 'dasher';
+    const meleeRole = enemy.id === BOSS_TARGET_ID || isMeleeRole(enemy.role);
     const panicRange = enemy.id === BOSS_TARGET_ID ? 3.1 : 2.4 * visualScaleFor(enemy.role);
     if (meleeRole && gap <= panicRange && gap < closestMeleeGap) {
       closestMeleeGap = gap;
@@ -2771,44 +2670,4 @@ function bossActivePolicyFor(policy: ActiveSkillPolicy, bossRoom: LevelData): Bo
       activeState: world.activeState,
       ...(world.signatureSkillId !== undefined ? { signatureSkillId: world.signatureSkillId } : {}),
     });
-}
-
-/** Move the enemy by the action just decided; `speedFactor` combines Freeze slow and Buffer haste. */
-function advanceEnemy(
-  enemy: EnemyState,
-  action: EnemyAction,
-  speedFactor: number,
-  level: LevelData,
-  field: FlowField,
-  detour: Vec2 | null,
-): void {
-  const seconds = SIM_STEP_MS / 1000;
-  const factor = Number.isFinite(speedFactor) ? Math.max(0, speedFactor) : 1;
-  const radius = DEFAULT_ENEMY_RADIUS_TILES * visualScaleFor(enemy.role);
-
-  if (action.kind === 'charge') {
-    const step = action.speedTilesPerSecond * factor * seconds;
-    enemy.position = moveWithCollision(
-      enemy.position,
-      { x: action.direction.x * step, y: action.direction.y * step },
-      radius,
-      level,
-      ROOM_EDGE_MARGIN_TILES,
-    );
-    return;
-  }
-  if (action.kind !== 'walk') return;
-
-  // Same rule as the game adapter (`EnemyView.advance`): straight while the target is in
-  // sight, the shared flow field around a wall, a stuck-guard detour when it wedges anyway.
-  enemy.position = walkTowards({
-    position: enemy.position,
-    target: action.target,
-    field,
-    maxDistanceTiles: speedFor(enemy.role, enemy.elite) * factor * seconds,
-    radiusTiles: radius,
-    level,
-    marginTiles: ROOM_EDGE_MARGIN_TILES,
-    detour,
-  });
 }
