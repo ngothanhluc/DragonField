@@ -100,9 +100,17 @@ const ccMocks = vi.hoisted(() => {
 
   class MockTexture2D {
     static Filter = { NEAREST: 0, LINEAR: 1 };
+    static PixelFormat = { RGBA8888: 35 };
     minFilter = MockTexture2D.Filter.LINEAR;
     magFilter = MockTexture2D.Filter.LINEAR;
-    constructor(public readonly path: string) {}
+    width = 0;
+    height = 0;
+    constructor(public readonly path = '') {}
+    reset(info: { width?: number; height?: number } = {}): void {
+      this.width = info.width ?? 0;
+      this.height = info.height ?? 0;
+    }
+    uploadData(): void {}
     setFilters(min: number, mag: number): void {
       this.minFilter = min;
       this.magFilter = mag;
@@ -411,9 +419,9 @@ describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
   });
 
   it('computes tier scales off ACTOR_SCALE, subtle idle bob, and area-preserving vacuum stretch', () => {
-    const idleSmall = xpOrbTransform({ x: 4, y: 5, tier: 'small', vacuuming: false }, 0, 0.25);
-    const idleMedium = xpOrbTransform({ x: 4, y: 5, tier: 'medium', vacuuming: false }, 0, 0.25);
-    const idleLarge = xpOrbTransform({ x: 4, y: 5, tier: 'large', vacuuming: false }, 0, 0.25);
+    const idleSmall = xpOrbTransform({ id: 1, x: 4, y: 5, tier: 'small', vacuuming: false }, 0, 0.25);
+    const idleMedium = xpOrbTransform({ id: 1, x: 4, y: 5, tier: 'medium', vacuuming: false }, 0, 0.25);
+    const idleLarge = xpOrbTransform({ id: 1, x: 4, y: 5, tier: 'large', vacuuming: false }, 0, 0.25);
 
     expect(XP_ORB_TIER_PIXEL_RATIO.small * 16).toBe(6);
     expect(XP_ORB_TIER_PIXEL_RATIO.medium * 16).toBe(7.5);
@@ -426,7 +434,7 @@ describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
     expect(Math.abs(idleSmall.bobOffsetTiles)).toBeGreaterThan(0);
     expect(Math.abs(idleSmall.bobOffsetTiles)).toBeLessThanOrEqual(0.05);
 
-    const vacLarge = xpOrbTransform({ x: 4, y: 5, tier: 'large', vacuuming: true }, 0, 0.25);
+    const vacLarge = xpOrbTransform({ id: 1, x: 4, y: 5, tier: 'large', vacuuming: true }, 0, 0.25);
     expect(vacLarge.bobOffsetTiles).toBe(0);
     expect(vacLarge.scaleY).toBeGreaterThan(vacLarge.scaleX);
     const largeBaseScale = ACTOR_SCALE * XP_ORB_TIER_PIXEL_RATIO.large;
@@ -447,9 +455,9 @@ describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
 
     const nodesAfterInit = ccMocks.getConstructedNodes();
     const sample: XpOrbVisual[] = [
-      { x: 10, y: 6, tier: 'small', vacuuming: false },
-      { x: 12, y: 8, tier: 'medium', vacuuming: true },
-      { x: 14, y: 9, tier: 'large', vacuuming: false },
+      { id: 1, x: 10, y: 6, tier: 'small', vacuuming: false },
+      { id: 2, x: 12, y: 8, tier: 'medium', vacuuming: true },
+      { id: 3, x: 14, y: 9, tier: 'large', vacuuming: false },
     ];
     view.sync(sample, 1.2);
     expect(view.activeCount).toBe(3);
@@ -457,6 +465,7 @@ describe('XpOrbView pooled renderer & level-up radial burst FX', () => {
 
     // Overflow past 128 capacity allocates zero extra nodes and caps cleanly at 128.
     const burst: XpOrbVisual[] = Array.from({ length: XP_ORB_POOL_SIZE + 32 }, (_, i) => ({
+      id: 100 + i,
       x: i * 0.25,
       y: 5,
       tier: XP_ORB_TIERS[i % 3]!,

@@ -178,7 +178,8 @@ import type { SaveData } from '../core/save/save-data';
 import { applySettings, clampVolume } from '../core/save/settings';
 import type { Settings } from '../core/save/settings';
 import type { SaveRepository } from '../core/save/storage';
-import { preloadSheets } from './assets/texture-cache';
+import { clearFrameCache } from './assets/sprite-frame-cache';
+import { clearTextureCache, preloadSheets } from './assets/texture-cache';
 import { createBanner } from './banner-ui';
 import { BossPhaseBanner, spawnBossForRoom } from './boss-flow';
 import { BulletView, resolveClassProjectileLook } from './bullet-view';
@@ -607,6 +608,7 @@ export class Bootstrap extends Component {
   private lastGoldPickupSfxMs = Number.NEGATIVE_INFINITY;
   private xpTracker: XpTracker | null = null;
   private readonly xpVisuals: Array<{
+    id: number;
     x: number;
     y: number;
     tier: XpOrbTier;
@@ -3189,6 +3191,7 @@ export class Bootstrap extends Component {
       let visual = this.xpVisuals[index];
       if (visual === undefined) {
         visual = {
+          id: orb.id,
           x: orb.position.x,
           y: orb.position.y,
           tier: xpOrbTierForValue(orb.value),
@@ -3196,6 +3199,7 @@ export class Bootstrap extends Component {
         };
         this.xpVisuals[index] = visual;
       } else {
+        visual.id = orb.id;
         visual.x = orb.position.x;
         visual.y = orb.position.y;
         visual.tier = xpOrbTierForValue(orb.value);
@@ -4974,6 +4978,9 @@ export class Bootstrap extends Component {
     this.audio?.destroy();
     this.audio = null;
     this.screens.destroy();
+    // The scene is gone: drop its sheet/frame maps (the engine asset cache keeps the textures).
+    clearTextureCache();
+    clearFrameCache();
   }
 
   // -------------------------------------------------------------------------

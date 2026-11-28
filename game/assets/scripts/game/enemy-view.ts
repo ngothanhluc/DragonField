@@ -69,6 +69,12 @@ import type { FxPool } from './fx/effect-pool';
 import { playBurnSfx, playSfx } from './audio/sfx';
 import { ACTOR_FEET_OFFSET_TILES, sliceFrame, tileToWorld } from './level-view';
 import type { TileRect } from './level-view';
+import {
+  createShapeSprite,
+  shapeScaleX,
+  shapeScaleY,
+  tintedShapes,
+} from './tinted-shapes';
 
 const { ccclass } = _decorator;
 
@@ -283,6 +289,8 @@ export class EnemyView extends Component {
   private lineVisible = false;
   /** M18 (ADR-026): crisp dark ground shadow ellipse drawn strictly under the enemy's feet. */
   private shadowNode: Node | null = null;
+  /** Elite ground ring, in its own container below actors so shadows and rings each batch (#139). */
+  private shadowRingNode: Node | null = null;
   private culled = false;
   /** Freeze/Poison from player skills; core decides timing, the view only holds state. */
   private readonly statuses = new StatusEffects();
@@ -564,9 +572,12 @@ export class EnemyView extends Component {
     if (sprite !== null && sprite.enabled !== !culled) {
       sprite.enabled = !culled;
     }
+    const showShadow = !culled && !this.dead;
     if (this.shadowNode !== null && this.shadowNode.isValid) {
-      const showShadow = !culled && !this.dead;
       if (this.shadowNode.active !== showShadow) this.shadowNode.active = showShadow;
+    }
+    if (this.shadowRingNode !== null && this.shadowRingNode.isValid) {
+      if (this.shadowRingNode.active !== showShadow) this.shadowRingNode.active = showShadow;
     }
     // The telegraph ring and sniper line are separate nodes; they only show while attacking, and
     // an attack cannot start off screen (#41), so they need no culling of their own.
@@ -618,6 +629,9 @@ export class EnemyView extends Component {
     this.hideLine();
     if (this.shadowNode !== null && this.shadowNode.isValid) {
       this.shadowNode.active = false;
+    }
+    if (this.shadowRingNode !== null && this.shadowRingNode.isValid) {
+      this.shadowRingNode.active = false;
     }
     // GDD §12.3: monsters have no death frame — death is pack FX, not a sprite.
     this.fx?.spawn('fx.smoke', this.position);
@@ -870,43 +884,47 @@ export class EnemyView extends Component {
     const worldRoot = actorLayer?.parent ?? null;
     if (actorLayer === null || worldRoot === null) return;
 
-    let shadowLayer = worldRoot.getChildByName('enemy-shadows');
-    if (shadowLayer === null) {
-      shadowLayer = new CocosNode('enemy-shadows');
-      shadowLayer.layer = actorLayer.layer;
-      shadowLayer.parent = worldRoot;
-      shadowLayer.setSiblingIndex(actorLayer.getSiblingIndex());
-    }
-
-    const node = new CocosNode(`shadow-${this.id}`);
-    node.layer = actorLayer.layer;
-    node.parent = shadowLayer;
-
+    const shadowLayer = this.shadowLayerFor(worldRoot, actorLayer, 'enemy-shadows');
     const eliteMult = this.isElite ? eliteScale() : 1;
     const sizeScale = Math.max(0.6, roleScale * eliteMult);
     const rx = SHADOW_BASE_RX_TILES * sizeScale;
     const ry = SHADOW_BASE_RY_TILES * sizeScale;
+    const shapes = tintedShapes();
 
-    // One Graphics node for the dark shadow fill (AGENTS.md: one Graphics per fill colour).
-    const fillGraphics: Graphics = node.addComponent(CocosGraphics);
-    fillGraphics.fillColor = SHADOW_FILL_COLOR;
-    fillGraphics.ellipse(0, 0, rx, ry);
-    fillGraphics.fill();
-
-    // Elites get a crisp tinted ground ring so they read instantly even in dense waves.
-    if (this.isElite) {
-      const ringNode = new CocosNode('elite-ring');
-      ringNode.layer = actorLayer.layer;
-      ringNode.parent = node;
-      const ringGraphics: Graphics = ringNode.addComponent(CocosGraphics);
-      ringGraphics.lineWidth = 0.06;
-      ringGraphics.strokeColor = ELITE_SHADOW_RING_COLOR;
-      ringGraphics.ellipse(0, 0, rx + 0.07, ry + 0.05);
-      ringGraphics.stroke();
-    }
-
+    // Tinted sprite over the shared white disc: same ellipse, batched with every other shadow.
+    const shadow = createShapeSprite(`shadow-${this.id}`, shapes.disc, SHADOW_FILL_COLOR);
+    const node = shadow.node;
+    node.layer = actorLayer.layer;
+    node.parent = shadowLayer;
+    node.setScale(shapeScaleX(shapes.disc, rx), shapeScaleY(shapes.disc, ry), 1);
     node.active = !this.culled && !this.dead;
     this.shadowNode = node;
+
+    // Elites get a crisp tinted ground ring so they read instantly even in dense waves.
+    if (!this.isElite) return;
+    const ringLayer = this.shadowLayerFor(worldRoot, actorLayer, 'elite-rings');
+    const ring = createShapeSprite(`elite-ring-${this.id}`, shapes.ring, ELITE_SHADOW_RING_COLOR);
+    ring.node.layer = actorLayer.layer;
+    ring.node.parent = ringLayer;
+    ring.node.setScale(
+      shapeScaleX(shapes.ring, rx + 0.07),
+      shapeScaleY(shapes.ring, ry + 0.05),
+      1,
+    );
+    ring.node.active = !this.culled && !this.dead;
+    this.shadowRingNode = ring.node;
+  }
+
+  /** A shared container below the actor layer (`shadowLayer` sits behind `elite-rings`). */
+  private shadowLayerFor(worldRoot: Node, actorLayer: Node, name: string): Node {
+    let layer = worldRoot.getChildByName(name);
+    if (layer === null) {
+      layer = new CocosNode(name);
+      layer.layer = actorLayer.layer;
+      layer.parent = worldRoot;
+      layer.setSiblingIndex(actorLayer.getSiblingIndex());
+    }
+    return layer;
   }
 
   private syncNodePosition(): void {
@@ -915,6 +933,9 @@ export class EnemyView extends Component {
     this.node.setPosition(world.x, feetY, 0);
     if (this.shadowNode !== null && this.shadowNode.isValid) {
       this.shadowNode.setPosition(world.x, feetY + SHADOW_FEET_Y_OFFSET_TILES, 0);
+    }
+    if (this.shadowRingNode !== null && this.shadowRingNode.isValid) {
+      this.shadowRingNode.setPosition(world.x, feetY + SHADOW_FEET_Y_OFFSET_TILES, 0);
     }
   }
 
@@ -928,5 +949,9 @@ export class EnemyView extends Component {
     const shadow = this.shadowNode;
     if (shadow !== null && shadow.isValid) shadow.destroy();
     this.shadowNode = null;
+
+    const ring = this.shadowRingNode;
+    if (ring !== null && ring.isValid) ring.destroy();
+    this.shadowRingNode = null;
   }
 }
