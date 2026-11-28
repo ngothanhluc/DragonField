@@ -5,6 +5,7 @@
  * surface, while bootstrap only supplies data through `DebugProvider`. That way M5 hooks
  * do not keep growing the run-flow file.
  */
+import type { FrameSummary } from '../core/perf/frame-stats';
 import type { DerivedStats } from '../core/skills/derived-stats';
 import type { DoorReward } from '../core/run/doors';
 import type { DeathCause } from '../core/run/run-summary';
@@ -330,6 +331,11 @@ export interface DebugClassSkillSnapshot {
   } | null;
 }
 
+/** `fps()`: the frame-time window plus the draw calls of the last rendered frame. */
+export interface DebugFpsSnapshot extends FrameSummary {
+  readonly drawCalls: number;
+}
+
 /** Data bootstrap supplies to the API; every method is a live closure. */
 export interface DebugProvider {
   readonly status: () => DebugStatus;
@@ -343,7 +349,9 @@ export interface DebugProvider {
     at?: { readonly x: number; readonly y: number },
   ) => string;
   readonly stress: () => boolean;
-  readonly fps: () => { readonly fps: number; readonly frameMs: number; readonly samples: number };
+  readonly fps: () => DebugFpsSnapshot;
+  /** Engine profiler overlay (draw calls, tris, fps); toggled at runtime. */
+  readonly engineStats?: (on: boolean) => boolean;
   readonly godMode: (on: boolean) => boolean;
   readonly enemies: () => readonly DebugEnemySnapshot[];
   readonly bulletCount: () => number;
@@ -504,6 +512,8 @@ export type YokaiDebugApi = Omit<
 > & {
   /** The last 200 keyboard events (key/code/keyCode/isComposing) — for IME diagnosis. */
   readonly keyLog: typeof keyLog;
+  /** Toggle the engine profiler overlay (draw calls / tris / fps); returns the new state. */
+  readonly engineStats: (on: boolean) => boolean;
   readonly status: DebugStatus;
   readonly chapter: number;
   readonly room: number;
@@ -650,6 +660,7 @@ export function installDebugApi(provider: DebugProvider): boolean {
   const hubAdvance = provider.hubAdvance ?? ((): boolean => false);
   const hubSnapshot = provider.hubSnapshot ?? ((): DebugHubSnapshot | null => null);
   const hubQuick = provider.hubQuick ?? ((): boolean => false);
+  const engineStats = provider.engineStats ?? ((): boolean => false);
 
   const api: YokaiDebugApi = Object.defineProperties({} as YokaiDebugApi, {
     status: { get: provider.status, enumerable: true },
@@ -726,6 +737,7 @@ export function installDebugApi(provider: DebugProvider): boolean {
     hubSnapshot: { value: hubSnapshot, enumerable: true },
     hubQuick: { value: hubQuick, enumerable: true },
     keyLog: { value: keyLog, enumerable: true },
+    engineStats: { value: engineStats, enumerable: true },
   });
 
   (window as unknown as { __yokai?: YokaiDebugApi }).__yokai = api;
@@ -739,7 +751,8 @@ export function installDebugApi(provider: DebugProvider): boolean {
       'hideAttachmentForSkill, showAttachmentForSkill, xp, grantXp, rerollSkill, playerIframeMs, ' +
       'dash, activeSkill, actions, triggerEvolution, state, runSave, setAscension, unlockAllAscensions, ' +
       'triggerDeath, continueRun, continueEndless, setMusicVolume, setSfxVolume, setMusicDucked, ' +
-      'hubTeleport, hubInteract, hubLife, hubShop, hubAdvance, hubSnapshot, hubQuick, classSkillState, keyLog).',
+      'hubTeleport, hubInteract, hubLife, hubShop, hubAdvance, hubSnapshot, hubQuick, classSkillState, keyLog, ' +
+      'engineStats).',
   );
   return true;
 }

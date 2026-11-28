@@ -5,7 +5,7 @@
  * `placeholders`/`audio`/`anim` logic lives here too instead of being scattered through the class.
  */
 import type { Node as CocosNode } from 'cc';
-import { director } from 'cc';
+import { director, profiler } from 'cc';
 import type { AudioManager } from './audio/audio-manager';
 import type {
   DebugActionsSnapshot,
@@ -19,6 +19,7 @@ import type {
   DebugClassSkillSnapshot,
   DebugDoorSnapshot,
   DebugEnemySnapshot,
+  DebugFpsSnapshot,
   DebugHubLifeSnapshot,
   DebugHubShopSnapshot,
   DebugHubSnapshot,
@@ -51,7 +52,7 @@ export interface DebugWiringHost {
   readonly killAll: () => number;
   readonly spawn: (role: string, elite?: boolean, at?: Vec2) => string;
   readonly stress: () => boolean;
-  readonly fps: () => { readonly fps: number; readonly frameMs: number; readonly samples: number };
+  readonly fps: () => DebugFpsSnapshot;
   readonly godMode: (on: boolean) => boolean;
   readonly enemies: () => readonly DebugEnemySnapshot[];
   readonly bulletCount: () => number;
@@ -146,6 +147,15 @@ export function installDebugWiring(host: DebugWiringHost): boolean {
     spawn: host.spawn,
     stress: host.stress,
     fps: host.fps,
+    engineStats: (on: boolean): boolean => {
+      try {
+        if (on) profiler.showStats();
+        else profiler.hideStats();
+        return on;
+      } catch {
+        return false;
+      }
+    },
     godMode: host.godMode,
     enemies: host.enemies,
     bulletCount: host.bulletCount,
